@@ -11,6 +11,7 @@ import { THEME_PAGE_CONFIG } from "@/lib/theme";
 import { formatMoney } from "@/lib/format-money";
 import { translateJerseyName } from "@/lib/translate-jersey-name";
 import { jerseyTypeLabel } from "@/lib/jersey-utils";
+import { CfsSaleNote } from "@/components/jerseys/cfs-sale-note";
 import { Badge } from "@/components/ui/badge";
 import { GiftReservationButton, giftTokenKey, readGiftToken } from "@/components/wishlist/gift-reservation-button";
 
@@ -122,6 +123,7 @@ export default function LiveSharedWishlist({ share }: { share: PublicShare }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {share.items.map((item) => {
               const best = item.offers[0];
+              const cfsUrl = best ? (best.shop === "cfs" ? best.url : undefined) : item.cfsClubOffer?.url;
               const flock = flockOf(item);
               return (
                 <article
@@ -199,6 +201,7 @@ export default function LiveSharedWishlist({ share }: { share: PublicShare }) {
                         <ExternalLink className="w-3.5 h-3.5 shrink-0 text-gray-500" />
                       </a>
                     )}
+                    {cfsUrl && <CfsSaleNote href={cfsUrl} />}
                     {!share.viewerIsOwner && tokens !== null && (
                       <GiftReservationButton
                         key={`${item.wishlistId}-${tokens[item.wishlistId] ?? ""}`}

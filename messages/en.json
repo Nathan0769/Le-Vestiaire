@@ -3730,5 +3730,10 @@
     "free": "Free, in 30 seconds.",
     "teaser": "Your collection's value: <amount>€1,240</amount> with <plan>Premium</plan>",
     "hiddenAmount": "amount hidden"
+  },
+  "CfsSale": {
+    "label": "CFS code: {percent}% off",
+    "short": "Code {code}: {percent}% off",
+    "copied": "Code {code} copied"
   }
 }

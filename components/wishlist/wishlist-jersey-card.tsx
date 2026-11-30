@@ -37,6 +37,9 @@ import { jerseyTypeLabel } from "@/lib/jersey-utils";
 import { trackEvent } from "@/lib/analytics";
 import type { PartnerOffer } from "@/lib/partner-shops/offers";
 import { ShopOfferBadge } from "@/components/wishlist/shop-offer-badge";
+import { useCfsSaleActive } from "@/hooks/useCfsSaleActive";
+import { useCopyCfsCode } from "@/hooks/useCopyCfsCode";
+import { CFS_SALE } from "@/lib/cfs-sale";
 import { wishlistOffers, type WishlistCfsInput, type WishlistOffer } from "@/lib/wishlist-offers";
 
 interface Props {
@@ -77,6 +80,9 @@ export function WishlistJerseyCard({ jersey, club, cfsAvailability, partnerOffer
   const tJerseyType = useTranslations("JerseyType");
   const tShop = useTranslations("Wishlist.shopMatch");
   const tGift = useTranslations("Wishlist.gift");
+  const tSale = useTranslations("CfsSale");
+  const cfsSaleActive = useCfsSaleActive();
+  const copyCfsCode = useCopyCfsCode();
 
   const typeLabel = jerseyTypeLabel(
     tJerseyType(jersey.type),
@@ -171,6 +177,7 @@ export function WishlistJerseyCard({ jersey, club, cfsAvailability, partnerOffer
       return;
     }
     if (!cfsAvailability) return;
+    if (cfsSaleActive) copyCfsCode();
     trackEvent({
       name: "cfs_wishlist_match_click",
       params: {
@@ -239,6 +246,11 @@ export function WishlistJerseyCard({ jersey, club, cfsAvailability, partnerOffer
                 compareAtPrice={offer.compareAtPrice}
                 discount={offer.discount}
                 sizeNote={offer.otherSizes.length > 0 ? tShop("otherSizes", { sizes: offer.otherSizes.join(", ") }) : undefined}
+                saleNote={
+                  offer.shop === "cfs" && cfsSaleActive
+                    ? tSale("short", { percent: CFS_SALE.percent, code: CFS_SALE.promoCode })
+                    : undefined
+                }
                 onClick={handleOfferClick(offer)}
               />
             ))}

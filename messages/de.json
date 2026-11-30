@@ -3753,5 +3753,10 @@
     "free": "Kostenlos, in 30 Sekunden.",
     "teaser": "Wert deiner Sammlung: <amount>1.240 €</amount> mit <plan>Premium</plan>",
     "hiddenAmount": "Betrag verborgen"
+  },
+  "CfsSale": {
+    "label": "CFS-Rabattcode: -{percent} %",
+    "short": "Code {code}: -{percent} %",
+    "copied": "Code {code} kopiert"
   }
 }

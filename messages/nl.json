@@ -3730,5 +3730,10 @@
     "free": "Gratis, in 30 seconden.",
     "teaser": "Waarde van je collectie: <amount>€ 1.240</amount> met <plan>Premium</plan>",
     "hiddenAmount": "bedrag verborgen"
+  },
+  "CfsSale": {
+    "label": "CFS-kortingscode: -{percent}%",
+    "short": "Code {code}: -{percent}%",
+    "copied": "Code {code} gekopieerd"
   }
 }

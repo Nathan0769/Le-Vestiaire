@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { CFS_CLEARANCE_URL } from "@/lib/cfs-affiliate";
+import { CfsSaleNote } from "@/components/jerseys/cfs-sale-note";
+import { CFS_CLEARANCE_URL, withCfsSubId } from "@/lib/cfs-affiliate";
 import { TRANSLATION_ORDER, translateJerseyName, type TermKey } from "@/lib/cfs-translate";
 
 // Téléphone (grille de 2) : 2 lignes seulement, le bloc est placé haut dans la page.
@@ -69,6 +70,10 @@ export function CfsPromoSection({ promos }: CfsPromoSectionProps) {
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
             {t("subtitle")}
           </p>
+          <CfsSaleNote
+            href={withCfsSubId(CFS_CLEARANCE_URL, "home-coupon")}
+            className="mx-auto mt-5 w-fit sm:text-base"
+          />
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4 mb-8">

@@ -3730,5 +3730,10 @@
     "free": "Gratis, in 30 secondi.",
     "teaser": "Valore della tua collezione: <amount>1.240 €</amount> con <plan>Premium</plan>",
     "hiddenAmount": "importo nascosto"
+  },
+  "CfsSale": {
+    "label": "Codice promo CFS: -{percent}%",
+    "short": "Codice {code}: -{percent}%",
+    "copied": "Codice {code} copiato"
   }
 }

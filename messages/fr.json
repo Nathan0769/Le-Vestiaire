@@ -3735,5 +3735,10 @@
     "free": "Gratuit, en 30 secondes.",
     "teaser": "Cote de ta collection : <amount>1 240 €</amount> avec <plan>Premium</plan>",
     "hiddenAmount": "montant masqué"
+  },
+  "CfsSale": {
+    "label": "Code promo CFS : -{percent} %",
+    "short": "Code {code} : -{percent} %",
+    "copied": "Code {code} copié"
   }
 }
