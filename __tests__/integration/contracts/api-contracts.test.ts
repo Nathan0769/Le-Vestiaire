@@ -20,6 +20,9 @@ import { GET as getJerseys } from "@/app/api/jerseys/route";
 import { GET as getPublicProfile } from "@/app/api/users/[username]/route";
 import { GET as getAppConfig } from "@/app/api/app/config/route";
 import { GET as getAnnouncement } from "@/app/api/announcements/current/route";
+import { GET as getRecap } from "@/app/api/recap/2026/route";
+import { POST as shareRecap } from "@/app/api/recap/2026/share/route";
+import { SCREEN_TYPES } from "@/lib/recap/schema";
 import "@/__tests__/setup.integration";
 vi.mock("next-intl/server", async () => (await import("@/__tests__/helpers/next-intl-server")).nextIntlServerMock());
 
@@ -34,6 +37,9 @@ vi.mock("next-intl/server", async () => (await import("@/__tests__/helpers/next-
  */
 
 vi.mock("@/lib/get-current-user", () => ({ getCurrentUser: vi.fn() }));
+
+// Taux fixes : pas de lecture Redis ni d'appel réseau.
+vi.mock("@/lib/fx", () => ({ getRatesToEur: vi.fn().mockResolvedValue({ EUR: 1 }) }));
 
 vi.mock("@/lib/rate-limit", () => ({
   standardRateLimit: {},
@@ -223,6 +229,39 @@ async function seed() {
   return { viewer, author, club };
 }
 
+/** Collection qui remplit tous les écrans du récap. */
+async function seedRecap() {
+  const user = await createTestUser();
+  const league = await createTestLeague();
+  const club = await createTestClub(league.id, { name: "Olympique Lyonnais", primaryColor: "#1B458F" });
+  const seasons = ["1999-00", "2010-11", "2020-21", "2026-27"];
+  for (const [i, season] of seasons.entries()) {
+    const jersey = await createTestJersey(club.id, { name: `Maillot Lyon ${season}`, season });
+    await prismaTest.userJersey.create({
+      data: {
+        userId: user.id,
+        jerseyId: jersey.id,
+        condition: "GOOD",
+        createdAt: new Date(i === 0 ? "2026-03-10T12:00:00Z" : "2026-11-10T12:00:00Z"),
+        ...(i < 2 && { playerName: "Lacazette", playerNumber: 10 }),
+      },
+    });
+    await prismaTest.jerseyMarketValue.create({
+      data: { jerseyId: jersey.id, baseValue: 50 + i, confidence: "high", sampleSize: 10, sources: ["cfs"] },
+    });
+  }
+  const wish = await createTestJersey(club.id, { season: "2001-02", type: "THIRD" });
+  await prismaTest.wishlist.create({ data: { userId: user.id, jerseyId: wish.id } });
+  await prismaTest.yearRecapSummary.create({
+    data: {
+      year: 2026,
+      publicData: {},
+      internal: { additions: { "1": 8, "4": 1 }, profiledMembers: 110, profiles: { nostalgic: 10 } },
+    },
+  });
+  return user;
+}
+
 describe("Contrats API web ↔ iOS", () => {
   beforeEach(() => vi.clearAllMocks());
 
@@ -302,6 +341,90 @@ describe("Contrats API web ↔ iOS", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  describe("récap", () => {
+    const request = () => new Request("http://localhost/api/recap/2026", { headers: { "Accept-Language": "fr" } });
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2027-01-10T12:00:00Z"));
+    });
+
+    afterEach(async () => {
+      vi.useRealTimers();
+      await prismaTest.yearRecapSummary.deleteMany();
+    });
+
+    it("complet et partagé", async () => {
+      await signIn(await seedRecap());
+      const share = await shareRecap(
+        new Request("http://localhost/api/recap/2026/share", {
+          method: "POST",
+          body: JSON.stringify({ showUsername: true, showValue: false, showPlayer: true }),
+        })
+      );
+      expect(share.status).toBe(200);
+
+      const response = await getRecap(request());
+      // Sans ce contrôle, un écran absent de la réponse passerait inaperçu
+      const body = await response.clone().json();
+      expect(body.recap.screens.map((s: { type: string }) => s.type)).toEqual([...SCREEN_TYPES]);
+      await expectContract("recap", response);
+    });
+
+    it("« Ton vestiaire », avec toutes les valeurs facultatives vides", async () => {
+      const user = await createTestUser();
+      const league = await createTestLeague();
+      const club = await createTestClub(league.id, { name: "Olympique Lyonnais", primaryColor: "#1B458F" });
+      for (const i of [0, 1, 2]) {
+        const jersey = await createTestJersey(club.id, { season: "Saison inconnue", variant: i + 1 });
+        await prismaTest.userJersey.create({
+          data: {
+            userId: user.id,
+            jerseyId: jersey.id,
+            condition: "GOOD",
+            createdAt: new Date("2025-03-10T12:00:00Z"),
+            // Même joueur, numéros différents : pas de numéro affiché
+            ...(i < 2 && { playerName: "Lacazette", playerNumber: 10 + i }),
+          },
+        });
+        // 2 cotes seulement : pépite sans devinette
+        if (i < 2) {
+          await prismaTest.jerseyMarketValue.create({
+            data: { jerseyId: jersey.id, baseValue: 50, confidence: "high", sampleSize: 10, sources: ["cfs"] },
+          });
+        }
+      }
+      // Profil de moins de 5 membres : pas de « 1 sur X »
+      await prismaTest.yearRecapSummary.create({
+        data: { year: 2026, publicData: {}, internal: { additions: {}, profiledMembers: 50, profiles: { printer: 4 } } },
+      });
+      await signIn(user);
+
+      const response = await getRecap(request());
+      const body = await response.clone().json();
+      expect(body.recap.kind).toBe("LOCKER");
+      expect(body.recap.screens.map((s: { type: string }) => s.type)).toEqual([
+        "intro", "count", "club", "gem", "value", "profile", "player", "final",
+      ]);
+      await expectContract("recap.locker", response);
+    });
+
+    it("réduit à 1 maillot", async () => {
+      const user = await createTestUser({ plan: "PRO" });
+      const league = await createTestLeague();
+      const club = await createTestClub(league.id);
+      const jersey = await createTestJersey(club.id);
+      await prismaTest.userJersey.create({
+        data: { userId: user.id, jerseyId: jersey.id, condition: "GOOD", createdAt: new Date("2026-11-10T12:00:00Z") },
+      });
+      await prismaTest.yearRecapSummary.create({
+        data: { year: 2026, publicData: {}, internal: { additions: { "1": 9 }, profiledMembers: 0, profiles: {} } },
+      });
+      await signIn(user);
+      await expectContract("recap.reduced", await getRecap(request()));
+    });
   });
 
   it("config de l'app", async () => {

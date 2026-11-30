@@ -1,0 +1,197 @@
+{
+  "phase": "OPEN",
+  "opensAt": "2027-01-03T23:00:00.000Z",
+  "closesAt": "2027-01-31T23:00:00.000Z",
+  "isSupporter": false,
+  "recap": {
+    "year": 2026,
+    "kind": "LOCKER",
+    "username": "exemple",
+    "currency": "EUR",
+    "screens": [
+      {
+        "type": "intro",
+        "jersey": {
+          "jerseyId": "jersey-locker-1",
+          "name": "Maillot Lyon 1",
+          "clubName": "Olympique Lyonnais",
+          "season": "Saison inconnue",
+          "type": "HOME",
+          "imageUrl": "https://test.r2.dev/jerseys/locker-1.jpg",
+          "cutoutUrl": null
+        }
+      },
+      {
+        "type": "count",
+        "count": 3,
+        "beatsPercent": null,
+        "jerseys": [
+          {
+            "jerseyId": "jersey-locker-1",
+            "name": "Maillot Lyon 1",
+            "clubName": "Olympique Lyonnais",
+            "season": "Saison inconnue",
+            "type": "HOME",
+            "imageUrl": "https://test.r2.dev/jerseys/locker-1.jpg",
+            "cutoutUrl": null
+          },
+          {
+            "jerseyId": "jersey-locker-2",
+            "name": "Maillot Lyon 2",
+            "clubName": "Olympique Lyonnais",
+            "season": "Saison inconnue",
+            "type": "HOME",
+            "imageUrl": "https://test.r2.dev/jerseys/locker-2.jpg",
+            "cutoutUrl": null
+          },
+          {
+            "jerseyId": "jersey-locker-3",
+            "name": "Maillot Lyon 3",
+            "clubName": "Olympique Lyonnais",
+            "season": "Saison inconnue",
+            "type": "HOME",
+            "imageUrl": "https://test.r2.dev/jerseys/locker-3.jpg",
+            "cutoutUrl": null
+          }
+        ]
+      },
+      {
+        "type": "club",
+        "clubId": "lyon",
+        "name": "Olympique Lyonnais",
+        "color": "#1B458F",
+        "count": 3,
+        "sharePercent": 100,
+        "firstYear": null,
+        "lastYear": null,
+        "jerseys": [
+          {
+            "jerseyId": "jersey-locker-1",
+            "name": "Maillot Lyon 1",
+            "clubName": "Olympique Lyonnais",
+            "season": "Saison inconnue",
+            "type": "HOME",
+            "imageUrl": "https://test.r2.dev/jerseys/locker-1.jpg",
+            "cutoutUrl": null
+          },
+          {
+            "jerseyId": "jersey-locker-2",
+            "name": "Maillot Lyon 2",
+            "clubName": "Olympique Lyonnais",
+            "season": "Saison inconnue",
+            "type": "HOME",
+            "imageUrl": "https://test.r2.dev/jerseys/locker-2.jpg",
+            "cutoutUrl": null
+          },
+          {
+            "jerseyId": "jersey-locker-3",
+            "name": "Maillot Lyon 3",
+            "clubName": "Olympique Lyonnais",
+            "season": "Saison inconnue",
+            "type": "HOME",
+            "imageUrl": "https://test.r2.dev/jerseys/locker-3.jpg",
+            "cutoutUrl": null
+          }
+        ]
+      },
+      {
+        "type": "gem",
+        "jersey": {
+          "jerseyId": "jersey-locker-1",
+          "name": "Maillot Lyon 1",
+          "clubName": "Olympique Lyonnais",
+          "season": "Saison inconnue",
+          "type": "HOME",
+          "imageUrl": "https://test.r2.dev/jerseys/locker-1.jpg",
+          "cutoutUrl": null
+        },
+        "choices": null
+      },
+      {
+        "type": "value",
+        "total": 120,
+        "valuedCount": 2,
+        "totalCount": 3
+      },
+      {
+        "type": "profile",
+        "key": "printer",
+        "oneIn": null,
+        "jerseys": [
+          {
+            "jerseyId": "jersey-locker-1",
+            "name": "Maillot Lyon 1",
+            "clubName": "Olympique Lyonnais",
+            "season": "Saison inconnue",
+            "type": "HOME",
+            "imageUrl": "https://test.r2.dev/jerseys/locker-1.jpg",
+            "cutoutUrl": null
+          },
+          {
+            "jerseyId": "jersey-locker-2",
+            "name": "Maillot Lyon 2",
+            "clubName": "Olympique Lyonnais",
+            "season": "Saison inconnue",
+            "type": "HOME",
+            "imageUrl": "https://test.r2.dev/jerseys/locker-2.jpg",
+            "cutoutUrl": null
+          }
+        ]
+      },
+      {
+        "type": "player",
+        "name": "LACAZETTE",
+        "number": null,
+        "count": 2
+      },
+      {
+        "type": "final",
+        "count": 3,
+        "beatsPercent": null,
+        "gems": [
+          {
+            "jerseyId": "jersey-locker-1",
+            "name": "Maillot Lyon 1",
+            "clubName": "Olympique Lyonnais",
+            "season": "Saison inconnue",
+            "type": "HOME",
+            "imageUrl": "https://test.r2.dev/jerseys/locker-1.jpg",
+            "cutoutUrl": null
+          },
+          {
+            "jerseyId": "jersey-locker-2",
+            "name": "Maillot Lyon 2",
+            "clubName": "Olympique Lyonnais",
+            "season": "Saison inconnue",
+            "type": "HOME",
+            "imageUrl": "https://test.r2.dev/jerseys/locker-2.jpg",
+            "cutoutUrl": null
+          }
+        ],
+        "club": {
+          "name": "Olympique Lyonnais",
+          "count": 3,
+          "sharePercent": 100
+        },
+        "profile": {
+          "key": "printer",
+          "oneIn": null
+        },
+        "player": {
+          "name": "LACAZETTE",
+          "number": null,
+          "count": 2
+        },
+        "era": null,
+        "month": null,
+        "tour": {
+          "clubs": 1,
+          "leagues": 1
+        },
+        "single": null,
+        "value": 120
+      }
+    ]
+  },
+  "share": null
+}

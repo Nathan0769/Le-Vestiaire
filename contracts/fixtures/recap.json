@@ -42,7 +42,7 @@
             "season": "2001-02",
             "type": "AWAY",
             "imageUrl": "https://test.r2.dev/jerseys/jersey-ol-2001-away.jpg",
-            "cutoutUrl": "https://test.r2.dev/recap/2026/cutouts/jersey-ol-2001-away.webp"
+            "cutoutUrl": null
           },
           {
             "jerseyId": "jersey-ol-2026-home",
@@ -90,7 +90,7 @@
             "season": "2001-02",
             "type": "AWAY",
             "imageUrl": "https://test.r2.dev/jerseys/jersey-ol-2001-away.jpg",
-            "cutoutUrl": "https://test.r2.dev/recap/2026/cutouts/jersey-ol-2001-away.webp"
+            "cutoutUrl": null
           }
         ]
       },
@@ -106,7 +106,7 @@
             "season": "1999-00",
             "type": "AWAY",
             "imageUrl": "https://test.r2.dev/jerseys/jersey-ol-1999-away.jpg",
-            "cutoutUrl": "https://test.r2.dev/recap/2026/cutouts/jersey-ol-1999-away.webp"
+            "cutoutUrl": null
           }
         },
         "newest": {
@@ -141,7 +141,7 @@
             "season": "2001-02",
             "type": "AWAY",
             "imageUrl": "https://test.r2.dev/jerseys/jersey-ol-2001-away.jpg",
-            "cutoutUrl": "https://test.r2.dev/recap/2026/cutouts/jersey-ol-2001-away.webp"
+            "cutoutUrl": null
           },
           {
             "jerseyId": "jersey-ol-2010-away",
@@ -209,7 +209,7 @@
           "season": "2001-02",
           "type": "THIRD",
           "imageUrl": "https://test.r2.dev/jerseys/jersey-ol-2001-third.jpg",
-          "cutoutUrl": "https://test.r2.dev/recap/2026/cutouts/jersey-ol-2001-third.webp"
+          "cutoutUrl": null
         }
       },
       {
@@ -233,7 +233,7 @@
             "season": "2001-02",
             "type": "AWAY",
             "imageUrl": "https://test.r2.dev/jerseys/jersey-ol-2001-away.jpg",
-            "cutoutUrl": "https://test.r2.dev/recap/2026/cutouts/jersey-ol-2001-away.webp"
+            "cutoutUrl": null
           },
           {
             "jerseyId": "jersey-ol-2010-third",

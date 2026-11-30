@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "
 import path from "path";
 import { SIZE_ERROR_MESSAGES } from "@/lib/jersey-size";
 import { PURCHASE_DATE_ERROR_MESSAGES } from "@/lib/purchase-date";
+import { RECAP_ERRORS } from "@/lib/recap/errors";
 
 /**
  * Parité des codes d'erreur web ↔ iOS. Liste tous les `code` que l'API peut
@@ -23,6 +24,7 @@ const UPDATE = process.env.UPDATE_CONTRACTS === "1";
 const CODES_FROM_TABLES = [
   ...Object.keys(SIZE_ERROR_MESSAGES),
   ...Object.keys(PURCHASE_DATE_ERROR_MESSAGES),
+  ...Object.keys(RECAP_ERRORS),
 ];
 
 function sourceFiles(dir: string): string[] {

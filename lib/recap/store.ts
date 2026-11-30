@@ -42,6 +42,10 @@ type RecapRow = Prisma.YearRecapGetPayload<{ select: typeof RECAP_SELECT }>;
 
 const keyOf = (userId: string) => ({ userId_year: { userId, year: RECAP_YEAR } });
 
+export function isDuplicateError(error: unknown): boolean {
+  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
+}
+
 function toReady(row: RecapRow): RecapResult {
   return { status: "READY", recapId: row.id, data: recapDataSchema.parse(row.data), share: row.share };
 }
@@ -110,9 +114,7 @@ export async function getRecap(input: {
       await prisma.yearRecap.create({ data: { userId, year: RECAP_YEAR, ...values } });
     } catch (error) {
       // Deux ouvertures simultanées : on garde le récap écrit en premier.
-      const isDuplicate =
-        error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
-      if (!isDuplicate) throw error;
+      if (!isDuplicateError(error)) throw error;
     }
   }
 

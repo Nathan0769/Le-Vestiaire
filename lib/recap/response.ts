@@ -16,7 +16,7 @@ export function recapShareUrl(id: string, locale: Locale): string {
 }
 
 /** Montant figé en EUR, affiché dans la devise du membre au taux figé. */
-function convertScreen(screen: RecapScreen, rateToEur: number): RecapScreen {
+export function convertScreen(screen: RecapScreen, rateToEur: number): RecapScreen {
   const convert = (eur: number) => Math.round((eur / rateToEur) * 100) / 100;
   if (screen.type === "value") return { ...screen, total: convert(screen.total) };
   if (screen.type === "final" && screen.value !== null) {

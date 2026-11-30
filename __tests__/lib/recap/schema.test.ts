@@ -32,6 +32,10 @@ describe("contrat recap", () => {
     expect(reduced().recap.screens.map((s: { type: string }) => s.type)).toEqual(["intro", "count", "final"]);
   });
 
+  it("accepte « Ton vestiaire », valeurs facultatives vides", () => {
+    expect(recapResponseSchema.safeParse(fixture("recap.locker")).error).toBeUndefined();
+  });
+
   it("accepte une réponse sans récap ni partage", () => {
     expect(recapResponseSchema.safeParse({ ...full(), phase: "CLOSED", recap: null, share: null }).success).toBe(true);
   });
