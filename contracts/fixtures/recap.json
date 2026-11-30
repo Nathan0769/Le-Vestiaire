@@ -1,0 +1,287 @@
+{
+  "phase": "OPEN",
+  "opensAt": "2027-01-03T23:00:00.000Z",
+  "closesAt": "2027-01-31T23:00:00.000Z",
+  "isSupporter": false,
+  "recap": {
+    "year": 2026,
+    "kind": "SEASON",
+    "username": "exemple",
+    "currency": "EUR",
+    "screens": [
+      {
+        "type": "intro",
+        "jersey": {
+          "jerseyId": "jersey-ol-2010-away",
+          "name": "Maillot Lyon Extérieur 2010-11",
+          "clubName": "Olympique Lyonnais",
+          "season": "2010-11",
+          "type": "AWAY",
+          "imageUrl": "https://test.r2.dev/jerseys/jersey-ol-2010-away.jpg",
+          "cutoutUrl": "https://test.r2.dev/recap/2026/cutouts/jersey-ol-2010-away.webp"
+        }
+      },
+      {
+        "type": "count",
+        "count": 24,
+        "beatsPercent": 89,
+        "jerseys": [
+          {
+            "jerseyId": "jersey-inter-2026-home",
+            "name": "Maillot Inter Domicile 2026-27",
+            "clubName": "Inter Milan",
+            "season": "2026-27",
+            "type": "HOME",
+            "imageUrl": "https://test.r2.dev/jerseys/jersey-inter-2026-home.jpg",
+            "cutoutUrl": "https://test.r2.dev/recap/2026/cutouts/jersey-inter-2026-home.webp"
+          },
+          {
+            "jerseyId": "jersey-ol-2001-away",
+            "name": "Maillot Lyon Extérieur 2001-02",
+            "clubName": "Olympique Lyonnais",
+            "season": "2001-02",
+            "type": "AWAY",
+            "imageUrl": "https://test.r2.dev/jerseys/jersey-ol-2001-away.jpg",
+            "cutoutUrl": "https://test.r2.dev/recap/2026/cutouts/jersey-ol-2001-away.webp"
+          },
+          {
+            "jerseyId": "jersey-ol-2026-home",
+            "name": "Maillot Lyon Domicile 2026-27",
+            "clubName": "Olympique Lyonnais",
+            "season": "2026-27",
+            "type": "HOME",
+            "imageUrl": "https://test.r2.dev/jerseys/jersey-ol-2026-home.jpg",
+            "cutoutUrl": null
+          }
+        ]
+      },
+      {
+        "type": "club",
+        "clubId": "lyon",
+        "name": "Olympique Lyonnais",
+        "color": "#1B458F",
+        "count": 14,
+        "sharePercent": 58,
+        "firstYear": 1999,
+        "lastYear": 2026,
+        "jerseys": [
+          {
+            "jerseyId": "jersey-ol-2010-third",
+            "name": "Maillot Lyon Third 2010-11",
+            "clubName": "Olympique Lyonnais",
+            "season": "2010-11",
+            "type": "THIRD",
+            "imageUrl": "https://test.r2.dev/jerseys/jersey-ol-2010-third.jpg",
+            "cutoutUrl": "https://test.r2.dev/recap/2026/cutouts/jersey-ol-2010-third.webp"
+          },
+          {
+            "jerseyId": "jersey-ol-2010-away",
+            "name": "Maillot Lyon Extérieur 2010-11",
+            "clubName": "Olympique Lyonnais",
+            "season": "2010-11",
+            "type": "AWAY",
+            "imageUrl": "https://test.r2.dev/jerseys/jersey-ol-2010-away.jpg",
+            "cutoutUrl": "https://test.r2.dev/recap/2026/cutouts/jersey-ol-2010-away.webp"
+          },
+          {
+            "jerseyId": "jersey-ol-2001-away",
+            "name": "Maillot Lyon Extérieur 2001-02",
+            "clubName": "Olympique Lyonnais",
+            "season": "2001-02",
+            "type": "AWAY",
+            "imageUrl": "https://test.r2.dev/jerseys/jersey-ol-2001-away.jpg",
+            "cutoutUrl": "https://test.r2.dev/recap/2026/cutouts/jersey-ol-2001-away.webp"
+          }
+        ]
+      },
+      {
+        "type": "era",
+        "years": 27,
+        "oldest": {
+          "year": 1999,
+          "jersey": {
+            "jerseyId": "jersey-ol-1999-away",
+            "name": "Maillot Lyon Extérieur 1999-00",
+            "clubName": "Olympique Lyonnais",
+            "season": "1999-00",
+            "type": "AWAY",
+            "imageUrl": "https://test.r2.dev/jerseys/jersey-ol-1999-away.jpg",
+            "cutoutUrl": "https://test.r2.dev/recap/2026/cutouts/jersey-ol-1999-away.webp"
+          }
+        },
+        "newest": {
+          "year": 2026,
+          "jersey": {
+            "jerseyId": "jersey-ol-2026-home",
+            "name": "Maillot Lyon Domicile 2026-27",
+            "clubName": "Olympique Lyonnais",
+            "season": "2026-27",
+            "type": "HOME",
+            "imageUrl": "https://test.r2.dev/jerseys/jersey-ol-2026-home.jpg",
+            "cutoutUrl": null
+          }
+        }
+      },
+      {
+        "type": "gem",
+        "jersey": {
+          "jerseyId": "jersey-ol-2010-away",
+          "name": "Maillot Lyon Extérieur 2010-11",
+          "clubName": "Olympique Lyonnais",
+          "season": "2010-11",
+          "type": "AWAY",
+          "imageUrl": "https://test.r2.dev/jerseys/jersey-ol-2010-away.jpg",
+          "cutoutUrl": "https://test.r2.dev/recap/2026/cutouts/jersey-ol-2010-away.webp"
+        },
+        "choices": [
+          {
+            "jerseyId": "jersey-ol-2001-away",
+            "name": "Maillot Lyon Extérieur 2001-02",
+            "clubName": "Olympique Lyonnais",
+            "season": "2001-02",
+            "type": "AWAY",
+            "imageUrl": "https://test.r2.dev/jerseys/jersey-ol-2001-away.jpg",
+            "cutoutUrl": "https://test.r2.dev/recap/2026/cutouts/jersey-ol-2001-away.webp"
+          },
+          {
+            "jerseyId": "jersey-ol-2010-away",
+            "name": "Maillot Lyon Extérieur 2010-11",
+            "clubName": "Olympique Lyonnais",
+            "season": "2010-11",
+            "type": "AWAY",
+            "imageUrl": "https://test.r2.dev/jerseys/jersey-ol-2010-away.jpg",
+            "cutoutUrl": "https://test.r2.dev/recap/2026/cutouts/jersey-ol-2010-away.webp"
+          },
+          {
+            "jerseyId": "jersey-ol-2010-third",
+            "name": "Maillot Lyon Third 2010-11",
+            "clubName": "Olympique Lyonnais",
+            "season": "2010-11",
+            "type": "THIRD",
+            "imageUrl": "https://test.r2.dev/jerseys/jersey-ol-2010-third.jpg",
+            "cutoutUrl": "https://test.r2.dev/recap/2026/cutouts/jersey-ol-2010-third.webp"
+          }
+        ]
+      },
+      {
+        "type": "value",
+        "total": 1860.5,
+        "valuedCount": 22,
+        "totalCount": 24
+      },
+      {
+        "type": "profile",
+        "key": "printer",
+        "oneIn": 11,
+        "jerseys": [
+          {
+            "jerseyId": "jersey-ol-2010-away",
+            "name": "Maillot Lyon Extérieur 2010-11",
+            "clubName": "Olympique Lyonnais",
+            "season": "2010-11",
+            "type": "AWAY",
+            "imageUrl": "https://test.r2.dev/jerseys/jersey-ol-2010-away.jpg",
+            "cutoutUrl": "https://test.r2.dev/recap/2026/cutouts/jersey-ol-2010-away.webp"
+          },
+          {
+            "jerseyId": "jersey-ol-2010-third",
+            "name": "Maillot Lyon Third 2010-11",
+            "clubName": "Olympique Lyonnais",
+            "season": "2010-11",
+            "type": "THIRD",
+            "imageUrl": "https://test.r2.dev/jerseys/jersey-ol-2010-third.jpg",
+            "cutoutUrl": "https://test.r2.dev/recap/2026/cutouts/jersey-ol-2010-third.webp"
+          }
+        ]
+      },
+      {
+        "type": "player",
+        "name": "LACAZETTE",
+        "number": 10,
+        "count": 4
+      },
+      {
+        "type": "wish",
+        "jersey": {
+          "jerseyId": "jersey-ol-2001-third",
+          "name": "Maillot Lyon Third 2001-02",
+          "clubName": "Olympique Lyonnais",
+          "season": "2001-02",
+          "type": "THIRD",
+          "imageUrl": "https://test.r2.dev/jerseys/jersey-ol-2001-third.jpg",
+          "cutoutUrl": "https://test.r2.dev/recap/2026/cutouts/jersey-ol-2001-third.webp"
+        }
+      },
+      {
+        "type": "final",
+        "count": 24,
+        "beatsPercent": 89,
+        "gems": [
+          {
+            "jerseyId": "jersey-ol-2010-away",
+            "name": "Maillot Lyon Extérieur 2010-11",
+            "clubName": "Olympique Lyonnais",
+            "season": "2010-11",
+            "type": "AWAY",
+            "imageUrl": "https://test.r2.dev/jerseys/jersey-ol-2010-away.jpg",
+            "cutoutUrl": "https://test.r2.dev/recap/2026/cutouts/jersey-ol-2010-away.webp"
+          },
+          {
+            "jerseyId": "jersey-ol-2001-away",
+            "name": "Maillot Lyon Extérieur 2001-02",
+            "clubName": "Olympique Lyonnais",
+            "season": "2001-02",
+            "type": "AWAY",
+            "imageUrl": "https://test.r2.dev/jerseys/jersey-ol-2001-away.jpg",
+            "cutoutUrl": "https://test.r2.dev/recap/2026/cutouts/jersey-ol-2001-away.webp"
+          },
+          {
+            "jerseyId": "jersey-ol-2010-third",
+            "name": "Maillot Lyon Third 2010-11",
+            "clubName": "Olympique Lyonnais",
+            "season": "2010-11",
+            "type": "THIRD",
+            "imageUrl": "https://test.r2.dev/jerseys/jersey-ol-2010-third.jpg",
+            "cutoutUrl": "https://test.r2.dev/recap/2026/cutouts/jersey-ol-2010-third.webp"
+          }
+        ],
+        "club": {
+          "name": "Olympique Lyonnais",
+          "count": 14,
+          "sharePercent": 58
+        },
+        "profile": {
+          "key": "printer",
+          "oneIn": 11
+        },
+        "player": {
+          "name": "LACAZETTE",
+          "number": 10,
+          "count": 4
+        },
+        "era": {
+          "years": 27,
+          "firstYear": 1999,
+          "lastYear": 2026
+        },
+        "month": {
+          "month": 11,
+          "count": 6
+        },
+        "tour": {
+          "clubs": 10,
+          "leagues": 5
+        },
+        "single": null,
+        "value": 1860.5
+      }
+    ]
+  },
+  "share": {
+    "id": "AbCdEf123456",
+    "url": "https://le-vestiaire-foot.fr/fr/bilan/2026/AbCdEf123456",
+    "showUsername": true,
+    "showValue": false,
+    "showPlayer": true
+  }
+}

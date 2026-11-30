@@ -60,6 +60,7 @@ model User {
   jerseyProposals             JerseyProposal[]
   pushTokens                  PushToken[]
   announcementViews           AnnouncementView[]
+  yearRecaps                  YearRecap[]
   ratings                     Rating[]
   sessions                    Session[]
   favoriteClub                Club?                 @relation(fields: [favoriteClubId], references: [id])
@@ -1220,4 +1221,70 @@ model AffiliateConversion {
   @@unique([network, conversionId])
   @@index([placement])
   @@map("affiliate_conversions")
+}
+
+/// Récap annuel d'un membre (« Ta saison 2026 »). Spec : docs/specs/2026-11-30-recap-saison-2026.md
+model YearRecap {
+  id          String      @id @default(cuid())
+  userId      String      @map("user_id")
+  year        Int
+  // "SEASON" (ajouts de l'année, figé) ou "LOCKER" (« Ton vestiaire »)
+  kind        String
+  dataVersion Int         @map("data_version")
+  // Validé par recapDataSchema (lib/recap/schema.ts) à l'écriture et à la lecture. Montants en EUR
+  data        Json
+  // Taille de la collection au calcul : un LOCKER non partagé est recalculé si elle change
+  jerseyCount Int         @map("jersey_count")
+  computedAt  DateTime    @default(now()) @map("computed_at")
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  share       RecapShare?
+
+  @@unique([userId, year])
+  @@index([year, kind])
+  @@map("year_recaps")
+}
+
+/// Lien public d'un récap, créé seulement quand le membre partage
+model RecapShare {
+  id           String    @id // nanoid(12), non devinable
+  recapId      String    @unique @map("recap_id")
+  showUsername Boolean   @map("show_username")
+  showValue    Boolean   @map("show_value")
+  showPlayer   Boolean   @map("show_player")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  revokedAt    DateTime? @map("revoked_at")
+  recap        YearRecap @relation(fields: [recapId], references: [id], onDelete: Cascade)
+
+  @@map("recap_shares")
+}
+
+/// Chiffres communs figés au 31 décembre : page publique et comparaisons
+model YearRecapSummary {
+  year       Int      @id
+  // Page publique, 5 membres minimum par ligne
+  publicData Json     @map("public_data")
+  // Histogramme des ajouts et effectifs des profils, jamais renvoyés
+  internal   Json
+  computedAt DateTime @default(now()) @map("computed_at")
+
+  @@map("year_recap_summaries")
+}
+
+/// Calcul unique du 1er janvier : répétition, drapeau, interrupteur et résultat (totaux seulement)
+model YearRecapRun {
+  year            Int       @id
+  rehearsedAt     DateTime? @map("rehearsed_at")
+  rehearsalCommit String?   @map("rehearsal_commit")
+  rehearsal       Json?
+  approvedAt      DateTime? @map("approved_at")
+  disabled        Boolean   @default(false)
+  // Écrit une seule fois, jamais effacé : empêche un second calcul
+  startedAt       DateTime? @map("started_at")
+  finishedAt      DateTime? @map("finished_at")
+  // RUNNING, DONE, FAILED ou STOPPED
+  status          String?
+  result          Json?
+
+  @@map("year_recap_runs")
 }

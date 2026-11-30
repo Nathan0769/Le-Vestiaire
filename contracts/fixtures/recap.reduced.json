@@ -1,0 +1,68 @@
+{
+  "phase": "OPEN",
+  "opensAt": "2027-01-03T23:00:00.000Z",
+  "closesAt": "2027-01-31T23:00:00.000Z",
+  "isSupporter": true,
+  "recap": {
+    "year": 2026,
+    "kind": "SEASON",
+    "username": "exemple",
+    "currency": "EUR",
+    "screens": [
+      {
+        "type": "intro",
+        "jersey": {
+          "jerseyId": "jersey-ol-2026-home",
+          "name": "Maillot Lyon Domicile 2026-27",
+          "clubName": "Olympique Lyonnais",
+          "season": "2026-27",
+          "type": "HOME",
+          "imageUrl": "https://test.r2.dev/jerseys/jersey-ol-2026-home.jpg",
+          "cutoutUrl": null
+        }
+      },
+      {
+        "type": "count",
+        "count": 1,
+        "beatsPercent": null,
+        "jerseys": [
+          {
+            "jerseyId": "jersey-ol-2026-home",
+            "name": "Maillot Lyon Domicile 2026-27",
+            "clubName": "Olympique Lyonnais",
+            "season": "2026-27",
+            "type": "HOME",
+            "imageUrl": "https://test.r2.dev/jerseys/jersey-ol-2026-home.jpg",
+            "cutoutUrl": null
+          }
+        ]
+      },
+      {
+        "type": "final",
+        "count": 1,
+        "beatsPercent": null,
+        "gems": [],
+        "club": null,
+        "profile": null,
+        "player": null,
+        "era": null,
+        "month": null,
+        "tour": null,
+        "single": {
+          "jersey": {
+            "jerseyId": "jersey-ol-2026-home",
+            "name": "Maillot Lyon Domicile 2026-27",
+            "clubName": "Olympique Lyonnais",
+            "season": "2026-27",
+            "type": "HOME",
+            "imageUrl": "https://test.r2.dev/jerseys/jersey-ol-2026-home.jpg",
+            "cutoutUrl": null
+          },
+          "addedMonth": 11
+        },
+        "value": null
+      }
+    ]
+  },
+  "share": null
+}
