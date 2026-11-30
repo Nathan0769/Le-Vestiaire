@@ -147,7 +147,7 @@ export default async function LocaleLayout({
         <meta
           {...{
             name: "impact-site-verification",
-            value: "b359118c-3376-4d13-a188-27d03428023c",
+            value: "057ac337-e84f-4ef3-88ef-db1f8d49a5dc",
           }}
         />
       </head>
