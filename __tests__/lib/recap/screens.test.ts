@@ -14,7 +14,7 @@ function facts(overrides: Partial<RecapFacts> = {}): RecapFacts {
     added: 24,
     introJersey: jersey,
     countJerseys: [jersey],
-    beatsPercent: 89,
+    topPercent: 11,
     club: {
       clubId: "lyon", name: "Olympique Lyonnais", color: "#1B458F", count: 14, sharePercent: 58,
       firstYear: 1999, lastYear: 2026, jerseys: [jersey],
@@ -22,7 +22,6 @@ function facts(overrides: Partial<RecapFacts> = {}): RecapFacts {
     era: { years: 27, oldest: { year: 1999, jersey }, newest: { year: 2026, jersey } },
     gems: gems(3),
     quizSeed: "membre",
-    value: { total: 1860.5, valuedCount: 22 },
     profile: { key: "printer", oneIn: 11, jerseys: [jersey] },
     player: { name: "LACAZETTE", number: 10, count: 4 },
     wish: makeJersey({ jerseyId: "envie" }),
@@ -44,19 +43,19 @@ describe("écrans selon la taille de la collection", () => {
 
   it.each(["SEASON", "LOCKER"] as const)("1 maillot (%s)", (kind) => {
     expect(types(facts({ kind, total: 1, added: 1, gems: gems(1), player: null }))).toEqual([
-      "intro", "count", "value", "wish", "final",
+      "intro", "count", "wish", "final",
     ]);
   });
 
   it.each(["SEASON", "LOCKER"] as const)("2 maillots (%s)", (kind) => {
     expect(types(facts({ kind, total: 2, added: 2, gems: gems(2) }))).toEqual([
-      "intro", "count", "era", "gem", "value", "player", "wish", "final",
+      "intro", "count", "era", "gem", "player", "wish", "final",
     ]);
   });
 
   it.each(["SEASON", "LOCKER"] as const)("3 maillots : tous les écrans, dans l'ordre (%s)", (kind) => {
     expect(types(facts({ kind, total: 3, added: 3 }))).toEqual([
-      "intro", "count", "club", "era", "gem", "value", "profile", "player", "wish", "final",
+      "intro", "count", "club", "era", "gem", "profile", "player", "wish", "final",
     ]);
   });
 
@@ -65,7 +64,7 @@ describe("écrans selon la taille de la collection", () => {
   });
 
   it("ne garde que l'essentiel sans donnée", () => {
-    const empty = facts({ club: null, era: null, gems: [], value: null, profile: null, player: null, wish: null });
+    const empty = facts({ club: null, era: null, gems: [], profile: null, player: null, wish: null });
     expect(types(empty)).toEqual(["intro", "count", "final"]);
   });
 
@@ -109,8 +108,8 @@ describe("conditions des écrans", () => {
     expect(new Set(positions).size).toBe(3);
   });
 
-  it("cache une valeur sans maillot estimé", () => {
-    expect(types(facts({ value: { total: 0, valuedCount: 0 } }))).not.toContain("value");
+  it("ne montre jamais la valeur totale du vestiaire (choix de Nathan, 02/12)", () => {
+    for (const total of [1, 2, 3, 40]) expect(types(facts({ total, added: total }))).not.toContain("value");
   });
 });
 
@@ -124,16 +123,16 @@ describe("nombre et comparaison", () => {
   });
 
   it("compare à partir de 3 ajouts", () => {
-    expect(get(facts({ added: 3 }), "count").beatsPercent).toBe(89);
+    expect(get(facts({ added: 3 }), "count").topPercent).toBe(11);
   });
 
   it("ne compare pas à 2 ajouts", () => {
-    expect(get(facts({ added: 2 }), "count").beatsPercent).toBeNull();
+    expect(get(facts({ added: 2 }), "count").topPercent).toBeNull();
   });
 
   it("ne compare jamais « Ton vestiaire »", () => {
     const f = facts({ kind: "LOCKER" });
-    expect([get(f, "count").beatsPercent, get(f, "final").beatsPercent]).toEqual([null, null]);
+    expect([get(f, "count").topPercent, get(f, "final").topPercent]).toEqual([null, null]);
   });
 });
 
@@ -141,7 +140,7 @@ describe("carte finale", () => {
   it("reprend toutes les infos", () => {
     expect(get(facts(), "final")).toMatchObject({
       count: 24,
-      beatsPercent: 89,
+      topPercent: 11,
       club: { name: "Olympique Lyonnais", count: 14, sharePercent: 58 },
       profile: { key: "printer", oneIn: 11 },
       player: { name: "LACAZETTE", number: 10, count: 4 },
@@ -149,7 +148,6 @@ describe("carte finale", () => {
       month: { month: 11, count: 6 },
       tour: { clubs: 10, leagues: 5 },
       single: null,
-      value: 1860.5,
     });
   });
 

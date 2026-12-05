@@ -1,7 +1,5 @@
 import { ImageResponse } from "next/og";
 import { NextResponse } from "next/server";
-import QRCode from "qrcode";
-import sharp from "sharp";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/get-current-user";
@@ -24,6 +22,8 @@ import { DEFAULT_CURRENCY, fromEur } from "@/lib/currency";
 import { formatMoney } from "@/lib/format-money";
 import { getRatesToEur } from "@/lib/fx";
 import { priceEur } from "@/lib/purchase-totals";
+import { fetchImageAsDataUri as fetchOgImage } from "@/lib/og/image-data-uri";
+import { homeQrDataUri } from "@/lib/og/qr";
 
 export const runtime = "nodejs";
 
@@ -48,10 +48,6 @@ const querySchema = z.object({
 
 // Timings
 const PRESIGNED_URL_TTL_S = 3600; // 1h, matches downstream cache header
-const IMAGE_FETCH_TIMEOUT_MS = 6000;
-
-// Image sizing
-const INLINED_IMAGE_MAX_PX = 400;
 
 // Card limits
 const MAX_TOP_CLUBS = 3;
@@ -71,69 +67,7 @@ const LOGO_URL =
   "https://pub-ad003198168b4f5c8a2c78eb57da8afd.r2.dev/logo-app/logo.png";
 const SITE_URL = "https://le-vestiaire-foot.fr";
 
-// Redact query string from URLs before logging: presigned URLs carry auth
-// signatures that must not leak into logs.
-function safeLogUrl(url: string): string {
-  const q = url.indexOf("?");
-  return q === -1 ? url : url.slice(0, q);
-}
-
-async function generateHomeQr(): Promise<string> {
-  return QRCode.toDataURL(SITE_URL, {
-    errorCorrectionLevel: "M",
-    margin: 1,
-    width: 240,
-    color: { dark: "#0a0a12", light: "#ffffff" },
-  });
-}
-
-// Fetch a remote image, re-encode as PNG via sharp, return as base64 data URI.
-// Two problems solved:
-//  1. Satori's concurrent image fetching drops requests past ~5 parallel calls,
-//     which was making the 6th jersey render empty.
-//  2. Satori's image decoder can crash ("u2 is not iterable") on some formats
-//     it received directly (WebP variants, unusual PNG encodings). Forcing
-//     everything through sharp → PNG guarantees compatibility.
-// Also resizes to 400x400 to keep the payload small enough to embed 6 images
-// inline without ballooning response size.
-async function fetchImageAsDataUri(url: string): Promise<string | null> {
-  try {
-    const res = await fetch(url, {
-      signal: AbortSignal.timeout(IMAGE_FETCH_TIMEOUT_MS),
-    });
-    if (!res.ok) {
-      console.warn(
-        `share-card: image fetch ${res.status} for ${safeLogUrl(url)}`,
-      );
-      return null;
-    }
-    const rawType = (res.headers.get("content-type") ?? "").toLowerCase();
-    if (!rawType.startsWith("image/")) {
-      console.warn(
-        `share-card: non-image content-type "${rawType}" for ${safeLogUrl(url)}`,
-      );
-      return null;
-    }
-    const srcBuf = Buffer.from(await res.arrayBuffer());
-    if (srcBuf.byteLength === 0) return null;
-
-    const pngBuf = await sharp(srcBuf)
-      .resize(INLINED_IMAGE_MAX_PX, INLINED_IMAGE_MAX_PX, {
-        fit: "inside",
-        withoutEnlargement: true,
-      })
-      .png()
-      .toBuffer();
-
-    return `data:image/png;base64,${pngBuf.toString("base64")}`;
-  } catch (err) {
-    console.warn(
-      `share-card: image processing failed for ${safeLogUrl(url)}`,
-      err,
-    );
-    return null;
-  }
-}
+const fetchImageAsDataUri = (url: string) => fetchOgImage(url, { label: "share-card" });
 
 export async function GET(request: Request) {
   const user = await getCurrentUser();
@@ -190,7 +124,7 @@ export async function GET(request: Request) {
       : null;
 
   const usernameForCard = showUsername === "true" ? dbUser.username : null;
-  const qrDataUri = await generateHomeQr();
+  const qrDataUri = await homeQrDataUri(SITE_URL);
 
   const commonProps = {
     avatarUrl,

@@ -107,6 +107,18 @@ export const socialActionRateLimit = new Ratelimit({
 });
 
 /**
+ * RECAP IMAGE : images du récap (next/og, coûteuses à produire).
+ * 60 images par 10 minutes et par compte : un récap complet en 7 langues en fait 70.
+ * Spec : docs/specs/2026-11-30-recap-saison-2026.md (section sécurité).
+ */
+export const recapImageRateLimit = new Ratelimit({
+  redis,
+  limiter: Ratelimit.slidingWindow(60, "10 m"),
+  analytics: true,
+  prefix: "@upstash/ratelimit/recap-image-v1",
+});
+
+/**
  * Récupère l'identifiant pour le rate limiting
  * Utilise userId si disponible, sinon l'IP
  */

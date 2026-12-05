@@ -1,6 +1,5 @@
 import type { Currency } from "@/lib/currency";
 import type { RecapData, RecapKind, RecapScreen } from "@/types/recap";
-import { convertScreen } from "./response";
 import type { RecapJersey } from "./types";
 import { RECAP_YEAR } from "./window";
 
@@ -46,7 +45,7 @@ function publicScreen(s: RecapScreen, v: RecapVisibility): PublicRecapScreen | n
       return {
         type: s.type,
         count: s.count,
-        beatsPercent: s.beatsPercent,
+        topPercent: s.topPercent,
         jerseys: s.jerseys.map(jersey),
       };
     case "club":
@@ -74,10 +73,6 @@ function publicScreen(s: RecapScreen, v: RecapVisibility): PublicRecapScreen | n
         jersey: jersey(s.jersey),
         choices: s.choices && s.choices.map(jersey),
       };
-    case "value":
-      return v.showValue
-        ? { type: s.type, total: s.total, valuedCount: s.valuedCount, totalCount: s.totalCount }
-        : null;
     case "profile":
       return { type: s.type, key: s.key, oneIn: s.oneIn, jerseys: s.jerseys.map(jersey) };
     case "player":
@@ -88,7 +83,7 @@ function publicScreen(s: RecapScreen, v: RecapVisibility): PublicRecapScreen | n
       return {
         type: s.type,
         count: s.count,
-        beatsPercent: s.beatsPercent,
+        topPercent: s.topPercent,
         gems: s.gems.map(jersey),
         club: s.club && {
           name: s.club.name,
@@ -104,7 +99,6 @@ function publicScreen(s: RecapScreen, v: RecapVisibility): PublicRecapScreen | n
         month: s.month && { month: s.month.month, count: s.month.count },
         tour: s.tour && { clubs: s.tour.clubs, leagues: s.tour.leagues },
         single: s.single && { jersey: jersey(s.single.jersey), addedMonth: s.single.addedMonth },
-        value: v.showValue ? s.value : null,
       };
   }
 }
@@ -120,7 +114,7 @@ export function toPublicRecap(
     username: visibility.showUsername ? username : null,
     currency: visibility.showValue ? data.money.currency : null,
     screens: data.screens.flatMap((screen) => {
-      const shown = publicScreen(convertScreen(screen, data.money.rateToEur), visibility);
+      const shown = publicScreen(screen, visibility);
       return shown ? [shown] : [];
     }),
   };

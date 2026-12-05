@@ -4,6 +4,7 @@ import { loadValuationContext } from "@/lib/market-value/valuation-context";
 import prisma from "@/lib/prisma";
 import type { RecapData } from "@/types/recap";
 import { computeRecap } from "./compute";
+import { loadRecapCutouts } from "./cutouts";
 import { loadRecapMembers } from "./load";
 import type { RecapShareRow } from "./response";
 import { recapDataSchema, recapInternalSchema } from "./schema";
@@ -84,7 +85,7 @@ export async function getRecap(input: {
   const existing = await prisma.yearRecap.findUnique({ where: keyOf(userId), select: RECAP_SELECT });
   if (existing && (isPreview || !(await isOutdated(userId, existing)))) return toReady(existing);
 
-  const [member] = await loadRecapMembers([userId]);
+  const [member] = await loadRecapMembers([userId], await loadRecapCutouts());
   if (!member || member.items.length === 0) return { status: "EMPTY" };
 
   const reference = (await loadReference()) ?? (isPreview ? NO_REFERENCE : null);

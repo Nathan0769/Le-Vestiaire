@@ -1,7 +1,9 @@
 import { describe, it, expect } from "vitest";
 import {
   clubTour,
+  distinctJerseys,
   eraSpan,
+  introJersey,
   seasonStartYear,
   topClub,
   topMonth,
@@ -11,6 +13,31 @@ import {
 import { makeItem, makeJersey } from "@/__tests__/helpers/recap-factories";
 
 const day = (d: string) => new Date(`${d}T12:00:00Z`);
+
+const cut = (id: string) => makeJersey({ jerseyId: id, cutoutUrl: `https://static.example.com/${id}.webp` });
+const plain = (id: string) => makeJersey({ jerseyId: id });
+
+describe("distinctJerseys", () => {
+  it("prend d'abord les maillots détourés, dans l'ordre reçu", () => {
+    const items = [plain("a"), cut("b"), plain("c"), cut("d")].map((jersey) => makeItem({ jersey }));
+    expect(distinctJerseys(items, 3).map((j) => j.jerseyId)).toEqual(["b", "d", "a"]);
+  });
+});
+
+describe("introJersey", () => {
+  it("prend la première pépite détourée", () => {
+    expect(introJersey([plain("g1"), cut("g2")], [cut("n1")]).jerseyId).toBe("g2");
+  });
+
+  it("sinon le maillot détouré le plus récent", () => {
+    expect(introJersey([plain("g1")], [plain("n1"), cut("n2")]).jerseyId).toBe("n2");
+  });
+
+  it("sinon la première pépite, puis le plus récent", () => {
+    expect(introJersey([plain("g1")], [plain("n1")]).jerseyId).toBe("g1");
+    expect(introJersey([], [plain("n1")]).jerseyId).toBe("n1");
+  });
+});
 
 describe("seasonStartYear", () => {
   it.each([
@@ -40,6 +67,18 @@ describe("topClub", () => {
       firstYear: 1999,
       lastYear: 2026,
     });
+  });
+
+  it("ne montre que des maillots du club, même quand un autre club a les ajouts les plus récents", () => {
+    const items = [
+      makeItem({ clubId: "lyon", createdAt: day("2026-01-01") }),
+      makeItem({ clubId: "lyon", createdAt: day("2026-02-01") }),
+      makeItem({ clubId: "inter", createdAt: day("2026-11-01") }),
+    ];
+    const lyon = new Set(items.filter((i) => i.clubId === "lyon").map((i) => i.jersey.jerseyId));
+    const club = topClub(items, null)!;
+    expect(club.jerseys.length).toBe(2);
+    expect(club.jerseys.every((j) => lyon.has(j.jerseyId))).toBe(true);
   });
 
   it("départage une égalité par le club favori", () => {

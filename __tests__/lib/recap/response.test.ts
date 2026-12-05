@@ -42,25 +42,11 @@ describe("toRecapResponse", () => {
     expect(toRecapResponse(input({ share }))).toEqual(fixture);
   });
 
-  it("convertit le total avec le taux figé, sur l'écran et la carte finale", () => {
-    const { recap } = toRecapResponse(input({ data: data({ currency: "BRL", rateToEur: 0.16 }) }));
-    expect([recap!.currency, get(recap!.screens, "value").total, get(recap!.screens, "final").value]).toEqual([
-      "BRL", 11628.13, 11628.13,
-    ]);
-  });
-
   it("ne modifie pas les données figées", () => {
     const frozen = data({ currency: "BRL", rateToEur: 0.16 });
     const copy = structuredClone(frozen);
     toRecapResponse(input({ data: frozen }));
     expect(frozen).toEqual(copy);
-  });
-
-  it("garde une valeur absente", () => {
-    const frozen = data({ currency: "BRL", rateToEur: 0.16 });
-    get(frozen.screens, "final").value = null;
-    const { recap } = toRecapResponse(input({ data: frozen }));
-    expect(get(recap!.screens, "final").value).toBeNull();
   });
 
   it("ne montre pas un lien retiré", () => {

@@ -3758,5 +3758,224 @@
     "label": "CFS-Rabattcode: -{percent} %",
     "short": "Code {code}: -{percent} %",
     "copied": "Code {code} kopiert"
+  },
+  "Recap": {
+    "screens": {
+      "intro": {
+        "season": "Deine Saison",
+        "locker": "Deine Kabine"
+      },
+      "count": {
+        "setup": "Dieses Jahr mussten die Wände weichen.",
+        "caption": "{count, plural, one {# neues Trikot.} other {# neue Trikots.}}",
+        "lockerCaption": "{count, plural, one {# Trikot} other {# Trikots}} in deiner Kabine.",
+        "singleSetup": "Jede Sammlung beginnt gleich.",
+        "singleCaption": "Mit einem ersten Trikot. Deins: {jersey}.",
+        "top": "Unter den Top {percent} % der Sammler."
+      },
+      "club": {
+        "setup": "Zu einem kehrst du immer zurück.",
+        "share": "{percent} %",
+        "caption": "deiner Kabine. {count} Trikots vom selben Verein."
+      },
+      "era": {
+        "setup": "Deine Kabine hat ein Gedächtnis.",
+        "years": "{years} Jahre",
+        "caption": "zwischen deinem ältesten und deinem neuesten."
+      },
+      "gem": {
+        "setup": "Welches ist dein Juwel?",
+        "word": "Juwel",
+        "caption": "{jersey}. Das wertvollste Stück deiner Kabine.",
+        "right": "Gut erkannt.",
+        "wrong": "Daneben, es war dieses."
+      },
+      "profile": {
+        "setup": "Ein Detail verrät dich.",
+        "oneIn": "1 von {n} wie du"
+      },
+      "player": {
+        "setup": "Derselbe Name, immer wieder.",
+        "caption": "{count} Trikots mit diesem Namen in deiner Sammlung."
+      },
+      "wish": {
+        "setup": "Eins fehlt noch.",
+        "line": "beginnt hier",
+        "caption": "{jersey}, ganz oben auf deiner Wunschliste."
+      }
+    },
+    "final": {
+      "podium": "Meine wertvollsten Trikots",
+      "countLabel": "Neue Trikots",
+      "lockerCountLabel": "Trikots in meiner Kabine",
+      "club": "Mein Verein",
+      "clubSub": "{count} Trikots, {percent} %",
+      "profile": "Mein Profil",
+      "profileSub": "1 von {n} wie ich",
+      "player": "Mein Spieler",
+      "playerSub": "{count}-mal beflockt",
+      "era": "Meine Zeitspanne",
+      "eraValue": "{years} Jahre",
+      "eraSub": "Von {first} bis {last}",
+      "month": "Mein Rekordmonat",
+      "monthSub": "{count, plural, one {# Trikot} other {# Trikots}}",
+      "tour": "Meine Fußballreise",
+      "tourClubs": "{count, plural, one {# Verein} other {# Vereine}}",
+      "tourLeagues": "{count, plural, one {# Liga} other {# Ligen}}",
+      "firstPiece": "Mein erstes Stück",
+      "firstJersey": "Erstes Trikot",
+      "jerseySeason": "Saison des Trikots",
+      "addedIn": "Hinzugefügt im",
+      "top": "Top {percent} % der Sammler"
+    },
+    "profiles": {
+      "keeper": {
+        "intro": "Du bist der",
+        "name": "Letzte Mann",
+        "title": "Der Letzte Mann",
+        "phrase": "Die Nummer 1 bist du."
+      },
+      "special": {
+        "intro": "Du bist der",
+        "name": "Editionsjäger",
+        "title": "Der Editionsjäger",
+        "phrase": "Die normale Version ist für die anderen."
+      },
+      "autograph": {
+        "intro": "Du bist der",
+        "name": "Autogrammjäger",
+        "title": "Der Autogrammjäger",
+        "phrase": "Die anderen tragen sie. Du lässt sie signieren."
+      },
+      "daredevil": {
+        "intro": "Du bist ein",
+        "name": "Draufgänger",
+        "title": "Der Draufgänger",
+        "phrase": "Bestellen, ohne zu wissen, was? Natürlich."
+      },
+      "pro": {
+        "intro": "Du bist der",
+        "name": "Profi",
+        "title": "Der Profi",
+        "phrase": "Derselbe Schnitt wie auf dem Platz."
+      },
+      "national": {
+        "intro": "Du bist der",
+        "name": "Nationaltrainer",
+        "title": "Der Nationaltrainer",
+        "phrase": "Du wählst keinen Verein, du wählst ein Land."
+      },
+      "third": {
+        "intro": "Du bist der",
+        "name": "Dritte Mann",
+        "title": "Der Dritte Mann",
+        "phrase": "Die ersten beiden? Zu einfach."
+      },
+      "gifted": {
+        "intro": "Du bist das",
+        "name": "Verwöhnte Kind",
+        "title": "Das Verwöhnte Kind",
+        "phrase": "Deine Liebsten haben die Botschaft verstanden."
+      },
+      "curator": {
+        "intro": "Du bist der",
+        "name": "Kurator",
+        "title": "Der Kurator",
+        "phrase": "Das ist keine Kabine mehr. Das ist ein Museum."
+      },
+      "newcomer": {
+        "intro": "Du bist der",
+        "name": "Neuheitenjäger",
+        "title": "Der Neuheitenjäger",
+        "phrase": "Kaum erschienen, schon bei dir."
+      },
+      "nostalgic": {
+        "intro": "Du bist der",
+        "name": "Nostalgiker",
+        "title": "Der Nostalgiker",
+        "phrase": "Früher war alles besser. Du hast die Beweise."
+      },
+      "away": {
+        "intro": "Du bist der",
+        "name": "Auswärtsfahrer",
+        "title": "Der Auswärtsfahrer",
+        "phrase": "Heimtrikot? Kenne ich nicht."
+      },
+      "printer": {
+        "intro": "Du bist der",
+        "name": "Beflocker",
+        "title": "Der Beflocker",
+        "phrase": "Ein Rücken ohne Namen? Nein danke."
+      },
+      "loyal": {
+        "intro": "Du bist der",
+        "name": "Treue",
+        "title": "Der Treue",
+        "phrase": "Ein Verein. Und du hast nie gezögert."
+      },
+      "globetrotter": {
+        "intro": "Du bist der",
+        "name": "Weltenbummler",
+        "title": "Der Weltenbummler",
+        "phrase": "Dein Reisepass ist aus Polyester."
+      },
+      "allrounder": {
+        "intro": "Du bist der",
+        "name": "Allrounder",
+        "title": "Der Allrounder",
+        "phrase": "Unmöglich, dich in eine Schublade zu stecken."
+      }
+    },
+    "match": {
+      "clock": {
+        "kickoff": "Anstoß",
+        "position": "deine Position",
+        "transfer": "Transferfenster"
+      },
+      "ticket": {
+        "season": "Tribüne Vestiaire · Saison {year}",
+        "locker": "Tribüne Vestiaire · Dauerkarte",
+        "seat": "Platz @{username}",
+        "entry": "Einlass"
+      },
+      "era": {
+        "oldest": "Das älteste",
+        "newest": "Das neueste"
+      },
+      "gem": {
+        "best": "dein wertvollstes"
+      },
+      "profile": {
+        "position": "Deine Position: {position}",
+        "you": "Du · {position}",
+        "bench": "Bank · Coachingzone"
+      },
+      "wish": {
+        "next": "Nächster Neuzugang",
+        "stamp": "Offiziell"
+      },
+      "final": {
+        "sheet": "Spielbericht",
+        "top": "Top {percent} %"
+      },
+      "positions": {
+        "keeper": "Torwart",
+        "loyal": "Kapitän",
+        "nostalgic": "Libero",
+        "curator": "Sechser",
+        "third": "Achter",
+        "printer": "Zehner",
+        "away": "Flügelspieler",
+        "newcomer": "Flinker Flügel",
+        "pro": "Mittelstürmer",
+        "gifted": "Strafraumstürmer",
+        "special": "Freistoßschütze",
+        "globetrotter": "Box-to-Box",
+        "allrounder": "Spielt überall",
+        "daredevil": "Joker",
+        "national": "Coachingzone",
+        "autograph": "Der Spielertunnel"
+      }
+    }
   }
 }

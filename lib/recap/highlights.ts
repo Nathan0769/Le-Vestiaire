@@ -10,14 +10,22 @@ const MAX_CLUB_JERSEYS = 3;
 const byNewest = (a: { createdAt: Date }, b: { createdAt: Date }) =>
   b.createdAt.getTime() - a.createdAt.getTime();
 
-/** Maillots différents, dans l'ordre reçu. */
+const isCut = (j: RecapJersey) => j.cutoutUrl !== null;
+
+/**
+ * Maillots différents, les détourés d'abord, chaque groupe dans l'ordre reçu. Un maillot sans
+ * détourage n'est jamais montré (choix de Nathan, 02/12/2026) : il ne sert que de dernier choix.
+ */
 export function distinctJerseys(items: RecapItem[], max: number): RecapJersey[] {
   const seen = new Map<string, RecapJersey>();
-  for (const { jersey } of items) {
-    if (seen.size >= max) break;
-    if (!seen.has(jersey.jerseyId)) seen.set(jersey.jerseyId, jersey);
-  }
-  return [...seen.values()];
+  for (const { jersey } of items) if (!seen.has(jersey.jerseyId)) seen.set(jersey.jerseyId, jersey);
+  const all = [...seen.values()];
+  return [...all.filter(isCut), ...all.filter((j) => !isCut(j))].slice(0, max);
+}
+
+/** Maillot de l'intro : la première pépite détourée, sinon le plus récent détouré, sinon comme avant. */
+export function introJersey(gems: RecapJersey[], newestFirst: RecapJersey[]): RecapJersey {
+  return gems.find(isCut) ?? newestFirst.find(isCut) ?? gems[0] ?? newestFirst[0];
 }
 
 /** Année de début : « 2025-26 », « 2025-2026 », « 2025/26 » ou « 2026 ». Null si illisible. */

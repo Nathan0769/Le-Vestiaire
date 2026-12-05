@@ -52,9 +52,9 @@ describe("contrat recap", () => {
     expect(recapResponseSchema.safeParse(body).success).toBe(false);
   });
 
-  it("refuse un montant négatif", () => {
+  it("refuse un écran de valeur totale, retiré le 02/12", () => {
     const body = full();
-    screen(body, "value").total = -1;
+    body.recap.screens.push({ type: "value", total: 1861, valuedCount: 22, totalCount: 24 });
     expect(recapResponseSchema.safeParse(body).success).toBe(false);
   });
 
@@ -77,9 +77,9 @@ describe("contrat recap", () => {
     expect(recapResponseSchema.safeParse(body).success).toBe(false);
   });
 
-  it("refuse une comparaison sous 50 %", () => {
+  it("refuse un top au-delà de 50 %", () => {
     const body = full();
-    screen(body, "count").beatsPercent = 49;
+    screen(body, "count").topPercent = 51;
     expect(recapResponseSchema.safeParse(body).success).toBe(false);
   });
 });

@@ -1,30 +1,33 @@
 import { describe, it, expect } from "vitest";
-import { beatsPercent, profileOneIn } from "@/lib/recap/compare";
+import { profileOneIn, topPercent } from "@/lib/recap/compare";
 
-describe("beatsPercent", () => {
-  it("exclut le membre de sa propre référence", () => {
-    // 4 membres, dont lui : il dépasse les 3 autres
-    expect(beatsPercent(10, { "1": 3, "10": 1 })).toBe(100);
+describe("topPercent", () => {
+  it("place le meilleur d'un grand groupe dans le top 1 %", () => {
+    // 500 membres, il est seul en tête : 1 sur 500, arrondi à 1 %
+    expect(topPercent(40, { "1": 499, "40": 1 })).toBe(1);
   });
 
-  it("ne compte pas une égalité comme un dépassement", () => {
-    expect(beatsPercent(5, { "1": 2, "5": 3 })).toBe(50);
+  it("arrondit au pourcentage supérieur, jamais à 0", () => {
+    // 3e sur 200 : 1,5 % devient 2 %
+    expect(topPercent(30, { "1": 197, "30": 1, "35": 1, "40": 1 })).toBe(2);
   });
 
-  it("arrondit à l'entier inférieur", () => {
-    expect(beatsPercent(5, { "1": 2, "5": 1, "9": 1 })).toBe(66);
+  it("compte une égalité avec les membres à égalité", () => {
+    // 3 membres à 5 sur 5 : top 60 %, trop peu flatteur
+    expect(topPercent(5, { "1": 2, "5": 3 })).toBeNull();
   });
 
-  it("cache un résultat sous 50 %", () => {
-    expect(beatsPercent(2, { "1": 1, "2": 1, "9": 2 })).toBeNull();
+  it("montre le top 50 %, cache au-delà", () => {
+    expect(topPercent(5, { "1": 2, "5": 2 })).toBe(50);
+    expect(topPercent(5, { "1": 1, "5": 2 })).toBeNull();
   });
 
   it("compare des nombres, pas du texte", () => {
-    expect(beatsPercent(10, { "9": 3, "10": 1 })).toBe(100);
+    expect(topPercent(10, { "9": 3, "10": 1 })).toBe(25);
   });
 
   it("donne null pour un membre seul", () => {
-    expect(beatsPercent(5, { "5": 1 })).toBeNull();
+    expect(topPercent(5, { "5": 1 })).toBeNull();
   });
 });
 

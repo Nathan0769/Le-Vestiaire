@@ -1,10 +1,11 @@
 import type { ValuationContext } from "@/lib/market-value/collection-valuation";
 import { DEFAULT_CURRENCY, isSupportedCurrency, type RatesToEur } from "@/lib/currency";
 import type { RecapData, RecapKind } from "@/types/recap";
-import { beatsPercent, profileOneIn } from "./compare";
+import { topPercent, profileOneIn } from "./compare";
 import {
   clubTour,
   distinctJerseys,
+  introJersey,
   eraSpan,
   parisMonth,
   topClub,
@@ -60,14 +61,13 @@ export function computeRecap(
     kind,
     total: items.length,
     added: added.length,
-    introJersey: value.gems[0] ?? newest.jersey,
+    introJersey: introJersey(value.gems, newestFirst.map((i) => i.jersey)),
     countJerseys: distinctJerseys(kind === "SEASON" ? added : newestFirst, MAX_COUNT_JERSEYS),
-    beatsPercent: kind === "SEASON" ? beatsPercent(added.length, internal.additions) : null,
+    topPercent: kind === "SEASON" ? topPercent(added.length, internal.additions) : null,
     club: topClub(items, member.favoriteClubId),
     era: eraSpan(items),
     gems: value.gems,
     quizSeed: member.userId,
-    value: { total: value.total, valuedCount: value.valuedCount },
     profile: profile && { ...profile, oneIn: profileOneIn(profile.key, internal) },
     player: topPlayer(items),
     // Collection d'aujourd'hui : une envie reçue en janvier n'en est plus une.

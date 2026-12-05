@@ -24,7 +24,7 @@
       {
         "type": "count",
         "count": 1,
-        "beatsPercent": null,
+        "topPercent": null,
         "jerseys": [
           {
             "jerseyId": "jersey-ol-2026-home",
@@ -40,7 +40,7 @@
       {
         "type": "final",
         "count": 1,
-        "beatsPercent": null,
+        "topPercent": null,
         "gems": [],
         "club": null,
         "profile": null,
@@ -59,8 +59,7 @@
             "cutoutUrl": null
           },
           "addedMonth": 11
-        },
-        "value": null
+        }
       }
     ]
   },

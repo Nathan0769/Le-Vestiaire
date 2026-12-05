@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { User } from "@prisma/client";
 import { prismaTest } from "@/__tests__/helpers/db";
 import { createTestClub, createTestJersey, createTestLeague, createTestUser } from "@/__tests__/helpers/fixtures";
+import { loadRecapCutouts } from "@/lib/recap/cutouts";
 import { loadRecapMembers } from "@/lib/recap/load";
 import { getRecap } from "@/lib/recap/store";
 import { recapDataSchema } from "@/lib/recap/schema";
@@ -10,6 +11,10 @@ import "@/__tests__/setup.integration";
 
 // Taux fixes : pas de lecture Redis ni d'appel réseau.
 vi.mock("@/lib/fx", () => ({ getRatesToEur: vi.fn().mockResolvedValue({ EUR: 1 }) }));
+vi.mock("@/lib/recap/cutouts", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/recap/cutouts")>()),
+  loadRecapCutouts: vi.fn().mockResolvedValue({ base: "https://static.test.r2.dev", ids: new Set() }),
+}));
 
 const DECEMBER = new Date("2026-12-20T12:00:00Z");
 const JANUARY = new Date("2027-01-10T12:00:00Z");
@@ -217,6 +222,23 @@ describe("chargement", () => {
   it("ne charge ni note, ni photo, ni réservation", async () => {
     await addItems(IN_2026, 1, { notes: "note privée", userPhotoUrls: ["photo-privee.jpg"] });
     expect(JSON.stringify(await loadRecapMembers([user.id]))).not.toMatch(/note privée|photo-privee|reservation/);
+  });
+
+  it("donne le détourage des seuls maillots de la liste", async () => {
+    await addItems(IN_2026, 2);
+    const [first, second] = await prismaTest.userJersey.findMany({ where: { userId: user.id }, orderBy: { jerseyId: "asc" } });
+    const cutouts = { base: "https://static.test.r2.dev", ids: new Set([first.jerseyId]) };
+    const [member] = await loadRecapMembers([user.id], cutouts);
+    const byId = new Map(member.items.map((i) => [i.jersey.jerseyId, i.jersey.cutoutUrl]));
+    expect(byId.get(first.jerseyId)).toBe(`https://static.test.r2.dev/recap/2026/cutouts/${first.jerseyId}.webp`);
+    expect(byId.get(second.jerseyId)).toBeNull();
+  });
+
+  it("calcule le récap avec la liste des détourages", async () => {
+    await createSummary();
+    await addItems(IN_2026, 1);
+    await openReady();
+    expect(loadRecapCutouts).toHaveBeenCalled();
   });
 
   it("charge plus d'un lot sans perdre ni doubler de membre", async () => {

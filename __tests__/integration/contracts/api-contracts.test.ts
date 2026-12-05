@@ -40,6 +40,10 @@ vi.mock("@/lib/get-current-user", () => ({ getCurrentUser: vi.fn() }));
 
 // Taux fixes : pas de lecture Redis ni d'appel réseau.
 vi.mock("@/lib/fx", () => ({ getRatesToEur: vi.fn().mockResolvedValue({ EUR: 1 }) }));
+vi.mock("@/lib/recap/cutouts", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/recap/cutouts")>()),
+  loadRecapCutouts: vi.fn().mockResolvedValue({ base: "https://static.test.r2.dev", ids: new Set() }),
+}));
 
 vi.mock("@/lib/rate-limit", () => ({
   standardRateLimit: {},
@@ -377,8 +381,10 @@ describe("Contrats API web ↔ iOS", () => {
       const user = await createTestUser();
       const league = await createTestLeague();
       const club = await createTestClub(league.id, { name: "Olympique Lyonnais", primaryColor: "#1B458F" });
+      // Moins de 2 ans d'écart : pas d'écran « Mon écart ».
+      const seasons = ["2023-24", "2024-25", "2024-25"];
       for (const i of [0, 1, 2]) {
-        const jersey = await createTestJersey(club.id, { season: "Saison inconnue", variant: i + 1 });
+        const jersey = await createTestJersey(club.id, { season: seasons[i], variant: i + 1 });
         await prismaTest.userJersey.create({
           data: {
             userId: user.id,
@@ -406,7 +412,7 @@ describe("Contrats API web ↔ iOS", () => {
       const body = await response.clone().json();
       expect(body.recap.kind).toBe("LOCKER");
       expect(body.recap.screens.map((s: { type: string }) => s.type)).toEqual([
-        "intro", "count", "club", "gem", "value", "profile", "player", "final",
+        "intro", "count", "club", "gem", "profile", "player", "final",
       ]);
       await expectContract("recap.locker", response);
     });

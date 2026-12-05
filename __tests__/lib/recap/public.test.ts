@@ -21,20 +21,15 @@ const text = (...args: Parameters<typeof view>) => JSON.stringify(view(...args))
 const types = (...args: Parameters<typeof view>) => view(...args).screens.map((s) => s.type);
 
 describe("tout affiché", () => {
-  it("montre le pseudo, la valeur et le joueur", () => {
+  it("montre le pseudo et le joueur", () => {
     const shown = text();
-    for (const value of ["pseudo-membre", "1860.5", "LACAZETTE"]) expect(shown).toContain(value);
+    for (const value of ["pseudo-membre", "LACAZETTE"]) expect(shown).toContain(value);
   });
 
   it("garde tous les écrans, sauf l'envie", () => {
-    expect(types()).toEqual(["intro", "count", "club", "era", "gem", "value", "profile", "player", "final"]);
+    expect(types()).toEqual(["intro", "count", "club", "era", "gem", "profile", "player", "final"]);
   });
 
-  it("convertit les montants au taux figé", () => {
-    const shown = text({}, data({ currency: "BRL", rateToEur: 0.16 }));
-    expect(shown).toContain("11628.13");
-    expect(shown).not.toContain("1860.5");
-  });
 });
 
 describe("toujours privé", () => {
@@ -71,10 +66,6 @@ describe("masqué par le membre", () => {
     expect(text({ showUsername: false })).not.toContain("pseudo-membre");
   });
 
-  it("retire la valeur partout, écran compris", () => {
-    expect(text({ showValue: false })).not.toContain("1860.5");
-    expect(types({ showValue: false })).not.toContain("value");
-  });
 
   it("ne donne pas non plus la devise quand la valeur est masquée", () => {
     expect(view({ showValue: false }, data({ currency: "BRL", rateToEur: 0.16 })).currency).toBeNull();

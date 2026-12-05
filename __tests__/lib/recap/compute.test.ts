@@ -82,11 +82,12 @@ describe("maillots comptés", () => {
 
 describe("chiffres communs figés", () => {
   it("compare avec la référence figée", () => {
-    expect(get(compute(member(added(IN_2026, 5))), "count").beatsPercent).toBe(88);
+    // 5 ajouts : 2 membres sur 10 en ont autant ou plus, lui compris
+    expect(get(compute(member(added(IN_2026, 5))), "count").topPercent).toBe(20);
   });
 
   it("ne compare pas « Ton vestiaire »", () => {
-    expect(get(compute(member(added(IN_2025, 30))), "count").beatsPercent).toBeNull();
+    expect(get(compute(member(added(IN_2025, 30))), "count").topPercent).toBeNull();
   });
 
   it("lit la fréquence du profil dans la référence figée, même pour « Ton vestiaire »", () => {
@@ -101,10 +102,16 @@ describe("chiffres communs figés", () => {
 });
 
 describe("monnaie", () => {
-  it("garde les montants en euros, avec la devise et le taux du membre", () => {
+  it("fige la devise et le taux du membre", () => {
     const m = member([makeItem({ jersey: { jerseyId: "a" } })], { currency: "BRL" });
+    expect(compute(m, ctx({ a: 50 })).data.money).toEqual({ currency: "BRL", rateToEur: 0.2 });
+  });
+
+  it("ne donne jamais la valeur totale du vestiaire, même avec des maillots cotés", () => {
+    const m = member([makeItem({ jersey: { jerseyId: "a" } })]);
     const result = compute(m, ctx({ a: 50 }));
-    expect([get(result, "value").total, result.data.money]).toEqual([50, { currency: "BRL", rateToEur: 0.2 }]);
+    expect(result.data.screens.map((s) => s.type)).not.toContain("value");
+    expect(JSON.stringify(result.data.screens)).not.toMatch(/"(value|total)"/);
   });
 
   it.each([null, "XXX", "USD"])("revient à l'euro quand la devise %j n'a pas de taux", (currency) => {

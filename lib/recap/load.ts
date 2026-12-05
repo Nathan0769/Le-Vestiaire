@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
+import { cutoutUrl, NO_CUTOUTS, type RecapCutouts } from "./cutouts";
 import { chunk, safeImageUrl } from "./load-helpers";
 import type { RecapJersey, RecapMember } from "./types";
 
@@ -17,7 +18,7 @@ const JERSEY_SELECT = {
 
 type JerseyRow = Prisma.JerseyGetPayload<{ select: typeof JERSEY_SELECT }>;
 
-function toRecapJersey(jersey: JerseyRow): RecapJersey {
+function toRecapJersey(jersey: JerseyRow, cutouts: RecapCutouts): RecapJersey {
   return {
     jerseyId: jersey.id,
     name: jersey.name,
@@ -25,13 +26,16 @@ function toRecapJersey(jersey: JerseyRow): RecapJersey {
     season: jersey.season,
     type: jersey.type,
     imageUrl: safeImageUrl(jersey.imageUrl),
-    // Rempli par les détourages (lot H) ; d'ici là, photo dans un cadre blanc.
-    cutoutUrl: null,
+    // Sans détourage, la photo s'affiche dans un cadre blanc.
+    cutoutUrl: cutouts.ids.has(jersey.id) ? cutoutUrl(cutouts.base, jersey.id) : null,
   };
 }
 
 /** Collections et envies, par lots. Comptes bannis exclus. Aucune note, photo, offre ni réservation. */
-export async function loadRecapMembers(userIds: string[]): Promise<RecapMember[]> {
+export async function loadRecapMembers(
+  userIds: string[],
+  cutouts: RecapCutouts = NO_CUTOUTS
+): Promise<RecapMember[]> {
   const members: RecapMember[] = [];
   for (const ids of chunk([...new Set(userIds)], RECAP_BATCH_SIZE)) {
     const users = await prisma.user.findMany({
@@ -72,9 +76,9 @@ export async function loadRecapMembers(userIds: string[]): Promise<RecapMember[]
           clubId: jersey.club.id,
           clubColor: jersey.club.primaryColor,
           leagueId: jersey.club.leagueId,
-          jersey: toRecapJersey(jersey),
+          jersey: toRecapJersey(jersey, cutouts),
         })),
-        wishes: wishlist.map(({ jersey, ...wish }) => ({ ...wish, jersey: toRecapJersey(jersey) })),
+        wishes: wishlist.map(({ jersey, ...wish }) => ({ ...wish, jersey: toRecapJersey(jersey, cutouts) })),
       });
     }
   }

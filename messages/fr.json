@@ -3740,5 +3740,224 @@
     "label": "Code promo CFS : -{percent} %",
     "short": "Code {code} : -{percent} %",
     "copied": "Code {code} copié"
+  },
+  "Recap": {
+    "screens": {
+      "intro": {
+        "season": "Ta saison",
+        "locker": "Ton vestiaire"
+      },
+      "count": {
+        "setup": "Cette année, il a fallu pousser les murs.",
+        "caption": "{count, plural, one {# nouveau maillot.} other {# nouveaux maillots.}}",
+        "lockerCaption": "{count, plural, one {# maillot} other {# maillots}} dans ton vestiaire.",
+        "singleSetup": "Toutes les collections commencent pareil.",
+        "singleCaption": "Par un premier maillot. Le tien : {jersey}.",
+        "top": "Dans le top {percent} % des collectionneurs."
+      },
+      "club": {
+        "setup": "Il y en a un à qui tu reviens toujours.",
+        "share": "{percent} %",
+        "caption": "de ton vestiaire. {count} maillots du même club."
+      },
+      "era": {
+        "setup": "Ton vestiaire a de la mémoire.",
+        "years": "{years} ans",
+        "caption": "entre ton plus ancien et ton plus récent."
+      },
+      "gem": {
+        "setup": "Laquelle est ta pépite ?",
+        "word": "Pépite",
+        "caption": "{jersey}. La pièce la plus cotée de ton vestiaire.",
+        "right": "Bien vu.",
+        "wrong": "Raté, c’était celle-là."
+      },
+      "profile": {
+        "setup": "Un détail te trahit.",
+        "oneIn": "1 sur {n} comme toi"
+      },
+      "player": {
+        "setup": "Le même nom, encore et encore.",
+        "caption": "{count} maillots à son nom dans ta collection."
+      },
+      "wish": {
+        "setup": "Il en manque encore un.",
+        "line": "commence ici",
+        "caption": "{jersey}, en tête de ta wishlist."
+      }
+    },
+    "final": {
+      "podium": "Mes maillots les mieux cotés",
+      "countLabel": "Maillots ajoutés",
+      "lockerCountLabel": "Maillots dans mon vestiaire",
+      "club": "Mon club",
+      "clubSub": "{count} maillots, {percent} %",
+      "profile": "Mon profil",
+      "profileSub": "1 sur {n} comme moi",
+      "player": "Mon joueur",
+      "playerSub": "Floqué {count} fois",
+      "era": "Mon écart",
+      "eraValue": "{years} ans",
+      "eraSub": "De {first} à {last}",
+      "month": "Mon mois record",
+      "monthSub": "{count, plural, one {# maillot} other {# maillots}}",
+      "tour": "Mon tour du foot",
+      "tourClubs": "{count, plural, one {# club} other {# clubs}}",
+      "tourLeagues": "{count, plural, one {# championnat} other {# championnats}}",
+      "firstPiece": "Ma première pièce",
+      "firstJersey": "Premier maillot",
+      "jerseySeason": "Saison du maillot",
+      "addedIn": "Ajouté en",
+      "top": "Top {percent} % des collectionneurs"
+    },
+    "profiles": {
+      "keeper": {
+        "intro": "Tu es le",
+        "name": "Dernier Rempart",
+        "title": "Le Dernier Rempart",
+        "phrase": "Le numéro 1, c’est toi."
+      },
+      "special": {
+        "intro": "Tu es le",
+        "name": "Chasseur d’éditions",
+        "title": "Le Chasseur d’éditions",
+        "phrase": "La version normale, c’est pour les autres."
+      },
+      "autograph": {
+        "intro": "Tu es le",
+        "name": "Chasseur d’autographes",
+        "title": "Le Chasseur d’autographes",
+        "phrase": "Les autres les portent. Toi, tu les fais signer."
+      },
+      "daredevil": {
+        "intro": "Tu es une",
+        "name": "Tête brûlée",
+        "title": "Tête Brûlée",
+        "phrase": "Commander sans savoir quoi ? Évidemment."
+      },
+      "pro": {
+        "intro": "Tu es le",
+        "name": "Pro",
+        "title": "Le Pro",
+        "phrase": "La même coupe que sur le terrain."
+      },
+      "national": {
+        "intro": "Tu es le",
+        "name": "Sélectionneur",
+        "title": "Le Sélectionneur",
+        "phrase": "Tu ne choisis pas un club, tu choisis un pays."
+      },
+      "third": {
+        "intro": "Tu es le",
+        "name": "Troisième homme",
+        "title": "Le Troisième Homme",
+        "phrase": "Les deux premiers choix ? Trop facile."
+      },
+      "gifted": {
+        "intro": "Tu es l’",
+        "name": "Enfant gâté",
+        "title": "L’Enfant Gâté",
+        "phrase": "Tes proches ont bien compris le message."
+      },
+      "curator": {
+        "intro": "Tu es le",
+        "name": "Conservateur",
+        "title": "Le Conservateur",
+        "phrase": "À ce stade, ce n’est plus un vestiaire. C’est un musée."
+      },
+      "newcomer": {
+        "intro": "Tu es le",
+        "name": "Chasseur de nouveautés",
+        "title": "Le Chasseur de nouveautés",
+        "phrase": "À peine sorti, déjà chez toi."
+      },
+      "nostalgic": {
+        "intro": "Tu es le",
+        "name": "Nostalgique",
+        "title": "Le Nostalgique",
+        "phrase": "C’était mieux avant. Tu as les preuves."
+      },
+      "away": {
+        "intro": "Tu es le",
+        "name": "Baroudeur",
+        "title": "Le Baroudeur",
+        "phrase": "Domicile ? Connais pas."
+      },
+      "printer": {
+        "intro": "Tu es le",
+        "name": "Floqueur",
+        "title": "Le Floqueur",
+        "phrase": "Un dos sans nom ? Très peu pour toi."
+      },
+      "loyal": {
+        "intro": "Tu es le",
+        "name": "Fidèle",
+        "title": "Le Fidèle",
+        "phrase": "Un seul club. Et tu n’as jamais hésité."
+      },
+      "globetrotter": {
+        "intro": "Tu es le",
+        "name": "Globe-trotter",
+        "title": "Le Globe-trotter",
+        "phrase": "Ton passeport est en polyester."
+      },
+      "allrounder": {
+        "intro": "Tu es le",
+        "name": "Polyvalent",
+        "title": "Le Polyvalent",
+        "phrase": "Impossible de te mettre dans une case."
+      }
+    },
+    "match": {
+      "clock": {
+        "kickoff": "coup d'envoi",
+        "position": "ton poste",
+        "transfer": "mercato"
+      },
+      "ticket": {
+        "season": "Tribune Vestiaire · Saison {year}",
+        "locker": "Tribune Vestiaire · Abonné",
+        "seat": "Place @{username}",
+        "entry": "Entrée"
+      },
+      "era": {
+        "oldest": "Le plus ancien",
+        "newest": "Le plus récent"
+      },
+      "gem": {
+        "best": "ta mieux cotée"
+      },
+      "profile": {
+        "position": "Ton poste : {position}",
+        "you": "Toi · {position}",
+        "bench": "Banc · zone technique"
+      },
+      "wish": {
+        "next": "Prochaine recrue",
+        "stamp": "Officiel"
+      },
+      "final": {
+        "sheet": "Feuille de match",
+        "top": "top {percent} %"
+      },
+      "positions": {
+        "keeper": "Gardien",
+        "loyal": "Capitaine",
+        "nostalgic": "Libéro",
+        "curator": "Sentinelle",
+        "third": "Relayeur",
+        "printer": "Numéro 10",
+        "away": "Ailier",
+        "newcomer": "Ailier rapide",
+        "pro": "Avant-centre",
+        "gifted": "Renard des surfaces",
+        "special": "Tireur de coups francs",
+        "globetrotter": "Box-to-box",
+        "allrounder": "Joue partout",
+        "daredevil": "Joker",
+        "national": "Zone technique",
+        "autograph": "Le tunnel"
+      }
+    }
   }
 }

@@ -3735,5 +3735,224 @@
     "label": "Código CFS: -{percent} %",
     "short": "Código {code}: -{percent} %",
     "copied": "Código {code} copiado"
+  },
+  "Recap": {
+    "screens": {
+      "intro": {
+        "season": "Tu temporada",
+        "locker": "Tu vestuario"
+      },
+      "count": {
+        "setup": "Este año hubo que mover las paredes.",
+        "caption": "{count, plural, one {# camiseta nueva.} other {# camisetas nuevas.}}",
+        "lockerCaption": "{count, plural, one {# camiseta} other {# camisetas}} en tu vestuario.",
+        "singleSetup": "Todas las colecciones empiezan igual.",
+        "singleCaption": "Con una primera camiseta. La tuya: {jersey}.",
+        "top": "En el top {percent} % de los coleccionistas."
+      },
+      "club": {
+        "setup": "Hay uno al que siempre vuelves.",
+        "share": "{percent} %",
+        "caption": "de tu vestuario. {count} camisetas del mismo club."
+      },
+      "era": {
+        "setup": "Tu vestuario tiene memoria.",
+        "years": "{years} años",
+        "caption": "entre la más antigua y la más reciente."
+      },
+      "gem": {
+        "setup": "¿Cuál es tu joya?",
+        "word": "Joya",
+        "caption": "{jersey}. La pieza más cotizada de tu vestuario.",
+        "right": "Bien visto.",
+        "wrong": "Fallaste, era esta."
+      },
+      "profile": {
+        "setup": "Un detalle te delata.",
+        "oneIn": "1 de cada {n} como tú"
+      },
+      "player": {
+        "setup": "El mismo nombre, una y otra vez.",
+        "caption": "{count} camisetas con su nombre en tu colección."
+      },
+      "wish": {
+        "setup": "Todavía falta una.",
+        "line": "empieza aquí",
+        "caption": "{jersey}, primera de tu wishlist."
+      }
+    },
+    "final": {
+      "podium": "Mis camisetas mejor cotizadas",
+      "countLabel": "Camisetas añadidas",
+      "lockerCountLabel": "Camisetas en mi vestuario",
+      "club": "Mi club",
+      "clubSub": "{count} camisetas, {percent} %",
+      "profile": "Mi perfil",
+      "profileSub": "1 de cada {n} como yo",
+      "player": "Mi jugador",
+      "playerSub": "Estampado {count} veces",
+      "era": "Mi rango de años",
+      "eraValue": "{years} años",
+      "eraSub": "De {first} a {last}",
+      "month": "Mi mes récord",
+      "monthSub": "{count, plural, one {# camiseta} other {# camisetas}}",
+      "tour": "Mi vuelta al fútbol",
+      "tourClubs": "{count, plural, one {# club} other {# clubes}}",
+      "tourLeagues": "{count, plural, one {# liga} other {# ligas}}",
+      "firstPiece": "Mi primera pieza",
+      "firstJersey": "Primera camiseta",
+      "jerseySeason": "Temporada de la camiseta",
+      "addedIn": "Añadida en",
+      "top": "Top {percent} % de los coleccionistas"
+    },
+    "profiles": {
+      "keeper": {
+        "intro": "Eres el",
+        "name": "Último Bastión",
+        "title": "El Último Bastión",
+        "phrase": "El número 1 eres tú."
+      },
+      "special": {
+        "intro": "Eres el",
+        "name": "Cazador de ediciones",
+        "title": "El Cazador de ediciones",
+        "phrase": "La versión normal es para los demás."
+      },
+      "autograph": {
+        "intro": "Eres el",
+        "name": "Cazador de autógrafos",
+        "title": "El Cazador de autógrafos",
+        "phrase": "Los demás las llevan. Tú las haces firmar."
+      },
+      "daredevil": {
+        "intro": "Eres un",
+        "name": "Temerario",
+        "title": "El Temerario",
+        "phrase": "¿Pedir sin saber qué? Por supuesto."
+      },
+      "pro": {
+        "intro": "Eres el",
+        "name": "Pro",
+        "title": "El Pro",
+        "phrase": "El mismo corte que en el campo."
+      },
+      "national": {
+        "intro": "Eres el",
+        "name": "Seleccionador",
+        "title": "El Seleccionador",
+        "phrase": "No eliges un club, eliges un país."
+      },
+      "third": {
+        "intro": "Eres el",
+        "name": "Tercer hombre",
+        "title": "El Tercer Hombre",
+        "phrase": "¿Las dos primeras opciones? Demasiado fácil."
+      },
+      "gifted": {
+        "intro": "Eres el",
+        "name": "Niño mimado",
+        "title": "El Niño Mimado",
+        "phrase": "Tus seres queridos captaron el mensaje."
+      },
+      "curator": {
+        "intro": "Eres el",
+        "name": "Conservador",
+        "title": "El Conservador",
+        "phrase": "A estas alturas ya no es un vestuario. Es un museo."
+      },
+      "newcomer": {
+        "intro": "Eres el",
+        "name": "Cazador de novedades",
+        "title": "El Cazador de novedades",
+        "phrase": "Recién salida y ya en tu casa."
+      },
+      "nostalgic": {
+        "intro": "Eres el",
+        "name": "Nostálgico",
+        "title": "El Nostálgico",
+        "phrase": "Antes era mejor. Tienes las pruebas."
+      },
+      "away": {
+        "intro": "Eres el",
+        "name": "Trotamundos",
+        "title": "El Trotamundos",
+        "phrase": "¿Local? Ni idea."
+      },
+      "printer": {
+        "intro": "Eres el",
+        "name": "Estampador",
+        "title": "El Estampador",
+        "phrase": "¿Una espalda sin nombre? Ni hablar."
+      },
+      "loyal": {
+        "intro": "Eres el",
+        "name": "Fiel",
+        "title": "El Fiel",
+        "phrase": "Un solo club. Y nunca dudaste."
+      },
+      "globetrotter": {
+        "intro": "Eres el",
+        "name": "Viajero",
+        "title": "El Viajero",
+        "phrase": "Tu pasaporte es de poliéster."
+      },
+      "allrounder": {
+        "intro": "Eres el",
+        "name": "Polivalente",
+        "title": "El Polivalente",
+        "phrase": "Imposible encasillarte."
+      }
+    },
+    "match": {
+      "clock": {
+        "kickoff": "saque inicial",
+        "position": "tu posición",
+        "transfer": "mercado"
+      },
+      "ticket": {
+        "season": "Tribuna Vestiaire · Temporada {year}",
+        "locker": "Tribuna Vestiaire · Abonado",
+        "seat": "Asiento @{username}",
+        "entry": "Entrada"
+      },
+      "era": {
+        "oldest": "El más antiguo",
+        "newest": "El más reciente"
+      },
+      "gem": {
+        "best": "la mejor cotizada"
+      },
+      "profile": {
+        "position": "Tu posición: {position}",
+        "you": "Tú · {position}",
+        "bench": "Banquillo · área técnica"
+      },
+      "wish": {
+        "next": "Próximo fichaje",
+        "stamp": "Oficial"
+      },
+      "final": {
+        "sheet": "Alineación",
+        "top": "top {percent} %"
+      },
+      "positions": {
+        "keeper": "Portero",
+        "loyal": "Capitán",
+        "nostalgic": "Líbero",
+        "curator": "Mediocentro defensivo",
+        "third": "Interior",
+        "printer": "Mediapunta",
+        "away": "Extremo",
+        "newcomer": "Extremo rápido",
+        "pro": "Delantero centro",
+        "gifted": "Cazagoles",
+        "special": "Lanzador de faltas",
+        "globetrotter": "Box-to-box",
+        "allrounder": "Juega en todas partes",
+        "daredevil": "Revulsivo",
+        "national": "Área técnica",
+        "autograph": "El túnel"
+      }
+    }
   }
 }

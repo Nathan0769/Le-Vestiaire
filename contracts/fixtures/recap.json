@@ -24,7 +24,7 @@
       {
         "type": "count",
         "count": 24,
-        "beatsPercent": 89,
+        "topPercent": 11,
         "jerseys": [
           {
             "jerseyId": "jersey-inter-2026-home",
@@ -164,12 +164,6 @@
         ]
       },
       {
-        "type": "value",
-        "total": 1860.5,
-        "valuedCount": 22,
-        "totalCount": 24
-      },
-      {
         "type": "profile",
         "key": "printer",
         "oneIn": 11,
@@ -215,7 +209,7 @@
       {
         "type": "final",
         "count": 24,
-        "beatsPercent": 89,
+        "topPercent": 11,
         "gems": [
           {
             "jerseyId": "jersey-ol-2010-away",
@@ -272,8 +266,7 @@
           "clubs": 10,
           "leagues": 5
         },
-        "single": null,
-        "value": 1860.5
+        "single": null
       }
     ]
   },

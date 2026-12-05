@@ -15,14 +15,13 @@ export interface RecapFacts {
   added: number;
   introJersey: RecapJersey;
   countJerseys: RecapJersey[];
-  beatsPercent: number | null;
+  topPercent: number | null;
   club: Content<"club"> | null;
   era: Content<"era"> | null;
   /** Maillots différents éligibles, le mieux coté d'abord. */
   gems: RecapJersey[];
   /** Rend l'ordre des choix stable pour un membre, et différent d'un membre à l'autre. */
   quizSeed: string;
-  value: { total: number; valuedCount: number } | null;
   profile: Content<"profile"> | null;
   player: Content<"player"> | null;
   wish: RecapJersey | null;
@@ -59,24 +58,22 @@ export function buildScreens(facts: RecapFacts): RecapScreen[] {
   const hasEnoughAdded = isSeason && added >= MIN_ADDED_FOR_COMPARISON;
 
   const count = isSeason ? added : total;
-  const beatsPercent = hasEnoughAdded ? facts.beatsPercent : null;
+  const topPercent = hasEnoughAdded ? facts.topPercent : null;
   const club = hasPortrait && facts.club && facts.club.count >= 2 ? facts.club : null;
   const era = total >= 2 && facts.era && facts.era.years >= 2 ? facts.era : null;
   const gems = total >= 2 ? facts.gems.slice(0, MAX_GEMS) : [];
-  const value = facts.value && facts.value.valuedCount > 0 ? facts.value : null;
   const profile = hasPortrait ? facts.profile : null;
   const player = facts.player && facts.player.count >= 2 ? facts.player : null;
 
   const screens: RecapScreen[] = [
     { type: "intro", jersey: facts.introJersey },
-    { type: "count", count, beatsPercent, jerseys: facts.countJerseys },
+    { type: "count", count, topPercent, jerseys: facts.countJerseys },
   ];
   if (club) screens.push({ type: "club", ...club });
   if (era) screens.push({ type: "era", ...era });
   if (gems.length >= 2) {
     screens.push({ type: "gem", jersey: gems[0], choices: quizChoices(gems, facts.quizSeed) });
   }
-  if (value) screens.push({ type: "value", ...value, totalCount: total });
   if (profile) screens.push({ type: "profile", ...profile });
   if (player) screens.push({ type: "player", ...player });
   if (facts.wish) screens.push({ type: "wish", jersey: facts.wish });
@@ -85,7 +82,7 @@ export function buildScreens(facts: RecapFacts): RecapScreen[] {
   screens.push({
     type: "final",
     count,
-    beatsPercent,
+    topPercent,
     gems,
     club: club && { name: club.name, count: club.count, sharePercent: club.sharePercent },
     profile: profile && { key: profile.key, oneIn: profile.oneIn },
@@ -97,7 +94,6 @@ export function buildScreens(facts: RecapFacts): RecapScreen[] {
       total === 1
         ? { jersey: facts.introJersey, addedMonth: isSeason ? facts.singleAddedMonth : null }
         : null,
-    value: value?.total ?? null,
   });
   return screens;
 }

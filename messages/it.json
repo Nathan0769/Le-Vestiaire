@@ -3735,5 +3735,224 @@
     "label": "Codice promo CFS: -{percent}%",
     "short": "Codice {code}: -{percent}%",
     "copied": "Codice {code} copiato"
+  },
+  "Recap": {
+    "screens": {
+      "intro": {
+        "season": "La tua stagione",
+        "locker": "Il tuo spogliatoio"
+      },
+      "count": {
+        "setup": "Quest'anno è stato necessario spostare i muri.",
+        "caption": "{count, plural, one {# maglia nuova.} other {# maglie nuove.}}",
+        "lockerCaption": "{count, plural, one {# maglia} other {# maglie}} nel tuo spogliatoio.",
+        "singleSetup": "Tutte le collezioni iniziano allo stesso modo.",
+        "singleCaption": "Con una prima maglia. La tua: {jersey}.",
+        "top": "Nel top {percent}% dei collezionisti."
+      },
+      "club": {
+        "setup": "Ce n'è una a cui torni sempre.",
+        "share": "{percent}%",
+        "caption": "del tuo spogliatoio. {count} maglie della stessa squadra."
+      },
+      "era": {
+        "setup": "Il tuo spogliatoio ha memoria.",
+        "years": "{years} anni",
+        "caption": "tra la più vecchia e la più recente."
+      },
+      "gem": {
+        "setup": "Qual è la tua perla?",
+        "word": "Perla",
+        "caption": "{jersey}. Il pezzo più quotato del tuo spogliatoio.",
+        "right": "Ben visto.",
+        "wrong": "Sbagliato, era questa."
+      },
+      "profile": {
+        "setup": "Un dettaglio ti tradisce.",
+        "oneIn": "1 su {n} come te"
+      },
+      "player": {
+        "setup": "Lo stesso nome, ancora e ancora.",
+        "caption": "{count} maglie con quel nome nella tua collezione."
+      },
+      "wish": {
+        "setup": "Ne manca ancora una.",
+        "line": "inizia qui",
+        "caption": "{jersey}, in cima alla tua wishlist."
+      }
+    },
+    "final": {
+      "podium": "Le mie maglie più quotate",
+      "countLabel": "Maglie aggiunte",
+      "lockerCountLabel": "Maglie nel mio spogliatoio",
+      "club": "La mia squadra",
+      "clubSub": "{count} maglie, {percent}%",
+      "profile": "Il mio profilo",
+      "profileSub": "1 su {n} come me",
+      "player": "Il mio giocatore",
+      "playerSub": "Personalizzata {count} volte",
+      "era": "Il mio arco di anni",
+      "eraValue": "{years} anni",
+      "eraSub": "Dal {first} al {last}",
+      "month": "Il mio mese record",
+      "monthSub": "{count, plural, one {# maglia} other {# maglie}}",
+      "tour": "Il mio giro del calcio",
+      "tourClubs": "{count, plural, one {# squadra} other {# squadre}}",
+      "tourLeagues": "{count, plural, one {# campionato} other {# campionati}}",
+      "firstPiece": "Il mio primo pezzo",
+      "firstJersey": "Prima maglia",
+      "jerseySeason": "Stagione della maglia",
+      "addedIn": "Aggiunta a",
+      "top": "Top {percent}% dei collezionisti"
+    },
+    "profiles": {
+      "keeper": {
+        "intro": "Sei l'",
+        "name": "Ultimo Baluardo",
+        "title": "L'Ultimo Baluardo",
+        "phrase": "Il numero 1 sei tu."
+      },
+      "special": {
+        "intro": "Sei il",
+        "name": "Cacciatore di edizioni",
+        "title": "Il Cacciatore di edizioni",
+        "phrase": "La versione normale è per gli altri."
+      },
+      "autograph": {
+        "intro": "Sei il",
+        "name": "Cacciatore di autografi",
+        "title": "Il Cacciatore di autografi",
+        "phrase": "Gli altri le indossano. Tu le fai firmare."
+      },
+      "daredevil": {
+        "intro": "Sei una",
+        "name": "Testa calda",
+        "title": "La Testa Calda",
+        "phrase": "Ordinare senza sapere cosa? Ovvio."
+      },
+      "pro": {
+        "intro": "Sei il",
+        "name": "Pro",
+        "title": "Il Pro",
+        "phrase": "Lo stesso taglio che in campo."
+      },
+      "national": {
+        "intro": "Sei il",
+        "name": "Commissario tecnico",
+        "title": "Il Commissario tecnico",
+        "phrase": "Non scegli una squadra, scegli un paese."
+      },
+      "third": {
+        "intro": "Sei il",
+        "name": "Terzo uomo",
+        "title": "Il Terzo Uomo",
+        "phrase": "Le prime due scelte? Troppo facile."
+      },
+      "gifted": {
+        "intro": "Sei il",
+        "name": "Bimbo viziato",
+        "title": "Il Bimbo Viziato",
+        "phrase": "I tuoi cari hanno capito il messaggio."
+      },
+      "curator": {
+        "intro": "Sei il",
+        "name": "Conservatore",
+        "title": "Il Conservatore",
+        "phrase": "A questo punto non è più uno spogliatoio. È un museo."
+      },
+      "newcomer": {
+        "intro": "Sei il",
+        "name": "Cacciatore di novità",
+        "title": "Il Cacciatore di novità",
+        "phrase": "Appena uscita, già a casa tua."
+      },
+      "nostalgic": {
+        "intro": "Sei il",
+        "name": "Nostalgico",
+        "title": "Il Nostalgico",
+        "phrase": "Prima era meglio. Tu hai le prove."
+      },
+      "away": {
+        "intro": "Sei il",
+        "name": "Giramondo",
+        "title": "Il Giramondo",
+        "phrase": "In casa? Mai sentito."
+      },
+      "printer": {
+        "intro": "Sei il",
+        "name": "Personalizzatore",
+        "title": "Il Personalizzatore",
+        "phrase": "Una schiena senza nome? No, grazie."
+      },
+      "loyal": {
+        "intro": "Sei il",
+        "name": "Fedele",
+        "title": "Il Fedele",
+        "phrase": "Una sola squadra. E non hai mai esitato."
+      },
+      "globetrotter": {
+        "intro": "Sei il",
+        "name": "Globetrotter",
+        "title": "Il Globetrotter",
+        "phrase": "Il tuo passaporto è in poliestere."
+      },
+      "allrounder": {
+        "intro": "Sei il",
+        "name": "Tuttofare",
+        "title": "Il Tuttofare",
+        "phrase": "Impossibile metterti in una casella."
+      }
+    },
+    "match": {
+      "clock": {
+        "kickoff": "calcio d'inizio",
+        "position": "il tuo ruolo",
+        "transfer": "mercato"
+      },
+      "ticket": {
+        "season": "Tribuna Vestiaire · Stagione {year}",
+        "locker": "Tribuna Vestiaire · Abbonato",
+        "seat": "Posto @{username}",
+        "entry": "Ingresso"
+      },
+      "era": {
+        "oldest": "Il più vecchio",
+        "newest": "Il più recente"
+      },
+      "gem": {
+        "best": "la più quotata"
+      },
+      "profile": {
+        "position": "Il tuo ruolo: {position}",
+        "you": "Tu · {position}",
+        "bench": "Panchina · area tecnica"
+      },
+      "wish": {
+        "next": "Prossimo acquisto",
+        "stamp": "Ufficiale"
+      },
+      "final": {
+        "sheet": "Distinta",
+        "top": "top {percent}%"
+      },
+      "positions": {
+        "keeper": "Portiere",
+        "loyal": "Capitano",
+        "nostalgic": "Libero",
+        "curator": "Mediano",
+        "third": "Mezzala",
+        "printer": "Trequartista",
+        "away": "Ala",
+        "newcomer": "Ala veloce",
+        "pro": "Centravanti",
+        "gifted": "Rapace d'area",
+        "special": "Specialista dei calci piazzati",
+        "globetrotter": "Box-to-box",
+        "allrounder": "Gioca ovunque",
+        "daredevil": "Dodicesimo uomo",
+        "national": "Area tecnica",
+        "autograph": "Il tunnel"
+      }
+    }
   }
 }

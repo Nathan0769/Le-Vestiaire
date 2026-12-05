@@ -3735,5 +3735,224 @@
     "label": "CFS-kortingscode: -{percent}%",
     "short": "Code {code}: -{percent}%",
     "copied": "Code {code} gekopieerd"
+  },
+  "Recap": {
+    "screens": {
+      "intro": {
+        "season": "Jouw seizoen",
+        "locker": "Jouw kleedkamer"
+      },
+      "count": {
+        "setup": "Dit jaar moesten de muren opzij.",
+        "caption": "{count, plural, one {# nieuw shirt.} other {# nieuwe shirts.}}",
+        "lockerCaption": "{count, plural, one {# shirt} other {# shirts}} in je kleedkamer.",
+        "singleSetup": "Elke collectie begint hetzelfde.",
+        "singleCaption": "Met een eerste shirt. Het jouwe: {jersey}.",
+        "top": "In de top {percent}% van de verzamelaars."
+      },
+      "club": {
+        "setup": "Er is er één waar je altijd naar terugkeert.",
+        "share": "{percent}%",
+        "caption": "van je kleedkamer. {count} shirts van dezelfde club."
+      },
+      "era": {
+        "setup": "Je kleedkamer heeft een geheugen.",
+        "years": "{years} jaar",
+        "caption": "tussen je oudste en je nieuwste."
+      },
+      "gem": {
+        "setup": "Welke is jouw parel?",
+        "word": "Parel",
+        "caption": "{jersey}. Het waardevolste stuk van je kleedkamer.",
+        "right": "Goed gezien.",
+        "wrong": "Mis, het was deze."
+      },
+      "profile": {
+        "setup": "Eén detail verraadt je.",
+        "oneIn": "1 op {n} zoals jij"
+      },
+      "player": {
+        "setup": "Dezelfde naam, keer op keer.",
+        "caption": "{count} shirts met die naam in je collectie."
+      },
+      "wish": {
+        "setup": "Er ontbreekt er nog één.",
+        "line": "begint hier",
+        "caption": "{jersey}, bovenaan je wishlist."
+      }
+    },
+    "final": {
+      "podium": "Mijn waardevolste shirts",
+      "countLabel": "Shirts toegevoegd",
+      "lockerCountLabel": "Shirts in mijn kleedkamer",
+      "club": "Mijn club",
+      "clubSub": "{count} shirts, {percent}%",
+      "profile": "Mijn profiel",
+      "profileSub": "1 op {n} zoals ik",
+      "player": "Mijn speler",
+      "playerSub": "{count} keer bedrukt",
+      "era": "Mijn tijdspanne",
+      "eraValue": "{years} jaar",
+      "eraSub": "Van {first} tot {last}",
+      "month": "Mijn recordmaand",
+      "monthSub": "{count, plural, one {# shirt} other {# shirts}}",
+      "tour": "Mijn voetbalreis",
+      "tourClubs": "{count, plural, one {# club} other {# clubs}}",
+      "tourLeagues": "{count, plural, one {# competitie} other {# competities}}",
+      "firstPiece": "Mijn eerste stuk",
+      "firstJersey": "Eerste shirt",
+      "jerseySeason": "Seizoen van het shirt",
+      "addedIn": "Toegevoegd in",
+      "top": "Top {percent}% van de verzamelaars"
+    },
+    "profiles": {
+      "keeper": {
+        "intro": "Jij bent de",
+        "name": "Laatste Man",
+        "title": "De Laatste Man",
+        "phrase": "Nummer 1, dat ben jij."
+      },
+      "special": {
+        "intro": "Jij bent de",
+        "name": "Editiejager",
+        "title": "De Editiejager",
+        "phrase": "De gewone versie is voor de anderen."
+      },
+      "autograph": {
+        "intro": "Jij bent de",
+        "name": "Handtekeningjager",
+        "title": "De Handtekeningjager",
+        "phrase": "Anderen dragen ze. Jij laat ze signeren."
+      },
+      "daredevil": {
+        "intro": "Jij bent een",
+        "name": "Waaghals",
+        "title": "De Waaghals",
+        "phrase": "Bestellen zonder te weten wat? Natuurlijk."
+      },
+      "pro": {
+        "intro": "Jij bent de",
+        "name": "Prof",
+        "title": "De Prof",
+        "phrase": "Dezelfde snit als op het veld."
+      },
+      "national": {
+        "intro": "Jij bent de",
+        "name": "Bondscoach",
+        "title": "De Bondscoach",
+        "phrase": "Je kiest geen club, je kiest een land."
+      },
+      "third": {
+        "intro": "Jij bent de",
+        "name": "Derde Man",
+        "title": "De Derde Man",
+        "phrase": "De eerste twee keuzes? Te makkelijk."
+      },
+      "gifted": {
+        "intro": "Jij bent het",
+        "name": "Verwende Kind",
+        "title": "Het Verwende Kind",
+        "phrase": "Je naasten hebben de boodschap begrepen."
+      },
+      "curator": {
+        "intro": "Jij bent de",
+        "name": "Conservator",
+        "title": "De Conservator",
+        "phrase": "Dit is geen kleedkamer meer. Het is een museum."
+      },
+      "newcomer": {
+        "intro": "Jij bent de",
+        "name": "Nieuwtjesjager",
+        "title": "De Nieuwtjesjager",
+        "phrase": "Net uit, al bij jou."
+      },
+      "nostalgic": {
+        "intro": "Jij bent de",
+        "name": "Nostalgicus",
+        "title": "De Nostalgicus",
+        "phrase": "Vroeger was het beter. Jij hebt de bewijzen."
+      },
+      "away": {
+        "intro": "Jij bent de",
+        "name": "Avonturier",
+        "title": "De Avonturier",
+        "phrase": "Thuis? Nooit van gehoord."
+      },
+      "printer": {
+        "intro": "Jij bent de",
+        "name": "Bedrukker",
+        "title": "De Bedrukker",
+        "phrase": "Een rug zonder naam? Liever niet."
+      },
+      "loyal": {
+        "intro": "Jij bent de",
+        "name": "Trouwe",
+        "title": "De Trouwe",
+        "phrase": "Eén club. En je hebt nooit getwijfeld."
+      },
+      "globetrotter": {
+        "intro": "Jij bent de",
+        "name": "Wereldreiziger",
+        "title": "De Wereldreiziger",
+        "phrase": "Je paspoort is van polyester."
+      },
+      "allrounder": {
+        "intro": "Jij bent de",
+        "name": "Allrounder",
+        "title": "De Allrounder",
+        "phrase": "Onmogelijk om je in een hokje te stoppen."
+      }
+    },
+    "match": {
+      "clock": {
+        "kickoff": "aftrap",
+        "position": "jouw positie",
+        "transfer": "transferperiode"
+      },
+      "ticket": {
+        "season": "Tribune Vestiaire · Seizoen {year}",
+        "locker": "Tribune Vestiaire · Seizoenkaart",
+        "seat": "Plaats @{username}",
+        "entry": "Toegang"
+      },
+      "era": {
+        "oldest": "Het oudste",
+        "newest": "Het nieuwste"
+      },
+      "gem": {
+        "best": "je meest waardevolle"
+      },
+      "profile": {
+        "position": "Jouw positie: {position}",
+        "you": "Jij · {position}",
+        "bench": "Bank · dug-out"
+      },
+      "wish": {
+        "next": "Volgende aanwinst",
+        "stamp": "Officieel"
+      },
+      "final": {
+        "sheet": "Wedstrijdformulier",
+        "top": "top {percent}%"
+      },
+      "positions": {
+        "keeper": "Keeper",
+        "loyal": "Aanvoerder",
+        "nostalgic": "Libero",
+        "curator": "Controleur",
+        "third": "Middenvelder",
+        "printer": "Nummer 10",
+        "away": "Vleugelspits",
+        "newcomer": "Snelle vleugel",
+        "pro": "Spits",
+        "gifted": "Goalgetter",
+        "special": "Vrijetrapspecialist",
+        "globetrotter": "Box-to-box",
+        "allrounder": "Speelt overal",
+        "daredevil": "Supersub",
+        "national": "Dug-out",
+        "autograph": "De spelerstunnel"
+      }
+    }
   }
 }

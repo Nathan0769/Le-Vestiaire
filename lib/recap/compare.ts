@@ -2,23 +2,24 @@ import type { RecapProfileKey } from "@/types/recap";
 import { MIN_GROUP_SIZE } from "./config";
 import type { RecapInternal } from "./types";
 
-const MIN_FLATTERING_PERCENT = 50;
+/** Au-delà du top 50 %, le chiffre n'est plus flatteur : il n'est pas montré. */
+const MAX_FLATTERING_TOP = 50;
 
 /**
- * Part des AUTRES membres qui ont ajouté strictement moins de maillots.
- * `additions` (nombre d'ajouts -> membres) est figé et contient déjà ce membre.
+ * « Top X % » : part des membres qui ont ajouté au moins autant de maillots, lui compris
+ * (choix de Nathan, 02/12/2026 : « top 1 % » plutôt que « plus que 99 % »). Arrondi au supérieur,
+ * jamais 0. `additions` (nombre d'ajouts -> membres) est figé et contient déjà ce membre.
  */
-export function beatsPercent(added: number, additions: RecapInternal["additions"]): number | null {
+export function topPercent(added: number, additions: RecapInternal["additions"]): number | null {
   let members = 0;
-  let beaten = 0;
+  let atLeast = 0;
   for (const [count, n] of Object.entries(additions)) {
     members += n;
-    if (Number(count) < added) beaten += n;
+    if (Number(count) >= added) atLeast += n;
   }
-  const others = members - 1;
-  if (others <= 0) return null;
-  const percent = Math.floor((100 * beaten) / others);
-  return percent >= MIN_FLATTERING_PERCENT ? Math.min(percent, 100) : null;
+  if (members <= 1 || atLeast === 0) return null;
+  const percent = Math.max(1, Math.ceil((100 * atLeast) / members));
+  return percent <= MAX_FLATTERING_TOP ? percent : null;
 }
 
 /** « 1 sur X comme moi », null sous 5 membres. */

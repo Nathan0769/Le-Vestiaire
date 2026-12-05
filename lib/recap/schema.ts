@@ -11,7 +11,7 @@ export const RECAP_DATA_VERSION = 1;
 
 /** Types d'écran, dans l'ordre d'affichage. L'app iOS ignore un type inconnu. */
 export const SCREEN_TYPES = [
-  "intro", "count", "club", "era", "gem", "value", "profile", "player", "wish", "final",
+  "intro", "count", "club", "era", "gem", "profile", "player", "wish", "final",
 ] as const;
 
 export const PROFILE_KEYS = [
@@ -23,7 +23,8 @@ const count = z.number().int().positive();
 const year = z.number().int().min(1850).max(2100);
 const percent = z.number().int().min(0).max(100);
 // Une comparaison flatteuse ou rien : jamais affichée sous 50 %.
-const beatsPercent = z.number().int().min(50).max(100).nullable();
+/** « Top X % » : 1 à 50, null au-delà (pas flatteur). */
+const topPercent = z.number().int().min(1).max(50).nullable();
 // « 1 sur X » : null quand le profil compte moins de 5 membres.
 const oneIn = count.nullable();
 const amount = z.number().nonnegative();
@@ -61,7 +62,7 @@ const gemSchema = z
 const finalSchema = z.strictObject({
   type: z.literal("final"),
   count,
-  beatsPercent,
+  topPercent,
   /** Les mieux cotées d'abord, sans leur montant. */
   gems: z.array(recapJerseySchema).max(3),
   club: z.strictObject({ name: z.string().min(1), count, sharePercent: percent }).nullable(),
@@ -74,7 +75,6 @@ const finalSchema = z.strictObject({
   single: z
     .strictObject({ jersey: recapJerseySchema, addedMonth: z.number().int().min(1).max(12).nullable() })
     .nullable(),
-  value: amount.nullable(),
 });
 
 export const recapScreenSchema = z.discriminatedUnion("type", [
@@ -82,7 +82,7 @@ export const recapScreenSchema = z.discriminatedUnion("type", [
   z.strictObject({
     type: z.literal("count"),
     count,
-    beatsPercent,
+    topPercent,
     jerseys: z.array(recapJerseySchema).min(1).max(7),
   }),
   z.strictObject({
@@ -103,12 +103,6 @@ export const recapScreenSchema = z.discriminatedUnion("type", [
     newest: z.strictObject({ year, jersey: recapJerseySchema }),
   }),
   gemSchema,
-  z.strictObject({
-    type: z.literal("value"),
-    total: amount,
-    valuedCount: count,
-    totalCount: count,
-  }),
   z.strictObject({
     type: z.literal("profile"),
     key: z.enum(PROFILE_KEYS),

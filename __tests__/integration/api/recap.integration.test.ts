@@ -11,6 +11,10 @@ import { getPublicRecap } from "@/lib/recap/share";
 import "@/__tests__/setup.integration";
 
 vi.mock("@/lib/fx", () => ({ getRatesToEur: vi.fn().mockResolvedValue({ EUR: 1 }) }));
+vi.mock("@/lib/recap/cutouts", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/recap/cutouts")>()),
+  loadRecapCutouts: vi.fn().mockResolvedValue({ base: "https://static.test.r2.dev", ids: new Set() }),
+}));
 vi.mock("@/lib/get-current-user", () => ({ getCurrentUser: vi.fn() }));
 vi.mock("@/lib/rate-limit", () => ({
   standardRateLimit: {},

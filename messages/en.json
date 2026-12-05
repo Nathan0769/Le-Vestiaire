@@ -3735,5 +3735,224 @@
     "label": "CFS code: {percent}% off",
     "short": "Code {code}: {percent}% off",
     "copied": "Code {code} copied"
+  },
+  "Recap": {
+    "screens": {
+      "intro": {
+        "season": "Your season",
+        "locker": "Your locker"
+      },
+      "count": {
+        "setup": "This year, the walls had to move.",
+        "caption": "{count, plural, one {# new shirt.} other {# new shirts.}}",
+        "lockerCaption": "{count, plural, one {# shirt} other {# shirts}} in your locker.",
+        "singleSetup": "Every collection starts the same way.",
+        "singleCaption": "With a first shirt. Yours: {jersey}.",
+        "top": "In the top {percent}% of collectors."
+      },
+      "club": {
+        "setup": "There's one you always come back to.",
+        "share": "{percent}%",
+        "caption": "of your locker. {count} shirts from the same club."
+      },
+      "era": {
+        "setup": "Your locker has a long memory.",
+        "years": "{years} years",
+        "caption": "between your oldest and your newest."
+      },
+      "gem": {
+        "setup": "Which one is your gem?",
+        "word": "Gem",
+        "caption": "{jersey}. The most valuable piece in your locker.",
+        "right": "Well spotted.",
+        "wrong": "Missed, it was this one."
+      },
+      "profile": {
+        "setup": "One detail gives you away.",
+        "oneIn": "1 in {n} like you"
+      },
+      "player": {
+        "setup": "The same name, again and again.",
+        "caption": "{count} shirts with that name in your collection."
+      },
+      "wish": {
+        "setup": "One is still missing.",
+        "line": "starts here",
+        "caption": "{jersey}, top of your wishlist."
+      }
+    },
+    "final": {
+      "podium": "My most valuable shirts",
+      "countLabel": "Shirts added",
+      "lockerCountLabel": "Shirts in my locker",
+      "club": "My club",
+      "clubSub": "{count} shirts, {percent}%",
+      "profile": "My profile",
+      "profileSub": "1 in {n} like me",
+      "player": "My player",
+      "playerSub": "Printed {count} times",
+      "era": "My year span",
+      "eraValue": "{years} years",
+      "eraSub": "From {first} to {last}",
+      "month": "My record month",
+      "monthSub": "{count, plural, one {# shirt} other {# shirts}}",
+      "tour": "My football tour",
+      "tourClubs": "{count, plural, one {# club} other {# clubs}}",
+      "tourLeagues": "{count, plural, one {# league} other {# leagues}}",
+      "firstPiece": "My first piece",
+      "firstJersey": "First shirt",
+      "jerseySeason": "Shirt season",
+      "addedIn": "Added in",
+      "top": "Top {percent}% of collectors"
+    },
+    "profiles": {
+      "keeper": {
+        "intro": "You're the",
+        "name": "Last Line",
+        "title": "The Last Line",
+        "phrase": "Number 1? That's you."
+      },
+      "special": {
+        "intro": "You're the",
+        "name": "Edition Hunter",
+        "title": "The Edition Hunter",
+        "phrase": "The regular version is for other people."
+      },
+      "autograph": {
+        "intro": "You're the",
+        "name": "Autograph Hunter",
+        "title": "The Autograph Hunter",
+        "phrase": "Others wear them. You get them signed."
+      },
+      "daredevil": {
+        "intro": "You're a",
+        "name": "Daredevil",
+        "title": "The Daredevil",
+        "phrase": "Ordering without knowing what? Obviously."
+      },
+      "pro": {
+        "intro": "You're the",
+        "name": "Pro",
+        "title": "The Pro",
+        "phrase": "The same cut as on the pitch."
+      },
+      "national": {
+        "intro": "You're the",
+        "name": "National Coach",
+        "title": "The National Coach",
+        "phrase": "You don't pick a club, you pick a country."
+      },
+      "third": {
+        "intro": "You're the",
+        "name": "Third Man",
+        "title": "The Third Man",
+        "phrase": "The first two choices? Too easy."
+      },
+      "gifted": {
+        "intro": "You're the",
+        "name": "Spoiled Kid",
+        "title": "The Spoiled Kid",
+        "phrase": "Your loved ones got the message."
+      },
+      "curator": {
+        "intro": "You're the",
+        "name": "Curator",
+        "title": "The Curator",
+        "phrase": "At this point, it's not a locker. It's a museum."
+      },
+      "newcomer": {
+        "intro": "You're the",
+        "name": "Trend Hunter",
+        "title": "The Trend Hunter",
+        "phrase": "Barely out, already yours."
+      },
+      "nostalgic": {
+        "intro": "You're the",
+        "name": "Nostalgic",
+        "title": "The Nostalgic",
+        "phrase": "It was better before. You have the proof."
+      },
+      "away": {
+        "intro": "You're the",
+        "name": "Road Warrior",
+        "title": "The Road Warrior",
+        "phrase": "Home? Never heard of it."
+      },
+      "printer": {
+        "intro": "You're the",
+        "name": "Name Printer",
+        "title": "The Name Printer",
+        "phrase": "A back with no name? No thanks."
+      },
+      "loyal": {
+        "intro": "You're the",
+        "name": "Loyalist",
+        "title": "The Loyalist",
+        "phrase": "One club. And you never hesitated."
+      },
+      "globetrotter": {
+        "intro": "You're the",
+        "name": "Globetrotter",
+        "title": "The Globetrotter",
+        "phrase": "Your passport is made of polyester."
+      },
+      "allrounder": {
+        "intro": "You're the",
+        "name": "All-Rounder",
+        "title": "The All-Rounder",
+        "phrase": "Impossible to put you in a box."
+      }
+    },
+    "match": {
+      "clock": {
+        "kickoff": "kick-off",
+        "position": "your position",
+        "transfer": "transfer window"
+      },
+      "ticket": {
+        "season": "Vestiaire Stand · Season {year}",
+        "locker": "Vestiaire Stand · Season ticket",
+        "seat": "Seat @{username}",
+        "entry": "Entry"
+      },
+      "era": {
+        "oldest": "The oldest",
+        "newest": "The newest"
+      },
+      "gem": {
+        "best": "your most valuable"
+      },
+      "profile": {
+        "position": "Your position: {position}",
+        "you": "You · {position}",
+        "bench": "Bench · technical area"
+      },
+      "wish": {
+        "next": "Next signing",
+        "stamp": "Official"
+      },
+      "final": {
+        "sheet": "Team sheet",
+        "top": "top {percent}%"
+      },
+      "positions": {
+        "keeper": "Goalkeeper",
+        "loyal": "Captain",
+        "nostalgic": "Sweeper",
+        "curator": "Holding midfielder",
+        "third": "Box midfielder",
+        "printer": "Number 10",
+        "away": "Winger",
+        "newcomer": "Speedy winger",
+        "pro": "Centre-forward",
+        "gifted": "Fox in the box",
+        "special": "Free-kick taker",
+        "globetrotter": "Box-to-box",
+        "allrounder": "Plays anywhere",
+        "daredevil": "Super sub",
+        "national": "Technical area",
+        "autograph": "The tunnel"
+      }
+    }
   }
 }
