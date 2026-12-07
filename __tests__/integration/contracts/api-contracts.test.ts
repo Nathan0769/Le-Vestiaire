@@ -365,7 +365,7 @@ describe("Contrats API web ↔ iOS", () => {
       const share = await shareRecap(
         new Request("http://localhost/api/recap/2026/share", {
           method: "POST",
-          body: JSON.stringify({ showUsername: true, showValue: false, showPlayer: true }),
+          body: JSON.stringify({ showUsername: true, showPlayer: true }),
         })
       );
       expect(share.status).toBe(200);

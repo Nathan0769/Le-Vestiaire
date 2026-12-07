@@ -52,7 +52,7 @@ const countOf = (result: Awaited<ReturnType<typeof openReady>>) =>
 async function shareRecap() {
   const [recap] = await rows();
   await prismaTest.recapShare.create({
-    data: { id: "AbCdEf123456", recapId: recap.id, showUsername: true, showValue: true, showPlayer: true },
+    data: { id: "AbCdEf123456", recapId: recap.id, showUsername: true, showPlayer: true },
   });
 }
 

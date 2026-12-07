@@ -1249,7 +1249,6 @@ model RecapShare {
   id           String    @id // nanoid(12), non devinable
   recapId      String    @unique @map("recap_id")
   showUsername Boolean   @map("show_username")
-  showValue    Boolean   @map("show_value")
   showPlayer   Boolean   @map("show_player")
   createdAt    DateTime  @default(now()) @map("created_at")
   updatedAt    DateTime  @updatedAt @map("updated_at")

@@ -6,7 +6,7 @@ import { NO_STORE, recapError } from "@/lib/recap/errors";
 import { toRecapResponse } from "@/lib/recap/response";
 import { getOwnShare } from "@/lib/recap/share";
 import { getRecap } from "@/lib/recap/store";
-import { canPreviewRecap } from "@/lib/recap/window";
+import { canPreviewRecap, recapPhase } from "@/lib/recap/window";
 import { reportError } from "@/lib/report-error";
 import { getRequestLocale } from "@/lib/request-locale";
 import { isSupporter } from "@/lib/subscription";
@@ -45,8 +45,13 @@ export async function GET(request: Request) {
       username: user.username,
       isSupporter: isSupporter(user),
       data: isReady ? result.data : null,
-      // Récap fermé : le lien reste visible pour pouvoir être retiré.
-      share: isReady ? result.share : await getOwnShare(user.id),
+      // Récap fermé : le lien reste visible pour pouvoir être retiré. Avant
+      // l'ouverture, aucun lien ne peut exister : la base n'est pas lue.
+      share: isReady
+        ? result.share
+        : recapPhase(now) === "CLOSED"
+          ? await getOwnShare(user.id)
+          : null,
     });
     return NextResponse.json(response, { headers: NO_STORE });
   } catch (error) {

@@ -35,7 +35,7 @@ const RECAP_SELECT = {
   data: true,
   jerseyCount: true,
   share: {
-    select: { id: true, showUsername: true, showValue: true, showPlayer: true, revokedAt: true },
+    select: { id: true, showUsername: true, showPlayer: true, revokedAt: true },
   },
 } satisfies Prisma.YearRecapSelect;
 

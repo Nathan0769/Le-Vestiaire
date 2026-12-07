@@ -153,7 +153,6 @@ export const recapResponseSchema = z.strictObject({
       id: z.string().length(12),
       url: z.url(),
       showUsername: z.boolean(),
-      showValue: z.boolean(),
       showPlayer: z.boolean(),
     })
     .nullable(),

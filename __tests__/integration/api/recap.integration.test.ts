@@ -7,7 +7,7 @@ import { DELETE, POST } from "@/app/api/recap/2026/share/route";
 import { getCurrentUser } from "@/lib/get-current-user";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { recapResponseSchema } from "@/lib/recap/schema";
-import { getPublicRecap } from "@/lib/recap/share";
+import { getOwnShare, getPublicRecap, revokeShare } from "@/lib/recap/share";
 import "@/__tests__/setup.integration";
 
 vi.mock("@/lib/fx", () => ({ getRatesToEur: vi.fn().mockResolvedValue({ EUR: 1 }) }));
@@ -16,6 +16,11 @@ vi.mock("@/lib/recap/cutouts", async (importOriginal) => ({
   loadRecapCutouts: vi.fn().mockResolvedValue({ base: "https://static.test.r2.dev", ids: new Set() }),
 }));
 vi.mock("@/lib/get-current-user", () => ({ getCurrentUser: vi.fn() }));
+// Vrais appels, observés : avant l'ouverture, aucune table du récap n'est lue.
+vi.mock("@/lib/recap/share", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/recap/share")>();
+  return { ...actual, getOwnShare: vi.fn(actual.getOwnShare), revokeShare: vi.fn(actual.revokeShare) };
+});
 vi.mock("@/lib/rate-limit", () => ({
   standardRateLimit: {},
   moderateRateLimit: {},
@@ -28,7 +33,7 @@ const JANUARY_2 = "2027-01-02T12:00:00Z";
 const JANUARY = "2027-01-10T12:00:00Z";
 const FEBRUARY = "2027-02-02T12:00:00Z";
 const URL_RECAP = "http://localhost/api/recap/2026";
-const ALL = { showUsername: true, showValue: true, showPlayer: true };
+const ALL = { showUsername: true, showPlayer: true };
 
 let user: User;
 
@@ -53,7 +58,7 @@ const post = (body: unknown) =>
 async function share(options: object = ALL) {
   const response = await post(options);
   expect(response.status).toBe(200);
-  return (await response.json()).share as { id: string; url: string; showValue: boolean };
+  return (await response.json()).share as { id: string; url: string; showPlayer: boolean };
 }
 
 beforeEach(async () => {
@@ -155,6 +160,15 @@ describe("GET /api/recap/2026", () => {
     expect((await get()).headers.get("Cache-Control")).toBe("private, no-store");
   });
 
+  it("avant l'ouverture, un membre ne lit aucune table du récap", async () => {
+    await addJersey(user);
+    at(DECEMBER);
+    vi.mocked(getOwnShare).mockClear();
+    const body = await (await get()).json();
+    expect([body.recap, body.share]).toEqual([null, null]);
+    expect(getOwnShare).not.toHaveBeenCalled();
+  });
+
   it("garde le lien visible après la fermeture, pour pouvoir le retirer", async () => {
     await addJersey(user);
     const { id } = await share();
@@ -178,8 +192,9 @@ describe("POST /api/recap/2026/share", () => {
   });
 
   it.each([
-    ["réglage manquant", { showUsername: true, showValue: true }],
-    ["texte au lieu d'un booléen", { ...ALL, showValue: "false" }],
+    ["réglage manquant", { showUsername: true }],
+    ["texte au lieu d'un booléen", { ...ALL, showPlayer: "false" }],
+    ["l'ancien réglage des montants", { ...ALL, showValue: false }],
     ["champ en trop", { ...ALL, userId: "autre" }],
     ["JSON illisible", "{"],
   ])("400 : %s", async (_label, body) => {
@@ -214,8 +229,8 @@ describe("POST /api/recap/2026/share", () => {
   it("un second partage garde l'adresse et change les réglages", async () => {
     await addJersey(user);
     const first = await share();
-    const second = await share({ ...ALL, showValue: false });
-    expect([second.id, second.showValue]).toEqual([first.id, false]);
+    const second = await share({ ...ALL, showPlayer: false });
+    expect([second.id, second.showPlayer]).toEqual([first.id, false]);
   });
 
   it("deux partages simultanés donnent un seul lien", async () => {
@@ -271,6 +286,13 @@ describe("DELETE /api/recap/2026/share", () => {
     at(FEBRUARY);
     expect((await DELETE()).status).toBe(204);
     expect(await getPublicRecap(id, null)).toBeNull();
+  });
+
+  it("avant l'ouverture, ne touche pas à la base : aucun lien ne peut encore exister", async () => {
+    at(DECEMBER);
+    vi.mocked(revokeShare).mockClear();
+    expect((await DELETE()).status).toBe(204);
+    expect(revokeShare).not.toHaveBeenCalled();
   });
 
   it("peut être répété sans erreur", async () => {

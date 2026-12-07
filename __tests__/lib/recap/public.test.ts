@@ -15,8 +15,8 @@ const data = (money: RecapData["money"] = { currency: "EUR", rateToEur: 1 }): Re
   screens: structuredClone(fixture.recap.screens),
 });
 
-const view = (hidden: Partial<Record<"showUsername" | "showValue" | "showPlayer", boolean>> = {}, frozen = data()) =>
-  toPublicRecap(frozen, { showUsername: true, showValue: true, showPlayer: true, ...hidden }, "pseudo-membre");
+const view = (hidden: Partial<Record<"showUsername" | "showPlayer", boolean>> = {}, frozen = data()) =>
+  toPublicRecap(frozen, { showUsername: true, showPlayer: true, ...hidden }, "pseudo-membre");
 const text = (...args: Parameters<typeof view>) => JSON.stringify(view(...args));
 const types = (...args: Parameters<typeof view>) => view(...args).screens.map((s) => s.type);
 
@@ -56,7 +56,7 @@ describe("toujours privé", () => {
   it("ne modifie pas les données figées", () => {
     const frozen = data();
     const copy = structuredClone(frozen);
-    view({ showUsername: false, showValue: false, showPlayer: false }, frozen);
+    view({ showUsername: false, showPlayer: false }, frozen);
     expect(frozen).toEqual(copy);
   });
 });
@@ -67,8 +67,8 @@ describe("masqué par le membre", () => {
   });
 
 
-  it("ne donne pas non plus la devise quand la valeur est masquée", () => {
-    expect(view({ showValue: false }, data({ currency: "BRL", rateToEur: 0.16 })).currency).toBeNull();
+  it("ne donne jamais la devise : elle dirait le pays, et le partage n'a aucun montant", () => {
+    expect(Object.keys(view({}, data({ currency: "BRL", rateToEur: 0.16 })))).not.toContain("currency");
   });
 
   it("retire le joueur partout, écran compris", () => {

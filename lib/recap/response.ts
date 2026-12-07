@@ -6,7 +6,6 @@ import { RECAP_CLOSES_AT, RECAP_OPENS_AT, RECAP_YEAR, recapPhase } from "./windo
 export interface RecapShareRow {
   id: string;
   showUsername: boolean;
-  showValue: boolean;
   showPlayer: boolean;
   revokedAt: Date | null;
 }
@@ -43,7 +42,6 @@ export function toRecapResponse(input: {
             id: share.id,
             url: recapShareUrl(share.id, input.locale),
             showUsername: share.showUsername,
-            showValue: share.showValue,
             showPlayer: share.showPlayer,
           }
         : null,

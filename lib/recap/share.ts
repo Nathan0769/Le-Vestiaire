@@ -15,7 +15,6 @@ const SHARE_ID_PATTERN = /^[A-Za-z0-9_-]{12}$/;
 const SHARE_SELECT = {
   id: true,
   showUsername: true,
-  showValue: true,
   showPlayer: true,
   revokedAt: true,
 } as const;
@@ -53,7 +52,6 @@ export async function createOrUpdateShare(input: {
   const { recapId } = recap;
   const settings = {
     showUsername: visibility.showUsername,
-    showValue: visibility.showValue,
     showPlayer: visibility.showPlayer,
   };
   const updateSettings = () => prisma.recapShare.updateMany({ where: { recapId }, data: settings });
@@ -107,7 +105,6 @@ export async function getPublicRecap(
     },
     select: {
       showUsername: true,
-      showValue: true,
       showPlayer: true,
       updatedAt: true,
       recap: { select: { data: true, userId: true, user: { select: { username: true } } } },

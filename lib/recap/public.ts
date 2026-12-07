@@ -1,4 +1,3 @@
-import type { Currency } from "@/lib/currency";
 import type { RecapData, RecapKind, RecapScreen } from "@/types/recap";
 import type { RecapJersey } from "./types";
 import { RECAP_YEAR } from "./window";
@@ -11,7 +10,6 @@ import { RECAP_YEAR } from "./window";
 
 export interface RecapVisibility {
   showUsername: boolean;
-  showValue: boolean;
   showPlayer: boolean;
 }
 
@@ -22,8 +20,6 @@ export interface PublicRecap {
   year: typeof RECAP_YEAR;
   kind: RecapKind;
   username: string | null;
-  /** Null quand la valeur est masquée : la devise donnerait une idée du pays. */
-  currency: Currency | null;
   screens: PublicRecapScreen[];
 }
 
@@ -112,7 +108,6 @@ export function toPublicRecap(
     year: RECAP_YEAR,
     kind: data.kind,
     username: visibility.showUsername ? username : null,
-    currency: visibility.showValue ? data.money.currency : null,
     screens: data.screens.flatMap((screen) => {
       const shown = publicScreen(screen, visibility);
       return shown ? [shown] : [];

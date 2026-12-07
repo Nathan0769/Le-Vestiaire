@@ -29,7 +29,6 @@ const input = (overrides: Partial<Parameters<typeof toRecapResponse>[0]> = {}) =
 const share = {
   id: "AbCdEf123456",
   showUsername: true,
-  showValue: false,
   showPlayer: true,
   revokedAt: null as Date | null,
 };

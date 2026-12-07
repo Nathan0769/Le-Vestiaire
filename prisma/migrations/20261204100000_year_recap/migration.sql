@@ -17,7 +17,6 @@ CREATE TABLE "recap_shares" (
     "id" TEXT NOT NULL,
     "recap_id" TEXT NOT NULL,
     "show_username" BOOLEAN NOT NULL,
-    "show_value" BOOLEAN NOT NULL,
     "show_player" BOOLEAN NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,

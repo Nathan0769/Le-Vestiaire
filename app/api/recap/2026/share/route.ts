@@ -6,14 +6,13 @@ import { checkRateLimit, getRateLimitIdentifier, moderateRateLimit } from "@/lib
 import { NO_STORE, recapError } from "@/lib/recap/errors";
 import { recapShareUrl } from "@/lib/recap/response";
 import { createOrUpdateShare, revokeShare } from "@/lib/recap/share";
-import { canPreviewRecap } from "@/lib/recap/window";
+import { canPreviewRecap, recapPhase } from "@/lib/recap/window";
 import { reportError } from "@/lib/report-error";
 import { getRequestLocale } from "@/lib/request-locale";
 
-// Les trois réglages sont obligatoires : rien n'est rendu public par défaut.
+// Les deux réglages sont obligatoires : rien n'est rendu public par défaut.
 const shareSchema = z.strictObject({
   showUsername: z.boolean(),
-  showValue: z.boolean(),
   showPlayer: z.boolean(),
 });
 
@@ -58,10 +57,10 @@ export async function POST(request: Request) {
     });
     if ("error" in result) return recapError(result.error);
 
-    const { id, showUsername, showValue, showPlayer } = result.share;
+    const { id, showUsername, showPlayer } = result.share;
     const url = recapShareUrl(id, getRequestLocale(request));
     return NextResponse.json(
-      { share: { id, url, showUsername, showValue, showPlayer } },
+      { share: { id, url, showUsername, showPlayer } },
       { headers: NO_STORE }
     );
   } catch (error) {
@@ -75,7 +74,9 @@ export async function DELETE() {
   try {
     const auth = await authorize();
     if ("response" in auth) return auth.response;
-    await revokeShare(auth.userId, new Date());
+    const now = new Date();
+    // Un aperçu n'est jamais enregistré : avant l'ouverture, il n'y a rien à retirer.
+    if (recapPhase(now) !== "BEFORE") await revokeShare(auth.userId, now);
     return new NextResponse(null, { status: 204 });
   } catch (error) {
     await reportError("recap.share.revoke", error);
