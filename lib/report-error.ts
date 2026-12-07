@@ -2,6 +2,7 @@ import { randomUUID } from "crypto";
 import prisma from "@/lib/prisma";
 import {
   buildErrorEvent,
+  isDatabaseUnavailableError,
   isPaymentErrorContext,
   toErrorParts,
   type ErrorEventInput,
@@ -40,6 +41,8 @@ export async function recordErrorEvent(input: ErrorEventInput): Promise<string> 
  */
 export async function reportError(context: string, error: unknown): Promise<void> {
   console.error(`[${context}]`, error);
+  // Le log Vercel suffit : une écriture en base ajouterait de la charge à une base déjà saturée.
+  if (isDatabaseUnavailableError(error)) return;
   let fingerprint: string;
   try {
     const { message, stack } = toErrorParts(error);

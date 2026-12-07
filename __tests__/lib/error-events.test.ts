@@ -5,6 +5,7 @@ import {
   toErrorParts,
   buildErrorEvent,
   isPaymentErrorContext,
+  isDatabaseUnavailableError,
   MESSAGE_MAX,
   STACK_MAX,
 } from "@/lib/error-events";
@@ -97,5 +98,58 @@ describe("isPaymentErrorContext", () => {
 
   it("ignore les autres erreurs, même proches", () => {
     expect(["market-value.new-supporter-scan", "jerseys.create", "stripe"].some(isPaymentErrorContext)).toBe(false);
+  });
+});
+
+describe("isDatabaseUnavailableError", () => {
+  const prismaError = (name: string, message: string, extra: Record<string, unknown> = {}) =>
+    Object.assign(new Error(message), { name, ...extra });
+
+  it("reconnaît le pool de connexions saturé (P2024)", () => {
+    const error = prismaError(
+      "PrismaClientKnownRequestError",
+      "Timed out fetching a new connection from the connection pool.",
+      { code: "P2024" }
+    );
+    expect(isDatabaseUnavailableError(error)).toBe(true);
+  });
+
+  it("reconnaît une base injoignable (P1001)", () => {
+    const error = prismaError(
+      "PrismaClientInitializationError",
+      "Can't reach database server at `host:5432`",
+      { errorCode: "P1001" }
+    );
+    expect(isDatabaseUnavailableError(error)).toBe(true);
+  });
+
+  it("reconnaît l'erreur réemballée par onRequestError, qui perd le code", () => {
+    const error = prismaError(
+      "PrismaClientKnownRequestError",
+      "GET /[locale]/jerseys/[id]: Invalid `prisma.jersey.findUnique()` invocation: Timed out fetching a new connection from the connection pool."
+    );
+    expect(isDatabaseUnavailableError(error)).toBe(true);
+  });
+
+  it("laisse passer les autres erreurs Prisma", () => {
+    const error = prismaError("PrismaClientKnownRequestError", "Unique constraint failed", { code: "P2002" });
+    expect(isDatabaseUnavailableError(error)).toBe(false);
+  });
+
+  it("laisse passer les erreurs ordinaires", () => {
+    expect(isDatabaseUnavailableError(new Error("boom"))).toBe(false);
+    expect(isDatabaseUnavailableError("boom")).toBe(false);
+  });
+
+  it("ne lève jamais sur une erreur malformée", () => {
+    const badMessage = Object.assign(new Error("x"), { message: 42 });
+    const throwingCode = new Error("x");
+    Object.defineProperty(throwingCode, "code", {
+      get() {
+        throw new Error("getter");
+      },
+    });
+    expect(isDatabaseUnavailableError(badMessage)).toBe(false);
+    expect(isDatabaseUnavailableError(throwingCode)).toBe(false);
   });
 });

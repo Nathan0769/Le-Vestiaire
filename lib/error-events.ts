@@ -50,6 +50,34 @@ export function toErrorParts(error: unknown): { message: string; stack: string |
   }
 }
 
+const DATABASE_UNAVAILABLE_CODES = new Set(["P1001", "P2024"]);
+const DATABASE_UNAVAILABLE_MESSAGES = [
+  "Timed out fetching a new connection from the connection pool",
+  "Can't reach database server",
+];
+
+/**
+ * Base injoignable ou pool saturé : l'écrire dans `error_events` attendrait la
+ * même connexion et prolongerait la saturation (incident du 2026-12-06). Le
+ * message est testé aussi : `onRequestError` réemballe l'erreur sans son code.
+ */
+export function isDatabaseUnavailableError(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  // reportError promet de ne jamais lever : une erreur malformée (getter qui
+  // lève, message non textuel) est traitée comme une erreur ordinaire.
+  try {
+    const { code, errorCode, message } = error as { code?: unknown; errorCode?: unknown; message?: unknown };
+    if (DATABASE_UNAVAILABLE_CODES.has(String(code)) || DATABASE_UNAVAILABLE_CODES.has(String(errorCode))) {
+      return true;
+    }
+    return (
+      typeof message === "string" && DATABASE_UNAVAILABLE_MESSAGES.some((fragment) => message.includes(fragment))
+    );
+  } catch {
+    return false;
+  }
+}
+
 const PAYMENT_CONTEXT_PREFIXES = ["revenuecat.", "supporter.", "stripe."];
 
 /**
