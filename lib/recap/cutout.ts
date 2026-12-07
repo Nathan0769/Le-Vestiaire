@@ -56,7 +56,23 @@ export type CutoutRefusal =
   | "LIGHT_EDGE"
   | "HALO"
   | "HOLE"
-  | "PIECES";
+  | "PIECES"
+  /** Détourage par IA : trop de pixels ni fond ni maillot, le modèle hésite. */
+  | "SOFT";
+
+// Secours par IA (BiRefNet), pour les photos refusées ci-dessus. Le masque vient de
+// scripts/recap/ai-mask.py ; les contrôles propres au fond blanc (couleur claire, contour
+// clair, ombre, fond enfermé) ne s'appliquent pas, ceux du maillot restent.
+
+/** Pixel du masque compté comme maillot. */
+const AI_SOLID = 128;
+/** Bornes d'un pixel hésitant : ni fond (< 26) ni maillot (> 229). */
+const AI_SOFT_MIN = 26;
+const AI_SOFT_MAX = 229;
+/** Part des bords tenue par le maillot : au-delà, il est coupé par le cadre. */
+const MAX_AI_BORDER_TOUCH = 0.005;
+/** Part des pixels visibles qui hésitent. Un bon masque n'a que son contour, 2 à 3 %. */
+const MAX_AI_SOFT = 0.08;
 
 export type CutoutResult =
   | { accepted: true; webp: Buffer }
@@ -91,6 +107,22 @@ export function cutoutDecision(input: {
   if (input.lightEdge > MAX_LIGHT_EDGE) return "LIGHT_EDGE";
   if (input.paleEdge > MAX_PALE_EDGE) return "HALO";
   if (input.hasHole) return "HOLE";
+  if (input.hasPieces) return "PIECES";
+  return null;
+}
+
+export function aiCutoutDecision(input: {
+  /** Part de la photo gardée. */
+  coverage: number;
+  /** Part des quatre bords tenue par le maillot. */
+  borderTouch: number;
+  /** Part des pixels visibles ni fond ni maillot. */
+  softShare: number;
+  hasPieces: boolean;
+}): CutoutRefusal | null {
+  if (input.coverage < MIN_COVERAGE || input.coverage > MAX_COVERAGE) return "COVERAGE";
+  if (input.borderTouch > MAX_AI_BORDER_TOUCH) return "EDGE";
+  if (input.softShare > MAX_AI_SOFT) return "SOFT";
   if (input.hasPieces) return "PIECES";
   return null;
 }
@@ -262,7 +294,11 @@ export async function cutoutJersey(
     .extractChannel(0)
     .raw()
     .toBuffer();
+  return { accepted: true, webp: await encodeCutout(rgb, alpha, width, height) };
+}
 
+/** Photo et opacité de même taille : WebP recadré sur le maillot. */
+async function encodeCutout(rgb: Buffer, alpha: Buffer, width: number, height: number): Promise<Buffer> {
   // Deux étapes : sharp applique trim avant joinChannel dans un même appel.
   const cut = await sharp(rgb, { raw: { width, height, channels: 3 } })
     .joinChannel(alpha, { raw: { width, height, channels: 1 } })
@@ -273,6 +309,78 @@ export async function cutoutJersey(
     .resize(OUTPUT_SIZE, OUTPUT_SIZE, { fit: "inside", withoutEnlargement: true })
     .webp({ quality: 88, alphaQuality: 95 })
     .toBuffer();
+  return webp;
+}
 
-  return { accepted: true, webp };
+/**
+ * Détourage à partir du masque de l'IA (niveaux de gris, taille de la photo, 255 = maillot).
+ * Un refus laisse la photo sans détourage, comme pour le détourage classique.
+ */
+export async function cutoutFromMask(image: Buffer, mask: Buffer): Promise<CutoutResult> {
+  const photoMeta = await sharp(image).rotate().metadata();
+  const maskMeta = await sharp(mask).metadata();
+  const [pw, ph] = photoMeta.orientation && photoMeta.orientation >= 5
+    ? [photoMeta.height, photoMeta.width]
+    : [photoMeta.width, photoMeta.height];
+  if (pw !== maskMeta.width || ph !== maskMeta.height) {
+    throw new Error("le masque n'a pas la taille de la photo");
+  }
+
+  const { data: rgb, info } = await sharp(image)
+    .rotate()
+    .flatten({ background: "#ffffff" })
+    .toColourspace("srgb")
+    .resize(WORK_SIZE, WORK_SIZE, { fit: "inside", withoutEnlargement: true })
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const { width, height } = info;
+  const alpha = await sharp(mask)
+    .greyscale()
+    .resize(width, height, { fit: "fill" })
+    .extractChannel(0)
+    .raw()
+    .toBuffer();
+
+  const size = width * height;
+  const solid = Buffer.alloc(size);
+  let visible = 0;
+  let soft = 0;
+  for (let i = 0; i < size; i++) {
+    if (alpha[i] >= AI_SOLID) solid[i] = 255;
+    if (alpha[i] >= AI_SOFT_MIN) visible++;
+    if (alpha[i] >= AI_SOFT_MIN && alpha[i] <= AI_SOFT_MAX) soft++;
+  }
+  const border = borderPixels(width, height);
+  const borderTouch = border.filter((i) => solid[i] !== 0).length / border.length;
+  const kept = Buffer.from(solid);
+  const hasPieces = keepLargestPiece(kept, width);
+  let coverage = 0;
+  for (let i = 0; i < size; i++) if (kept[i] !== 0) coverage++;
+
+  const reason = aiCutoutDecision({
+    coverage: coverage / size,
+    borderTouch,
+    softShare: visible === 0 ? 1 : soft / visible,
+    hasPieces,
+  });
+  if (reason) return { accepted: false, reason };
+
+  // Le contour adouci du modèle est gardé près du maillot ; ailleurs (points isolés effacés et
+  // leur halo), tout devient transparent.
+  let [left, top, right, bottom] = [width, height, -1, -1];
+  for (let i = 0; i < size; i++) {
+    if (kept[i] === 0) continue;
+    const x = i % width;
+    const y = (i - x) / width;
+    left = Math.min(left, x); right = Math.max(right, x);
+    top = Math.min(top, y); bottom = Math.max(bottom, y);
+  }
+  const margin = ERODE;
+  for (let i = 0; i < size; i++) {
+    const x = i % width;
+    const y = (i - x) / width;
+    const near = x >= left - margin && x <= right + margin && y >= top - margin && y <= bottom + margin;
+    if (!near || (solid[i] !== 0 && kept[i] === 0)) alpha[i] = 0;
+  }
+  return { accepted: true, webp: await encodeCutout(rgb, alpha, width, height) };
 }

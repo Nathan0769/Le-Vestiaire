@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
 import sharp from "sharp";
-import { cutoutDecision, cutoutJersey } from "@/lib/recap/cutout";
+import { aiCutoutDecision, cutoutDecision, cutoutFromMask, cutoutJersey } from "@/lib/recap/cutout";
 
 type Box = { x: number; y: number; w: number; h: number; color: string };
 
@@ -179,5 +179,98 @@ describe("cutoutJersey", () => {
 
   it("refuse une couleur claire avant de lire l'image", async () => {
     expect(await reason(Buffer.from("pas une image"), "#ffffff")).toBe("LIGHT_COLOR");
+  });
+});
+
+/** Masque de 400 x 400 rendu par l'IA : des rectangles gris (0 = fond, 255 = maillot) sur du noir. */
+async function mask(boxes: { x: number; y: number; w: number; h: number; level?: number }[]): Promise<Buffer> {
+  const rects = boxes
+    .map((b) => {
+      const v = b.level ?? 255;
+      return `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="rgb(${v},${v},${v})"/>`;
+    })
+    .join("");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill="#000"/>${rects}</svg>`;
+  return sharp(Buffer.from(svg)).removeAlpha().greyscale().png().toBuffer();
+}
+
+describe("aiCutoutDecision", () => {
+  const good = { coverage: 0.5, borderTouch: 0, softShare: 0.02, hasPieces: false };
+
+  it("accepte un masque net, au milieu de la photo", () => {
+    expect(aiCutoutDecision(good)).toBeNull();
+  });
+
+  it("garde les seuils de surface du détourage classique", () => {
+    const at = (coverage: number) => aiCutoutDecision({ ...good, coverage });
+    expect([at(0.2), at(0.85), at(0.199), at(0.851)]).toEqual([null, null, "COVERAGE", "COVERAGE"]);
+  });
+
+  it("refuse un maillot coupé par le bord de la photo", () => {
+    const at = (borderTouch: number) => aiCutoutDecision({ ...good, borderTouch });
+    expect([at(0.005), at(0.006)]).toEqual([null, "EDGE"]);
+  });
+
+  it("refuse un masque hésitant : trop de pixels ni fond ni maillot", () => {
+    const at = (softShare: number) => aiCutoutDecision({ ...good, softShare });
+    expect([at(0.08), at(0.081)]).toEqual([null, "SOFT"]);
+  });
+
+  it("refuse un morceau séparé", () => {
+    expect(aiCutoutDecision({ ...good, hasPieces: true })).toBe("PIECES");
+  });
+});
+
+describe("cutoutFromMask", () => {
+  // Un maillot blanc : refusé par le détourage classique, c'est le cas que l'IA rattrape.
+  const WHITE_SHIRT: Box = { ...SHIRT, color: "#f4f4f4" };
+  const body = { x: 80, y: 60, w: 240, h: 280 };
+
+  it("détoure un maillot blanc avec le masque de l'IA", async () => {
+    const result = await cutoutFromMask(await photo([WHITE_SHIRT]), await mask([body]));
+    if (!result.accepted) throw new Error(result.reason);
+    expect(await alphaAt(result.webp, 0.5, 0.5)).toBe(255);
+    expect((await sharp(result.webp).metadata()).width).toBe(240);
+  });
+
+  it("rend transparent ce que le masque donne comme fond", async () => {
+    const hole = { x: 180, y: 160, w: 40, h: 40, level: 0 };
+    const result = await cutoutFromMask(await photo([WHITE_SHIRT]), await mask([body, hole]));
+    if (!result.accepted) throw new Error(result.reason);
+    expect(await alphaAt(result.webp, 0.5, 0.5)).toBe(0);
+  });
+
+  it("refuse un masque qui touche le bord", async () => {
+    const result = await cutoutFromMask(await photo([WHITE_SHIRT]), await mask([{ ...body, y: 120 }]));
+    expect(result).toEqual({ accepted: false, reason: "EDGE" });
+  });
+
+  it("refuse un masque hésitant", async () => {
+    const result = await cutoutFromMask(await photo([WHITE_SHIRT]), await mask([{ ...body, level: 128 }]));
+    expect(result).toEqual({ accepted: false, reason: "SOFT" });
+  });
+
+  it("refuse un objet séparé du maillot", async () => {
+    const tag = { x: 340, y: 180, w: 30, h: 30 };
+    const result = await cutoutFromMask(await photo([WHITE_SHIRT]), await mask([body, tag]));
+    expect(result).toEqual({ accepted: false, reason: "PIECES" });
+  });
+
+  it("refuse un masque presque vide", async () => {
+    const result = await cutoutFromMask(await photo([WHITE_SHIRT]), await mask([{ x: 150, y: 150, w: 60, h: 60 }]));
+    expect(result).toEqual({ accepted: false, reason: "COVERAGE" });
+  });
+
+  it("efface un point isolé et son halo sans élargir l'image", async () => {
+    const speck = { x: 350, y: 200, w: 6, h: 6 };
+    const halo = { x: 344, y: 194, w: 18, h: 18, level: 60 };
+    const result = await cutoutFromMask(await photo([WHITE_SHIRT]), await mask([body, halo, speck]));
+    if (!result.accepted) throw new Error(result.reason);
+    expect((await sharp(result.webp).metadata()).width!).toBeLessThanOrEqual(250);
+  });
+
+  it("refuse un masque qui n'a pas la taille de la photo", async () => {
+    const small = await sharp(await mask([body])).resize(200, 200).png().toBuffer();
+    await expect(cutoutFromMask(await photo([WHITE_SHIRT]), small)).rejects.toThrow("taille");
   });
 });
