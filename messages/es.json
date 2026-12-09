@@ -125,6 +125,7 @@
       }
     },
     "continueWithGoogle": "Continuar con Google",
+    "continueWithApple": "Continuar con Apple",
     "continueWithEmail": "Continuar con email",
     "alreadyAccount": "¿Ya tienes cuenta?",
     "signIn": "Iniciar sesión"
@@ -133,6 +134,7 @@
     "title": "Crear una cuenta",
     "subtitle": "Únete a la comunidad de coleccionistas de camisetas",
     "continueWithGoogle": "Continuar con Google",
+    "continueWithApple": "Continuar con Apple",
     "orContinueWith": "O continuar con",
     "form": {
       "firstName": "Nombre",
@@ -1159,6 +1161,7 @@
     "title": "Bienvenido de nuevo",
     "subtitle": "Inicia sesión con tu cuenta de Google",
     "signInWithGoogle": "Iniciar sesión con Google",
+    "signInWithApple": "Iniciar sesión con Apple",
     "orContinueWith": "O continuar con",
     "lastUsed": "Último usado",
     "form": {
@@ -1181,7 +1184,8 @@
     },
     "errors": {
       "signInError": "Error de inicio de sesión",
-      "googleSignInError": "Error al iniciar sesión con Google"
+      "googleSignInError": "Error al iniciar sesión con Google",
+      "appleSignInError": "Error al iniciar sesión con Apple"
     }
   },
   "Errors": {

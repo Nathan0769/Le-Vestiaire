@@ -125,6 +125,7 @@
       }
     },
     "continueWithGoogle": "Doorgaan met Google",
+    "continueWithApple": "Doorgaan met Apple",
     "continueWithEmail": "Doorgaan met e-mail",
     "alreadyAccount": "Heb je al een account?",
     "signIn": "Inloggen"
@@ -133,6 +134,7 @@
     "title": "Maak een account aan",
     "subtitle": "Word lid van de community van shirtverzamelaars",
     "continueWithGoogle": "Doorgaan met Google",
+    "continueWithApple": "Doorgaan met Apple",
     "orContinueWith": "Of ga verder met",
     "form": {
       "firstName": "Voornaam",
@@ -1159,6 +1161,7 @@
     "title": "Welkom terug",
     "subtitle": "Log in met je Google-account",
     "signInWithGoogle": "Inloggen met Google",
+    "signInWithApple": "Inloggen met Apple",
     "orContinueWith": "Of ga verder met",
     "lastUsed": "Laatst gebruikt",
     "form": {
@@ -1181,7 +1184,8 @@
     },
     "errors": {
       "signInError": "Inlogfout",
-      "googleSignInError": "Fout bij inloggen met Google"
+      "googleSignInError": "Fout bij inloggen met Google",
+      "appleSignInError": "Fout bij inloggen met Apple"
     }
   },
   "Errors": {

@@ -125,6 +125,7 @@
       }
     },
     "continueWithGoogle": "Continue with Google",
+    "continueWithApple": "Continue with Apple",
     "continueWithEmail": "Continue with email",
     "alreadyAccount": "Already have an account?",
     "signIn": "Sign in"
@@ -133,6 +134,7 @@
     "title": "Create an account",
     "subtitle": "Join the jersey collectors community",
     "continueWithGoogle": "Continue with Google",
+    "continueWithApple": "Continue with Apple",
     "orContinueWith": "Or continue with",
     "form": {
       "firstName": "First name",
@@ -1159,6 +1161,7 @@
     "title": "Welcome back",
     "subtitle": "Sign in with your Google account",
     "signInWithGoogle": "Sign in with Google",
+    "signInWithApple": "Sign in with Apple",
     "orContinueWith": "Or continue with",
     "lastUsed": "Last used",
     "form": {
@@ -1181,7 +1184,8 @@
     },
     "errors": {
       "signInError": "Sign in error",
-      "googleSignInError": "Error signing in with Google"
+      "googleSignInError": "Error signing in with Google",
+      "appleSignInError": "Apple sign-in error"
     }
   },
   "Errors": {

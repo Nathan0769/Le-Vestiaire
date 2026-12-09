@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { GoogleIcon } from "@/components/icons/Google-icon";
+import { AppleSignInButton } from "@/components/auth/apple-sign-in-button";
 import { useAuth } from "@/hooks/useAuth";
 import { buildAuthUrl, withRef, type AuthGateIntent } from "@/lib/auth-gate";
 import { trackEvent } from "@/lib/analytics";
@@ -39,7 +40,7 @@ export function AuthGateModal({
 }: AuthGateModalProps) {
   const t = useTranslations("AuthGate");
   const router = useRouter();
-  const { signInWithGoogle } = useAuth();
+  const { signInWithGoogle, signInWithApple } = useAuth();
   const hasFiredOpen = useRef(false);
   const hasActedRef = useRef(false);
 
@@ -66,6 +67,19 @@ export function AuthGateModal({
       await signInWithGoogle(withRef(returnTo, window.location.search));
     } catch (err) {
       console.error("AuthGate Google error:", err);
+    }
+  };
+
+  const handleApple = async () => {
+    hasActedRef.current = true;
+    trackEvent({
+      name: "auth_gate_signup_clicked",
+      params: { intent, provider: "apple" },
+    });
+    try {
+      await signInWithApple(withRef(returnTo, window.location.search));
+    } catch (err) {
+      console.error("AuthGate Apple error:", err);
     }
   };
 
@@ -125,7 +139,8 @@ export function AuthGateModal({
         </p>
 
         <div className="flex flex-col gap-2">
-          <Button onClick={handleGoogle} className="w-full cursor-pointer" type="button">
+          <AppleSignInButton label={t("continueWithApple")} onClick={handleApple} />
+          <Button onClick={handleGoogle} variant="outline" className="w-full cursor-pointer" type="button">
             <GoogleIcon />
             <span className="ml-2">{t("continueWithGoogle")}</span>
           </Button>

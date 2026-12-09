@@ -7,17 +7,26 @@ export const authClient = createAuthClient({
   plugins: [adminClient(), lastLoginMethodClient()],
 });
 
-export const handleGoogleSignIn = async (returnTo?: string) => {
-  // Toujours passer par l'onboarding après OAuth Google : sans callbackURL,
+export type SocialProvider = "google" | "apple";
+
+export const handleSocialSignIn = async (
+  provider: SocialProvider,
+  returnTo?: string
+) => {
+  // Toujours passer par l'onboarding après OAuth : sans callbackURL,
   // Better Auth redirige vers la home et saute la sélection du club favori.
   const callbackURL = returnTo
     ? `/auth/onboarding?returnTo=${encodeURIComponent(returnTo)}`
     : "/auth/onboarding";
   const { error } = await authClient.signIn.social({
-    provider: "google",
+    provider,
     callbackURL,
-    // Relu au retour de Google si le compte est créé (source d'inscription)
+    errorCallbackURL: "/auth/login",
+    // Relu au retour du fournisseur si le compte est créé (source d'inscription)
     additionalData: { signupContext: currentSignupContext(returnTo) },
   });
   if (error) console.error(error);
 };
+
+export const handleGoogleSignIn = (returnTo?: string) =>
+  handleSocialSignIn("google", returnTo);

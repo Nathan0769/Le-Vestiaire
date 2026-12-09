@@ -13,4 +13,5 @@ export interface AuthContextValue {
   sendMagicLink: (email: string) => Promise<void>;
   signOut: () => Promise<void>;
   signInWithGoogle: (returnTo?: string) => Promise<void>;
+  signInWithApple: (returnTo?: string) => Promise<void>;
 }

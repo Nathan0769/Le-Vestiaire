@@ -125,6 +125,7 @@
       }
     },
     "continueWithGoogle": "Continua con Google",
+    "continueWithApple": "Continua con Apple",
     "continueWithEmail": "Continua con email",
     "alreadyAccount": "Hai già un account?",
     "signIn": "Accedi"
@@ -133,6 +134,7 @@
     "title": "Crea un account",
     "subtitle": "Unisciti alla community dei collezionisti di maglie",
     "continueWithGoogle": "Continua con Google",
+    "continueWithApple": "Continua con Apple",
     "orContinueWith": "Oppure continua con",
     "form": {
       "firstName": "Nome",
@@ -1159,6 +1161,7 @@
     "title": "Bentornato",
     "subtitle": "Accedi con il tuo account Google",
     "signInWithGoogle": "Accedi con Google",
+    "signInWithApple": "Accedi con Apple",
     "orContinueWith": "Oppure continua con",
     "lastUsed": "Ultimo utilizzo",
     "form": {
@@ -1181,7 +1184,8 @@
     },
     "errors": {
       "signInError": "Errore di accesso",
-      "googleSignInError": "Errore nell'accesso con Google"
+      "googleSignInError": "Errore nell'accesso con Google",
+      "appleSignInError": "Errore di accesso con Apple"
     }
   },
   "Errors": {

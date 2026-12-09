@@ -9,7 +9,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { authClient } from "@/lib/auth-client";
+import { authClient, type SocialProvider } from "@/lib/auth-client";
 import { AuthUser, AuthContextValue } from "@/types/auth";
 import { useAnalyticsUser } from "@/hooks/useAnalyticsUser";
 import { trackEvent } from "@/lib/analytics";
@@ -35,9 +35,9 @@ function hasIntentContextFromUrl(): boolean {
   }
 }
 
-function resolveProvider(): "google" | "email" {
+function resolveProvider(): "google" | "apple" | "email" {
   const last = authClient.getLastUsedLoginMethod();
-  return last === "google" ? "google" : "email";
+  return last === "google" || last === "apple" ? last : "email";
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -128,14 +128,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const signInWithGoogle = async (returnTo?: string) => {
+  const signInWithSocial = async (provider: SocialProvider, returnTo?: string) => {
     setLoading(true);
     try {
       const { error, data } = await authClient.signIn.social({
-        provider: "google",
+        provider,
         callbackURL: buildOnboardingUrl(returnTo),
         errorCallbackURL: "/auth/login",
-        // Relu au retour de Google si le compte est créé (source d'inscription)
+        // Relu au retour du fournisseur si le compte est créé (source d'inscription)
         additionalData: { signupContext: currentSignupContext(returnTo) },
       });
 
@@ -162,6 +162,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       throw error;
     }
   };
+
+  const signInWithGoogle = (returnTo?: string) => signInWithSocial("google", returnTo);
+  const signInWithApple = (returnTo?: string) => signInWithSocial("apple", returnTo);
 
   const signUp = async (email: string, password: string, returnTo?: string) => {
     setLoading(true);
@@ -223,6 +226,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         loading,
         signIn,
         signInWithGoogle,
+        signInWithApple,
         signUp,
         sendMagicLink,
         signOut,

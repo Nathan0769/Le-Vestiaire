@@ -14,9 +14,9 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-//import { AppleIcon } from "../icons/Apple-icon";
 import { GoogleIcon } from "../icons/Google-icon";
-import { handleGoogleSignIn } from "@/lib/auth-client";
+import { handleGoogleSignIn, handleSocialSignIn } from "@/lib/auth-client";
+import { AppleSignInButton } from "@/components/auth/apple-sign-in-button";
 import { isValidReturnTo } from "@/lib/auth-gate";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
@@ -36,10 +36,10 @@ function SocialButtons({ returnTo }: { returnTo?: string }) {
 
   return (
     <div className="flex flex-col gap-4">
-      {/* <Button variant="outline" className="w-full cursor-pointer" type="button">
-        <AppleIcon />
-        Continuer avec Apple
-      </Button>*/}
+      <AppleSignInButton
+        label={t("continueWithApple")}
+        onClick={() => handleSocialSignIn("apple", returnTo)}
+      />
       <Button
         variant="outline"
         className="w-full cursor-pointer"

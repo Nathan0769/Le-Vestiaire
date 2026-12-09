@@ -125,6 +125,7 @@
       }
     },
     "continueWithGoogle": "Continuar com o Google",
+    "continueWithApple": "Continuar com Apple",
     "continueWithEmail": "Continuar com email",
     "alreadyAccount": "Já tens conta?",
     "signIn": "Iniciar sessão"
@@ -133,6 +134,7 @@
     "title": "Criar uma conta",
     "subtitle": "Junte-se à comunidade de colecionadores de camisolas",
     "continueWithGoogle": "Continuar com o Google",
+    "continueWithApple": "Continuar com Apple",
     "orContinueWith": "Ou continuar com",
     "form": {
       "firstName": "Primeiro nome",
@@ -1159,6 +1161,7 @@
     "title": "Bem-vindo de volta",
     "subtitle": "Inicie sessão com a sua conta Google",
     "signInWithGoogle": "Iniciar sessão com Google",
+    "signInWithApple": "Entrar com Apple",
     "orContinueWith": "Ou continue com",
     "lastUsed": "Utilizado pela última vez",
     "form": {
@@ -1181,7 +1184,8 @@
     },
     "errors": {
       "signInError": "Erro ao iniciar sessão",
-      "googleSignInError": "Erro ao iniciar sessão com Google"
+      "googleSignInError": "Erro ao iniciar sessão com Google",
+      "appleSignInError": "Erro ao entrar com Apple"
     }
   },
   "Errors": {

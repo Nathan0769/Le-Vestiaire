@@ -125,6 +125,7 @@
       }
     },
     "continueWithGoogle": "Continuer avec Google",
+    "continueWithApple": "Continuer avec Apple",
     "continueWithEmail": "Continuer avec email",
     "alreadyAccount": "Déjà un compte ?",
     "signIn": "Se connecter"
@@ -133,6 +134,7 @@
     "title": "Créer un compte",
     "subtitle": "Rejoignez la communauté des collectionneurs de maillots",
     "continueWithGoogle": "Continuer avec Google",
+    "continueWithApple": "Continuer avec Apple",
     "orContinueWith": "Ou continuer avec",
     "form": {
       "firstName": "Prénom",
@@ -1164,6 +1166,7 @@
     "title": "Content de vous retrouver",
     "subtitle": "Se connecter avec votre compte Google",
     "signInWithGoogle": "Se connecter avec Google",
+    "signInWithApple": "Se connecter avec Apple",
     "orContinueWith": "Ou continuer avec",
     "lastUsed": "Dernière connexion",
     "form": {
@@ -1186,7 +1189,8 @@
     },
     "errors": {
       "signInError": "Erreur de connexion",
-      "googleSignInError": "Erreur de connexion avec Google"
+      "googleSignInError": "Erreur de connexion avec Google",
+      "appleSignInError": "Erreur de connexion avec Apple"
     }
   },
   "Errors": {

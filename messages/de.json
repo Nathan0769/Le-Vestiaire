@@ -125,6 +125,7 @@
       }
     },
     "continueWithGoogle": "Mit Google fortfahren",
+    "continueWithApple": "Mit Apple fortfahren",
     "continueWithEmail": "Mit E-Mail fortfahren",
     "alreadyAccount": "Bereits ein Konto?",
     "signIn": "Anmelden"
@@ -133,6 +134,7 @@
     "title": "Konto erstellen",
     "subtitle": "Tritt der Community der Trikot-Sammler bei",
     "continueWithGoogle": "Mit Google fortfahren",
+    "continueWithApple": "Mit Apple fortfahren",
     "orContinueWith": "Oder fortfahren mit",
     "form": {
       "firstName": "Vorname",
@@ -1159,6 +1161,7 @@
     "title": "Willkommen zurück",
     "subtitle": "Mit deinem Google-Konto anmelden",
     "signInWithGoogle": "Mit Google anmelden",
+    "signInWithApple": "Mit Apple anmelden",
     "orContinueWith": "Oder weiter mit",
     "lastUsed": "Zuletzt verwendet",
     "form": {
@@ -1181,7 +1184,8 @@
     },
     "errors": {
       "signInError": "Anmeldefehler",
-      "googleSignInError": "Fehler bei der Anmeldung mit Google"
+      "googleSignInError": "Fehler bei der Anmeldung mit Google",
+      "appleSignInError": "Fehler bei der Anmeldung mit Apple"
     }
   },
   "Errors": {

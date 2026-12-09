@@ -16,8 +16,8 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-//import { AppleIcon } from "../icons/Apple-icon";
 import { GoogleIcon } from "../icons/Google-icon";
+import { AppleSignInButton } from "@/components/auth/apple-sign-in-button";
 import { useTranslations } from "next-intl";
 
 interface LoginFormProps extends React.ComponentProps<"div"> {
@@ -30,7 +30,7 @@ export function LoginForm({
   ...props
 }: LoginFormProps) {
   const t = useTranslations("Login");
-  const { signIn, loading, signInWithGoogle } = useAuth();
+  const { signIn, loading, signInWithGoogle, signInWithApple } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -62,6 +62,16 @@ export function LoginForm({
     }
   };
 
+  const handleAppleSignIn = async () => {
+    setErrorMsg(null);
+    try {
+      await signInWithApple(safeReturnTo);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      setErrorMsg(message || t("errors.appleSignInError"));
+    }
+  };
+
   const signUpHref = safeReturnTo
     ? { pathname: "/auth/signUp" as const, query: { returnTo: safeReturnTo } }
     : "/auth/signUp";
@@ -80,10 +90,17 @@ export function LoginForm({
           <form onSubmit={handleSubmit}>
             <div className="grid gap-6">
               <div className="flex flex-col gap-4">
-                {/*<Button variant="outline" className="w-full cursor-pointer">
-                  <AppleIcon />
-                  Se connecter avec Apple
-                </Button>*/}
+                <div className="relative">
+                  {lastLoginMethod === "apple" && (
+                    <div className="absolute -top-2 right-2 z-10 rounded-md bg-primary px-2 py-0.5 text-xs text-primary-foreground">
+                      {t("lastUsed")}
+                    </div>
+                  )}
+                  <AppleSignInButton
+                    label={t("signInWithApple")}
+                    onClick={handleAppleSignIn}
+                  />
+                </div>
                 <div className="relative">
                   {lastLoginMethod === "google" && (
                     <div className="absolute -top-2 right-2 z-10 rounded-md bg-primary px-2 py-0.5 text-xs text-primary-foreground">

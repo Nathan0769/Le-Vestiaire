@@ -9,6 +9,11 @@ import { generateSlugBasedUsername } from "@/lib/username-generator";
 import { googleClientIds } from "@/lib/mobile-oauth";
 import { captureSignupAttribution, saveSignupAttribution } from "@/lib/signup-attribution-hook";
 import { signupLocaleFromHeaders } from "@/lib/account-locale";
+import {
+  APPLE_CLIENT_ID,
+  APPLE_WEB_CLIENT_ID,
+  appleWebClientSecretOrEmpty,
+} from "@/lib/apple/client-secret";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, { provider: "postgresql" }),
@@ -77,14 +82,15 @@ export const auth = betterAuth({
       clientId: googleClientIds(process.env.GOOGLE_CLIENT_ID as string),
       clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
     },
-    // Sign in with Apple — flux NATIF uniquement (app iOS).
-    // L'idToken renvoyé par ASAuthorization est vérifié contre les clés
-    // publiques Apple avec audience = appBundleIdentifier. Pas de flux web,
-    // donc clientSecret inutile (jamais appelé côté createAuthorizationURL).
+    // Sign in with Apple : flux natif (app iOS, idToken dont l'audience est
+    // le bundle id) et flux web (site, Services ID). Même identifiant Apple
+    // des deux côtés : un compte créé sur iOS se connecte au site.
+    // docs/specs/2026-12-09-apple-sign-in-web.md
     apple: {
-      clientId: "fr.levestiaire.app",
-      clientSecret: "",
-      appBundleIdentifier: "fr.levestiaire.app",
+      clientId: APPLE_WEB_CLIENT_ID,
+      clientSecret: appleWebClientSecretOrEmpty(),
+      appBundleIdentifier: APPLE_CLIENT_ID,
+      audience: [APPLE_CLIENT_ID, APPLE_WEB_CLIENT_ID],
     },
   },
   plugins: [
@@ -100,6 +106,8 @@ export const auth = betterAuth({
     bearer(),
   ],
   trustedOrigins: [
+    // Apple renvoie sur /callback/apple en POST depuis son domaine
+    "https://appleid.apple.com",
     "levestiaire://",
     "exp+le-vestiaire-mobile://",
   ],

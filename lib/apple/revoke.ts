@@ -2,6 +2,7 @@ import {
   appleClientSecret,
   appleSignInConfigured,
   APPLE_CLIENT_ID,
+  APPLE_WEB_CLIENT_ID,
 } from "./client-secret";
 
 const TOKEN_ENDPOINT = "https://appleid.apple.com/auth/token";
@@ -38,22 +39,28 @@ export async function exchangeAppleCode(code: string): Promise<string | null> {
 /**
  * Révoque un refresh token Apple (requis à la suppression de compte —
  * guideline 5.1.1(v) / TN3194). Retourne true si la révocation a réussi.
+ * Le token stocké vient de l'app (client = bundle id) ou du site (client =
+ * Services ID) selon la dernière connexion : Apple refuse un token présenté
+ * sous l'autre client, d'où les deux essais.
  */
 export async function revokeAppleToken(token: string): Promise<boolean> {
   if (!appleSignInConfigured()) return false;
-  try {
-    const res = await fetch(REVOKE_ENDPOINT, {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        client_id: APPLE_CLIENT_ID,
-        client_secret: appleClientSecret(),
-        token,
-        token_type_hint: "refresh_token",
-      }),
-    });
-    return res.ok;
-  } catch {
-    return false;
+  for (const clientId of [APPLE_CLIENT_ID, APPLE_WEB_CLIENT_ID]) {
+    try {
+      const res = await fetch(REVOKE_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          client_id: clientId,
+          client_secret: appleClientSecret(clientId),
+          token,
+          token_type_hint: "refresh_token",
+        }),
+      });
+      if (res.ok) return true;
+    } catch {
+      // Essai suivant
+    }
   }
+  return false;
 }

@@ -2,12 +2,12 @@ import type { AuthGateIntent } from "./auth-gate";
 
 export type AnalyticsEvent =
   | { name: "auth_gate_opened"; params: { intent: AuthGateIntent; jersey_id: string } }
-  | { name: "auth_gate_signup_clicked"; params: { intent: AuthGateIntent; provider: "google" | "email" } }
+  | { name: "auth_gate_signup_clicked"; params: { intent: AuthGateIntent; provider: "google" | "apple" | "email" } }
   | { name: "auth_gate_login_clicked"; params: { intent: AuthGateIntent } }
   | { name: "auth_gate_dismissed"; params: { intent: AuthGateIntent } }
   | { name: "auth_intent_resolved"; params: { intent: AuthGateIntent; jersey_id: string } }
-  | { name: "sign_up"; params: { provider: "google" | "email"; has_intent_context: boolean } }
-  | { name: "login"; params: { provider: "google" | "email" } }
+  | { name: "sign_up"; params: { provider: "google" | "apple" | "email"; has_intent_context: boolean } }
+  | { name: "login"; params: { provider: "google" | "apple" | "email" } }
   | { name: "onboarding_completed"; params: { has_favorite_club: boolean } }
   | { name: "first_jersey_added"; params: { jersey_id: string; club_id: string; time_since_signup_ms: number } }
   | { name: "jersey_added_to_collection"; params: { jersey_id: string; club_id: string; league_id: string; is_first: boolean } }
