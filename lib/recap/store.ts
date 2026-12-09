@@ -3,13 +3,14 @@ import { getRatesToEur } from "@/lib/fx";
 import { loadValuationContext } from "@/lib/market-value/valuation-context";
 import prisma from "@/lib/prisma";
 import type { RecapData } from "@/types/recap";
+import { additionsHistogram } from "./compare";
 import { computeRecap } from "./compute";
 import { loadRecapCutouts } from "./cutouts";
 import { loadRecapMembers } from "./load";
 import type { RecapShareRow } from "./response";
 import { recapDataSchema, recapInternalSchema } from "./schema";
 import type { RecapInternal } from "./types";
-import { RECAP_YEAR, isRecapVisible, recapPhase } from "./window";
+import { RECAP_YEAR, SEASON_END, SEASON_START, isRecapVisible, recapPhase } from "./window";
 
 export type RecapResult =
   /** Avant l'ouverture sans aperçu, ou après la fermeture. */
@@ -26,8 +27,22 @@ export type RecapResult =
       share: RecapShareRow | null;
     };
 
-/** Aperçu avant le 1er janvier : ni comparaison, ni « 1 sur X ». */
-const NO_REFERENCE: RecapInternal = { additions: {}, profiledMembers: 0, profiles: {} };
+/**
+ * Aperçu avant le 1er janvier (admins et comptes de test seulement) : le « top X % » est calculé
+ * en direct, en une requête, sur les mêmes membres que la référence (ni bannis ni admins), plus
+ * celui qui regarde. Le « 1 sur X » demanderait le profil de chaque membre : absent de l'aperçu.
+ */
+async function loadPreviewReference(userId: string): Promise<RecapInternal> {
+  const rows = await prisma.userJersey.groupBy({
+    by: ["userId"],
+    where: {
+      createdAt: { gte: SEASON_START, lt: SEASON_END },
+      OR: [{ userId }, { user: { banned: false, role: { notIn: ["admin", "superadmin"] } } }],
+    },
+    _count: { _all: true },
+  });
+  return { additions: additionsHistogram(rows.map((r) => r._count._all)), profiledMembers: 0, profiles: {} };
+}
 
 const RECAP_SELECT = {
   id: true,
@@ -88,7 +103,7 @@ export async function getRecap(input: {
   const [member] = await loadRecapMembers([userId], await loadRecapCutouts());
   if (!member || member.items.length === 0) return { status: "EMPTY" };
 
-  const reference = (await loadReference()) ?? (isPreview ? NO_REFERENCE : null);
+  const reference = (await loadReference()) ?? (isPreview ? await loadPreviewReference(userId) : null);
   if (!reference) return { status: "NOT_READY" };
 
   const rates = await getRatesToEur();

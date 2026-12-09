@@ -202,6 +202,25 @@ describe("dates et aperçu", () => {
     expect([countOf(result), result.recapId, await rows()]).toEqual([2, null, []]);
   });
 
+  it("aperçu : top % calculé en direct, sans les admins ni les bannis", async () => {
+    await addItems(IN_2026, 3);
+    const others = [
+      ...(await Promise.all([1, 2, 3].map(() => createTestUser()))).map((u) => ({ id: u.id, n: 1 })),
+      { id: (await createTestUser({ role: "admin" })).id, n: 10 },
+      { id: (await createTestUser({ banned: true })).id, n: 10 },
+    ];
+    for (const { id, n } of others) {
+      for (let i = 0; i < n; i++) {
+        const jersey = await createTestJersey(clubId, { variant: 100 + Math.floor(Math.random() * 1e8) });
+        await prismaTest.userJersey.create({ data: { userId: id, jerseyId: jersey.id, condition: "GOOD", createdAt: IN_2026 } });
+      }
+    }
+    const result = await openReady(DECEMBER, true);
+    const count = result.data.screens.find((s) => s.type === "count") as Extract<RecapScreen, { type: "count" }>;
+    // 4 membres comptés (lui + 3), lui seul à 3 ajouts : top 25 %. Avec l'admin ou le banni : 40 %.
+    expect(count.topPercent).toBe(25);
+  });
+
   it("l'aperçu montre le récap déjà figé s'il existe", async () => {
     await createSummary();
     await addItems(IN_2026, 1);

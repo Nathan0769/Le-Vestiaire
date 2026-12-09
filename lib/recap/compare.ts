@@ -22,6 +22,15 @@ export function topPercent(added: number, additions: RecapInternal["additions"])
   return percent <= MAX_FLATTERING_TOP ? percent : null;
 }
 
+/** Histogramme « nombre d'ajouts -> membres » de `topPercent`. Un membre sans ajout n'y est pas. */
+export function additionsHistogram(perMember: number[]): RecapInternal["additions"] {
+  const additions: RecapInternal["additions"] = {};
+  for (const added of perMember) {
+    if (added > 0) additions[added] = (additions[added] ?? 0) + 1;
+  }
+  return additions;
+}
+
 /** « 1 sur X comme moi », null sous 5 membres. */
 export function profileOneIn(
   key: RecapProfileKey,
