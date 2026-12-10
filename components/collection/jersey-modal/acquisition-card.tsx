@@ -37,7 +37,8 @@ export function AcquisitionCard({
 
   return (
     <InfoCard icon={ShoppingBag} title={t("cards.acquisition")}>
-      {collectionItem.purchasePrice && (
+      {/* `0 && ...` rendrait un « 0 » brut : un prix saisi à 0 ne s'affiche pas */}
+      {collectionItem.purchasePrice != null && collectionItem.purchasePrice > 0 && (
         <Row
           label={t("purchasePrice")}
           value={

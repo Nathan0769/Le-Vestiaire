@@ -57,25 +57,12 @@ interface AddToCollectionModalProps {
   initialValues?: Partial<UpdateCollectionData>;
 }
 
-const VERSIONS_WITH_MATCH_INFO: JerseyVersion[] = [
-  "PLAYER_ISSUE",
-  "MATCH_WORN",
-];
-
 function getAccent(
   version: string | null | undefined
 ): "violet" | "amber" | undefined {
   if (version === "MATCH_WORN") return "amber";
   if (version === "PLAYER_ISSUE") return "violet";
   return undefined;
-}
-
-function shouldShowAuthCard(formData: UpdateCollectionData): boolean {
-  if (formData.isSigned) return true;
-  if (formData.hasAuthCertificate) return true;
-  if (VERSIONS_WITH_MATCH_INFO.includes(formData.version as JerseyVersion))
-    return true;
-  return false;
 }
 
 const INITIAL_FORM: UpdateCollectionData = {
@@ -162,8 +149,6 @@ export function AddToCollectionModal({
     onOpenChange(newOpen);
   };
 
-  const showAuthCard = shouldShowAuthCard(formData);
-
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="w-[95vw] sm:max-w-6xl max-h-[90vh] flex flex-col p-0 @container">
@@ -224,18 +209,18 @@ export function AddToCollectionModal({
                 />
               </InfoCard>
 
-              {showAuthCard && (
-                <InfoCard
-                  icon={BadgeCheck}
-                  title={tView("cards.authentication")}
-                  accent={getAccent(formData.version)}
-                >
-                  <AuthenticationEditForm
-                    formData={formData}
-                    setFormData={setFormData}
-                  />
-                </InfoCard>
-              )}
+              {/* Toujours visible : la case « Signé » est dans cette carte, la
+                  cacher tant que rien n'est coché empêchait de la cocher. */}
+              <InfoCard
+                icon={BadgeCheck}
+                title={tView("cards.authentication")}
+                accent={getAccent(formData.version)}
+              >
+                <AuthenticationEditForm
+                  formData={formData}
+                  setFormData={setFormData}
+                />
+              </InfoCard>
 
               <div className="rounded-xl border bg-card p-4 space-y-2">
                 <div className="flex items-center gap-2">

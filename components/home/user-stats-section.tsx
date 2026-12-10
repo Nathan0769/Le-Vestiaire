@@ -230,7 +230,7 @@ export function UserStatsSection({ userStats }: UserStatsSectionProps) {
                           {item.jersey.club.name}
                         </p>
                       </div>
-                      {item.purchasePrice && (
+                      {item.purchasePrice != null && item.purchasePrice > 0 && (
                         <div className="text-sm font-medium text-green-600">
                           {formatMoney(item.purchasePrice, item.purchaseCurrency ?? DEFAULT_CURRENCY, locale)}
                         </div>
