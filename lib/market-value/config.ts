@@ -65,6 +65,15 @@ export function signalAbatement(
  */
 export const MIN_SOURCE_OBSERVATIONS = 2;
 
+/**
+ * Achats des membres : un prix payé sous ce ratio de la cote des autres sources
+ * (sans autre source : de la médiane des membres) est écarté. Faux maillots et
+ * prix mal saisis (2026-12-07 : 12,5 % des achats sous 35 % d'une cote fiable).
+ */
+export const MEMBER_MIN_PLAUSIBLE_RATIO = 0.4;
+/** Achats des membres retenus nécessaires pour que la source vote (un par membre en pratique). */
+export const MIN_MEMBER_PURCHASES = 3;
+
 /** Âge d'une donnée eBay au-delà duquel la confiance perd un cran, puis où elle est ignorée. */
 export const EBAY_STALE_DAYS = 21;
 export const EBAY_MAX_AGE_DAYS = 60;

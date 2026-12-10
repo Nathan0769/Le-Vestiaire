@@ -1,46 +1,51 @@
 import prisma from "@/lib/prisma";
 import { toEur, type RatesToEur } from "@/lib/currency";
 import type { ValuationContext } from "./collection-valuation";
+import { typicalPurchasePrice } from "./typical-price";
 
 /**
- * Cotes et prix d'achat moyens des maillots donnés, pour `valueItem` et
- * `collectionHistory`. Moyenne groupée par devise : une moyenne SQL
- * mélangerait R$ et €. Les rééditions sont exclues de la moyenne (elles ne
- * valent pas l'original).
+ * Cotes et prix d'achat typiques des maillots donnés, pour `valueItem` et
+ * `collectionHistory`. Prix typique = médiane des prix payés convertis en EUR,
+ * prix invraisemblables écartés (`typicalPurchasePrice`, 2026-12-07 ; avant,
+ * une moyenne qu'un seul faux à 10 € faisait chuter). Cadeaux, box mystère,
+ * rééditions et match worn exclus : leur prix ne dit rien du maillot.
  */
 export async function loadValuationContext(jerseyIds: string[], rates: RatesToEur): Promise<ValuationContext> {
-  const [marketRows, avgRows] = await Promise.all([
+  const [marketRows, priceRows] = await Promise.all([
     prisma.jerseyMarketValue.findMany({
       where: { jerseyId: { in: jerseyIds } },
       select: { jerseyId: true, baseValue: true, confidence: true, lowValue: true, highValue: true, sourceCounts: true },
     }),
-    prisma.userJersey.groupBy({
-      by: ["jerseyId", "purchaseCurrency"],
+    prisma.userJersey.findMany({
       where: {
         jerseyId: { in: jerseyIds },
         isGift: false,
+        isFromMysteryBox: false,
         purchasePrice: { gt: 0 },
-        version: { not: "REISSUE" },
+        version: { notIn: ["REISSUE", "MATCH_WORN"] },
       },
-      _sum: { purchasePrice: true },
-      _count: { _all: true },
+      select: { jerseyId: true, purchasePrice: true, purchaseCurrency: true },
     }),
   ]);
 
-  const totals = new Map<string, { sumEur: number; count: number }>();
-  for (const r of avgRows) {
-    const sumEur = toEur(Number(r._sum.purchasePrice ?? 0), r.purchaseCurrency, rates);
-    if (sumEur === null) continue;
-    const t = totals.get(r.jerseyId) ?? { sumEur: 0, count: 0 };
-    t.sumEur += sumEur;
-    t.count += r._count._all;
-    totals.set(r.jerseyId, t);
+  const pricesByJersey = new Map<string, number[]>();
+  for (const r of priceRows) {
+    const eur = toEur(Number(r.purchasePrice), r.purchaseCurrency, rates);
+    if (eur === null) continue;
+    const list = pricesByJersey.get(r.jerseyId) ?? [];
+    list.push(eur);
+    pricesByJersey.set(r.jerseyId, list);
+  }
+  const siteAverageBuy = new Map<string, number>();
+  for (const [id, prices] of pricesByJersey) {
+    const typical = typicalPurchasePrice(prices);
+    if (typical !== null) siteAverageBuy.set(id, typical);
   }
 
   return {
     marketBase: new Map(marketRows.map((m) => [m.jerseyId, m.baseValue])),
     marketConfidence: new Map(marketRows.map((m) => [m.jerseyId, m.confidence])),
-    siteAverageBuy: new Map([...totals].map(([id, t]) => [id, t.count > 0 ? t.sumEur / t.count : 0])),
+    siteAverageBuy,
     rates,
     marketRange: new Map(
       marketRows

@@ -25,7 +25,7 @@ export interface ValuationContext {
   /** Cote de base (état GOOD) par maillot. */
   marketBase: Map<string, number>;
   marketConfidence: Map<string, string>;
-  /** Prix d'achat moyen de ce maillot sur le site, en EUR (repli). */
+  /** Prix d'achat typique (médiane, faux écartés) de ce maillot sur le site, en EUR (repli). */
   siteAverageBuy: Map<string, number>;
   rates: RatesToEur;
   /** Fourchette de la base par maillot (facultatif). */
@@ -67,7 +67,7 @@ function valueFromBase(item: ValuedItem, base: number): number {
   });
 }
 
-/** Valeur sans cote : son prix d'achat, sinon la moyenne des achats de ce maillot sur le site. */
+/** Valeur sans cote : son prix d'achat, sinon le prix typique payé pour ce maillot sur le site. */
 function fallbackValue(item: ValuedItem, ctx: ValuationContext): ItemValue {
   const own = ownBuyEur(item, ctx.rates);
   if (!usesMarketBase(item.version)) {

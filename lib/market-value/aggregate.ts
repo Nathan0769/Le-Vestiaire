@@ -3,6 +3,8 @@ import {
   EBAY_MAX_AGE_DAYS,
   EBAY_STALE_DAYS,
   MARKET_METHOD_VERSION,
+  MEMBER_MIN_PLAUSIBLE_RATIO,
+  MIN_MEMBER_PURCHASES,
   MIN_SOURCE_OBSERVATIONS,
   type MethodVersion,
   LONG_SLEEVE_MULTIPLIER,
@@ -43,6 +45,22 @@ function quantile(values: number[], q: number): number {
   return s[lo] + (s[Math.ceil(pos)] - s[lo]) * (pos - lo);
 }
 
+/**
+ * Achats des membres invraisemblables (faux maillots, prix mal saisis) : écartés
+ * sous MEMBER_MIN_PLAUSIBLE_RATIO de la cote des autres sources, ou de la médiane
+ * des membres s'il n'y en a pas. Moins de MIN_MEMBER_PURCHASES restants : la
+ * source ne vote plus (on ne laisse pas deux achats deviner le prix d'un autre).
+ */
+export function dropImplausibleMemberSignals(signals: PriceSignal[], options: AggregateOptions = {}): PriceSignal[] {
+  const members = signals.filter((s) => s.source === "members");
+  if (members.length === 0) return signals;
+  const others = signals.filter((s) => s.source !== "members");
+  const norm = (s: PriceSignal) => s.price / CONDITION_MULTIPLIER[s.condition ?? REFERENCE_CONDITION];
+  const reference = (others.length > 0 ? aggregate(others, options)?.baseValue : undefined) ?? median(members.map(norm));
+  const kept = members.filter((s) => norm(s) >= reference * MEMBER_MIN_PLAUSIBLE_RATIO);
+  return kept.length >= MIN_MEMBER_PURCHASES ? [...others, ...kept] : others;
+}
+
 export interface AggregateOptions {
   /** Date de calcul, pour l'âge des données eBay (défaut : maintenant). */
   now?: Date;
@@ -62,7 +80,8 @@ export interface AggregateOptions {
  * signaux `stale` écartés s'il existe un signal frais ; une source sous
  * MIN_SOURCE_OBSERVATIONS ne vote pas si une autre source l'atteint.
  */
-export function aggregate(rawSignals: PriceSignal[], options: AggregateOptions = {}): MarketEstimate | null {
+export function aggregate(inputSignals: PriceSignal[], options: AggregateOptions = {}): MarketEstimate | null {
+  const rawSignals = dropImplausibleMemberSignals(inputSignals, options);
   const now = (options.now ?? new Date()).getTime();
   const ageDays = (s: PriceSignal) => (s.date ? (now - s.date.getTime()) / DAY_MS : 0);
   const fresh = rawSignals.filter((s) => !(s.source === "ebay" && ageDays(s) > EBAY_MAX_AGE_DAYS));

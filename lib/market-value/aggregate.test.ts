@@ -278,3 +278,26 @@ describe("aggregate : confiance à points", () => {
     expect(est?.confidence).toBe("high");
   });
 });
+
+// 2026-12-07 : faux maillots et prix mal saisis dans les achats des membres.
+describe("aggregate : achats des membres invraisemblables", () => {
+  const member = (price: number): PriceSignal => ({ price, type: "sold", source: "members", condition: "GOOD" });
+
+  it("écarte un achat payé moins de 40 % de la cote des autres sources", () => {
+    // eBay vendu 100 ; membres 48, 52, 55 et un faux à 15 (< 40)
+    const est = realAggregate([sold(100, "ebay"), sold(100, "ebay"), member(48), member(52), member(55), member(15)])!;
+    expect(est.sourceCounts.members).toBe(3);
+  });
+
+  it("sans autre source : écarte un achat sous 40 % de la médiane des membres", () => {
+    const est = realAggregate([member(60), member(62), member(58), member(65), member(10)])!;
+    expect(est.sourceCounts.members).toBe(4);
+    expect(est.baseValue).toBe(61);
+  });
+
+  it("moins de 3 achats après filtre : la source membres ne vote plus", () => {
+    const est = realAggregate([sold(100, "ebay"), sold(100, "ebay"), member(50), member(12), member(10)])!;
+    expect(est.sourceCounts.members).toBeUndefined();
+    expect(est.sources).toEqual(["ebay"]);
+  });
+});
