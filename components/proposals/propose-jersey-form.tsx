@@ -35,6 +35,14 @@ import { useTranslations } from "next-intl";
 import { isCalendarYearLeague } from "@/lib/patches/calendar-year-leagues";
 import { isNationalTeamLeague } from "@/lib/patches/confederation-by-league";
 import { matchesSearch } from "@/lib/search-text";
+import { convertHeicToJpeg } from "@/lib/heic-to-jpeg";
+import { compressImage } from "@/lib/compress-image";
+
+// Photo d'iPhone : 2 à 5 Mo en HEIC, on l'accepte telle quelle et on la réduit
+// avant l'envoi. Une photo de catalogue n'a pas besoin de plus de 1 500 px.
+const MAX_INPUT_BYTES = 25 * 1024 * 1024;
+const PROPOSAL_PHOTO_MAX_DIMENSION = 1500;
+const PROPOSAL_PHOTO_MAX_BYTES = 500 * 1024;
 
 interface Club {
   id: string;
@@ -57,6 +65,7 @@ export function ProposeJerseyForm({ onSuccess }: ProposeJerseyFormProps) {
   const [isLoadingClubs, setIsLoadingClubs] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
+  const [isPreparingPhoto, setIsPreparingPhoto] = useState(false);
   const [isClubSelectOpen, setIsClubSelectOpen] = useState(false);
 
   const [formData, setFormData] = useState<Partial<CreateProposalData>>({
@@ -165,27 +174,46 @@ export function ProposeJerseyForm({ onSuccess }: ProposeJerseyFormProps) {
     }
   };
 
-  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
+    // Le HEIC (photos iOS) a souvent un file.type vide : on tolère l'extension,
+    // la conversion le transforme en JPEG juste après.
+    const isHeicByName = /\.(heic|heif)$/i.test(file.name);
+    if (!file.type.startsWith("image/") && !isHeicByName) {
       toast.error(t("errorFileNotImage"));
       return;
     }
 
-    if (file.size > 2 * 1024 * 1024) {
+    if (file.size > MAX_INPUT_BYTES) {
       toast.error(t("errorFileTooLarge"));
       return;
     }
 
-    setPhotoFile(file);
+    let preparedFile: File;
+    try {
+      setIsPreparingPhoto(true);
+      const jpeg = await convertHeicToJpeg(file);
+      preparedFile = await compressImage(jpeg, {
+        maxDimension: PROPOSAL_PHOTO_MAX_DIMENSION,
+        maxBytes: PROPOSAL_PHOTO_MAX_BYTES,
+      });
+    } catch (err) {
+      console.error("Erreur préparation photo proposition:", err);
+      toast.error(t("errorPhotoProcessing"));
+      return;
+    } finally {
+      setIsPreparingPhoto(false);
+    }
+
+    setPhotoFile(preparedFile);
 
     const reader = new FileReader();
     reader.onloadend = () => {
       setPhotoPreview(reader.result as string);
     };
-    reader.readAsDataURL(file);
+    reader.readAsDataURL(preparedFile);
   };
 
   const handleRemovePhoto = () => {
@@ -522,14 +550,15 @@ export function ProposeJerseyForm({ onSuccess }: ProposeJerseyFormProps) {
               <p className="mb-2 text-sm text-muted-foreground">
                 <span className="font-semibold">{t("photoClickToAdd")}</span>
               </p>
-              <p className="text-xs text-muted-foreground">
-                {t("photoFormats")}
+              <p className="text-xs text-muted-foreground text-center px-6">
+                {isPreparingPhoto ? t("photoPreparing") : t("photoGuidelines")}
               </p>
             </div>
             <input
               type="file"
               className="hidden"
-              accept="image/*"
+              accept="image/*,.heic,.heif"
+              disabled={isPreparingPhoto}
               onChange={handlePhotoChange}
             />
           </label>
@@ -539,7 +568,7 @@ export function ProposeJerseyForm({ onSuccess }: ProposeJerseyFormProps) {
       <div className="flex justify-center pt-4">
         <Button
           type="submit"
-          disabled={isSubmitting || isUploadingPhoto}
+          disabled={isSubmitting || isUploadingPhoto || isPreparingPhoto}
           className="cursor-pointer w-full md:w-64"
         >
           {isUploadingPhoto ? (
