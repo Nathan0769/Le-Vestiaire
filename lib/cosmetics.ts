@@ -13,6 +13,8 @@ export type Cosmetic = {
   label: string;
   /** Classe CSS appliquée au rendu. */
   className: string;
+  /** Saison où la bannière est proposée ; absente = toute l'année. */
+  season?: "christmas";
 };
 
 /** Contours d'avatar — choisis par le supporter. */
@@ -27,6 +29,9 @@ export const BANNERS = {
   atelier: { label: "atelier", className: "cos-banner-atelier" },
   onyx: { label: "onyx", className: "cos-banner-onyx" },
   nuit: { label: "nuit", className: "cos-banner-nuit" },
+  // Proposées en décembre seulement (spec docs/specs/2026-12-10-touche-noel.md).
+  "noel-nuit": { label: "noelNuit", className: "cos-banner-noel-nuit", season: "christmas" },
+  "noel-rouge": { label: "noelRouge", className: "cos-banner-noel-rouge", season: "christmas" },
 } as const satisfies Record<string, Cosmetic>;
 
 export type FrameKey = keyof typeof FRAMES;
@@ -40,6 +45,13 @@ export function isValidBanner(key: string | null | undefined): key is BannerKey 
   return typeof key === "string" && key in BANNERS;
 }
 
+/** Bannière qu'un supporter peut choisir maintenant : celles de Noël seulement en décembre. */
+export function isSelectableBanner(key: string | null | undefined, inChristmasSeason: boolean): key is BannerKey {
+  if (!isValidBanner(key)) return false;
+  const cosmetic: Cosmetic = BANNERS[key];
+  return cosmetic.season !== "christmas" || inChristmasSeason;
+}
+
 /** Classe du contour d'avatar, ou "" si non-supporter / clé invalide. */
 export function getAvatarFrameClass(
   frame: string | null | undefined,
@@ -49,11 +61,18 @@ export function getAvatarFrameClass(
   return FRAMES[frame].className;
 }
 
-/** Classe de la bannière de profil, ou "" si non-supporter / clé invalide. */
+/**
+ * Classe de la bannière de profil, ou "" si non-supporter / clé invalide. Hors
+ * décembre, une bannière de Noël s'affiche comme « Nuit » : le choix reste en
+ * base et revient l'année suivante.
+ */
 export function getBannerClass(
   banner: string | null | undefined,
-  isSupporter: boolean
+  isSupporter: boolean,
+  inChristmasSeason: boolean
 ): string {
   if (!isSupporter || !isValidBanner(banner)) return "";
-  return BANNERS[banner].className;
+  const cosmetic: Cosmetic = BANNERS[banner];
+  if (cosmetic.season === "christmas" && !inChristmasSeason) return BANNERS.nuit.className;
+  return cosmetic.className;
 }

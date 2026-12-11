@@ -25,6 +25,7 @@ import { getTranslations } from "next-intl/server";
 import { SupporterBadge } from "@/components/supporter/supporter-badge";
 import { isSupporter } from "@/lib/subscription";
 import { getBannerClass } from "@/lib/cosmetics";
+import { isChristmasSeasonNow } from "@/lib/christmas-season";
 import { cn } from "@/lib/utils";
 import type { FollowState } from "@/types/follow";
 
@@ -128,7 +129,8 @@ export async function PublicCollectionScreen({
 
   const isAnonymous = targetUser.leaderboardAnonymous ?? false;
   const targetIsSupporter = !isAnonymous && isSupporter(targetUser);
-  const bannerClass = getBannerClass(targetUser.profileBanner, targetIsSupporter);
+  // Page rendue à chaque visite : la saison lue ici est celle du jour.
+  const bannerClass = getBannerClass(targetUser.profileBanner, targetIsSupporter, isChristmasSeasonNow());
   const displayName = isAnonymous
     ? t("anonymous")
     : targetUser.username ?? targetUser.name;

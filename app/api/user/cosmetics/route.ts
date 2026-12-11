@@ -3,7 +3,8 @@ import { z } from "zod";
 import { getCurrentUser } from "@/lib/get-current-user";
 import prisma from "@/lib/prisma";
 import { isSupporter } from "@/lib/subscription";
-import { isValidFrame, isValidBanner } from "@/lib/cosmetics";
+import { isValidFrame, isSelectableBanner } from "@/lib/cosmetics";
+import { isChristmasSeasonNow } from "@/lib/christmas-season";
 import {
   socialActionRateLimit,
   getRateLimitIdentifier,
@@ -63,7 +64,8 @@ export async function PATCH(request: Request) {
 
     if ("profileBanner" in parsed.data) {
       const banner = parsed.data.profileBanner;
-      if (banner !== null && banner !== undefined && !isValidBanner(banner)) {
+      // Les bannières de Noël ne se choisissent qu'en décembre.
+      if (banner !== null && banner !== undefined && !isSelectableBanner(banner, isChristmasSeasonNow())) {
         return NextResponse.json(
           { error: "Bannière invalide" },
           { status: 400 }

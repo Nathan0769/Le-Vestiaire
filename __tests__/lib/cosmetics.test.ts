@@ -4,14 +4,17 @@ import {
   BANNERS,
   isValidFrame,
   isValidBanner,
+  isSelectableBanner,
   getAvatarFrameClass,
   getBannerClass,
 } from "@/lib/cosmetics";
 
 describe("cosmetics catalog", () => {
-  it("exposes the three frames and three banners", () => {
+  it("exposes the three frames and five banners, two of them for Christmas", () => {
     expect(Object.keys(FRAMES)).toHaveLength(3);
-    expect(Object.keys(BANNERS)).toHaveLength(3);
+    expect(Object.keys(BANNERS)).toHaveLength(5);
+    expect(BANNERS["noel-nuit"].season).toBe("christmas");
+    expect(BANNERS["noel-rouge"].season).toBe("christmas");
   });
 });
 
@@ -48,7 +51,32 @@ describe("getAvatarFrameClass", () => {
 
 describe("getBannerClass", () => {
   it("returns the banner class only for an active supporter", () => {
-    expect(getBannerClass("atelier", true)).toBe(BANNERS.atelier.className);
-    expect(getBannerClass("atelier", false)).toBe("");
+    expect(getBannerClass("atelier", true, false)).toBe(BANNERS.atelier.className);
+    expect(getBannerClass("atelier", false, false)).toBe("");
+  });
+});
+
+describe("isSelectableBanner", () => {
+  it("offers Christmas banners only in December", () => {
+    expect(isSelectableBanner("noel-rouge", true)).toBe(true);
+    expect(isSelectableBanner("noel-rouge", false)).toBe(false);
+  });
+
+  it("offers year-round banners in any month", () => {
+    expect(isSelectableBanner("nuit", false)).toBe(true);
+  });
+
+  it("rejects unknown keys", () => {
+    expect(isSelectableBanner("nope", true)).toBe(false);
+  });
+});
+
+describe("getBannerClass during and outside December", () => {
+  it("shows a Christmas banner in December", () => {
+    expect(getBannerClass("noel-rouge", true, true)).toBe(BANNERS["noel-rouge"].className);
+  });
+
+  it("falls back to Nuit outside December, without touching the saved choice", () => {
+    expect(getBannerClass("noel-rouge", true, false)).toBe(BANNERS.nuit.className);
   });
 });

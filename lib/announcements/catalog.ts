@@ -64,4 +64,39 @@ export const ANNOUNCEMENTS: Announcement[] = [
       },
     ],
   },
+  {
+    id: "2026-12-noel",
+    // Touche de Noël (spec docs/specs/2026-12-10-touche-noel.md). Web seulement :
+    // l'iOS aura sa propre annonce avec la version qui porte la carte et l'icône.
+    publishedAt: "2026-12-11",
+    platforms: ["web"],
+    ctaTarget: "wishlist",
+    cards: [
+      {
+        key: "main",
+        items: [
+          { key: "decor", icon: "gift" },
+          { key: "premium", icon: "star" },
+          { key: "leaderboard", icon: "chart" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "2026-12-noel-ios",
+    // Touche de Noël de l'app : carte « Ta liste de Noël » et icône au choix (1.7.5).
+    publishedAt: "2026-12-12",
+    platforms: ["ios"],
+    minIosVersion: "1.7.5",
+    ctaTarget: "wishlist",
+    cards: [
+      {
+        key: "main",
+        items: [
+          { key: "list", icon: "gift" },
+          { key: "icon", icon: "star" },
+        ],
+      },
+    ],
+  },
 ];

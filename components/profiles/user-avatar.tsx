@@ -17,6 +17,8 @@ type UserAvatarProps = {
   frame?: string | null;
   /** Statut supporter du propriétaire de l'avatar. */
   isSupporter?: boolean;
+  /** Contour imposé à la place du choix du membre (ex. sucre d'orge au classement en décembre). */
+  frameClassName?: string;
 };
 
 function getInitials(name: string): string {
@@ -37,9 +39,10 @@ export function UserAvatar({
   className,
   frame,
   isSupporter = false,
+  frameClassName,
 }: UserAvatarProps) {
   const inputRef = React.useRef<HTMLInputElement>(null);
-  const frameClass = getAvatarFrameClass(frame, isSupporter);
+  const frameClass = isSupporter && frameClassName ? frameClassName : getAvatarFrameClass(frame, isSupporter);
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

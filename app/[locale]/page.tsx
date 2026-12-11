@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { getCurrentUser } from "@/lib/get-current-user";
 import { HeroSection } from "@/components/home/hero-section";
+import { ChristmasBanner } from "@/components/home/christmas-banner";
+import { Snowfall } from "@/components/seasonal/snowfall";
 import { UserStatsSection } from "@/components/home/user-stats-section";
 import { HomeValuePopup } from "@/components/home/home-value-popup";
 import { TopRatedSection } from "@/components/home/top-rated-section";
@@ -886,6 +888,7 @@ export default async function HomePage({
         />
       )}
       <div className="min-h-screen">
+      <Snowfall />
       <HeroSection
         user={user}
         userStats={
@@ -897,6 +900,7 @@ export default async function HomePage({
             : null
         }
       />
+      <ChristmasBanner isLoggedIn={Boolean(user)} />
 
       {user && userStats && <UserStatsSection userStats={userStats} />}
       <CfsPromoSection

@@ -11,7 +11,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { SupporterBadge } from "@/components/supporter/supporter-badge";
-import { FRAMES, BANNERS } from "@/lib/cosmetics";
+import { FRAMES, BANNERS, isSelectableBanner } from "@/lib/cosmetics";
+import { useChristmasSeason } from "@/hooks/useChristmasSeason";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { Check, Heart, Lock } from "lucide-react";
@@ -29,6 +30,7 @@ export function CosmeticsSettings({ bare = false }: { bare?: boolean }) {
   const t = useTranslations("Settings.cosmetics");
   const user = useCurrentUser();
   const isSupporter = user?.isSupporter ?? false;
+  const inChristmasSeason = useChristmasSeason();
 
   const [frame, setFrame] = useState<string | null>(user?.avatarFrame ?? null);
   const [banner, setBanner] = useState<string | null>(
@@ -108,15 +110,18 @@ export function CosmeticsSettings({ bare = false }: { bare?: boolean }) {
         onClick={() => selectBanner(null)}
         disabled={saving}
       />
-      {Object.entries(BANNERS).map(([key, cosmetic]) => (
-        <BannerSwatch
-          key={key}
-          bannerClass={cosmetic.className}
-          active={banner === key}
-          onClick={() => selectBanner(key)}
-          disabled={saving}
-        />
-      ))}
+      {Object.entries(BANNERS)
+        .filter(([key]) => isSelectableBanner(key, inChristmasSeason))
+        .map(([key, cosmetic]) => (
+          <BannerSwatch
+            key={key}
+            bannerClass={cosmetic.className}
+            seasonLabel={"season" in cosmetic ? t("decemberOnly") : undefined}
+            active={banner === key}
+            onClick={() => selectBanner(key)}
+            disabled={saving}
+          />
+        ))}
     </div>
   );
 
@@ -218,8 +223,10 @@ function BannerSwatch({
   active,
   onClick,
   disabled,
+  seasonLabel,
 }: {
   bannerClass?: string;
+  seasonLabel?: string;
   active: boolean;
   onClick: () => void;
   disabled?: boolean;
@@ -241,6 +248,11 @@ function BannerSwatch({
       ) : (
         <span className="flex h-full w-full items-center justify-center bg-muted text-muted-foreground">
           {active && <Check className="h-4 w-4" />}
+        </span>
+      )}
+      {seasonLabel && (
+        <span className="absolute left-1.5 top-1.5 rounded-full bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-amber-800">
+          {seasonLabel}
         </span>
       )}
     </button>

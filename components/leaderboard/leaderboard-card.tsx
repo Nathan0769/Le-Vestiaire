@@ -10,6 +10,8 @@ import type { LeaderboardEntry } from "@/types/leaderboard";
 import { useTranslations, useLocale } from "next-intl";
 import Link from "next/link";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useChristmasSeason } from "@/hooks/useChristmasSeason";
+import { SantaHat } from "@/components/seasonal/santa-hat";
 
 interface LeaderboardCardProps {
   entry: LeaderboardEntry;
@@ -103,6 +105,9 @@ export function LeaderboardCard({
   };
 
   const sup = entry.isSupporter ?? false;
+  // Décembre : la ligne Premium passe en Noël (bleu nuit, sucre d'orge) à la place du carbone.
+  const inChristmasSeason = useChristmasSeason();
+  const xmas = sup && inChristmasSeason;
 
   const href = isCurrentUser
     ? `/${locale}/collection`
@@ -122,7 +127,7 @@ export function LeaderboardCard({
         !isLocked && "hover:shadow-md cursor-pointer",
         isCurrentUser && "ring-2 ring-primary",
         getPodiumBorderClass(entry.rank),
-        sup && "cos-row-carbon"
+        sup && (xmas ? "cos-row-xmas" : "cos-row-carbon")
       )}
     >
       <CardContent className="py-1 px-1.5 sm:py-0.5 sm:px-3">
@@ -154,14 +159,18 @@ export function LeaderboardCard({
           </div>
 
           <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
-            <UserAvatar
-              src={entry.avatarUrl || undefined}
-              name={entry.name}
-              size="sm"
-              frame={entry.avatarFrame}
-              isSupporter={sup}
-              className="w-9 h-9 sm:w-10 sm:h-10 flex-shrink-0"
-            />
+            <div className="relative flex-shrink-0">
+              <UserAvatar
+                src={entry.avatarUrl || undefined}
+                name={entry.name}
+                size="sm"
+                frame={entry.avatarFrame}
+                frameClassName={xmas ? "cos-ring-candy" : undefined}
+                isSupporter={sup}
+                className="w-9 h-9 sm:w-10 sm:h-10"
+              />
+              {xmas && <SantaHat className="-left-2.5 -top-2 w-7 -rotate-[16deg]" />}
+            </div>
             <div
               className={`flex-1 min-w-0 h-[44px] flex flex-col ${
                 entry.favoriteClub ? "justify-center" : "justify-center"
@@ -204,7 +213,7 @@ export function LeaderboardCard({
             <div
               className={cn(
                 "text-sm sm:text-lg font-bold whitespace-nowrap",
-                sup ? "cos-gold-bright" : getScoreColorClass(entry.rank)
+                xmas ? "cos-xmas-score" : sup ? "cos-gold-bright" : getScoreColorClass(entry.rank)
               )}
             >
               {getScoreLabel()}

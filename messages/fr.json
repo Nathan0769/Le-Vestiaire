@@ -1426,6 +1426,18 @@
       "bmac": "Buy Me a Coffee",
       "tipeee": "Tipeee",
       "thanks": "Merci à tous ceux qui soutiennent le projet, chaque contribution compte vraiment."
+    },
+    "christmas": {
+      "member": {
+        "title": "Ta liste de Noël",
+        "text": "Envoie ta liste à tes proches en un lien. Ils voient quels maillots sont déjà pris : pas de doublon.",
+        "cta": "Partager ma liste"
+      },
+      "guest": {
+        "title": "Fais ta liste de Noël",
+        "text": "Ajoute les maillots que tu veux, puis envoie le lien à tes proches. Ils voient quels maillots sont déjà pris : pas de doublon.",
+        "cta": "Créer ma liste"
+      }
     }
   },
   "Authentication": {
@@ -2232,7 +2244,8 @@
       "bannerLabel": "Bannière de profil",
       "none": "Aucun",
       "saved": "Modification enregistrée",
-      "saveError": "Échec de l'enregistrement"
+      "saveError": "Échec de l'enregistrement",
+      "decemberOnly": "Décembre"
     },
     "currency": {
       "title": "Devise",
@@ -3669,6 +3682,48 @@
             "where": {
               "title": "Où l'as-tu acheté ?",
               "text": "Indique-le à l'ajout : tes achats affinent la cote de tous."
+            }
+          }
+        }
+      }
+    },
+    "2026-12-noel": {
+      "cta": "Voir ma liste de Noël",
+      "cards": {
+        "main": {
+          "title": "Le Vestiaire fête Noël",
+          "text": "Jusqu'au 31 décembre, le site se met à l'heure des fêtes.",
+          "items": {
+            "decor": {
+              "title": "Neige et liste de Noël",
+              "text": "De la neige sur l'accueil et ta wishlist, et ta liste de Noël à partager en un lien."
+            },
+            "premium": {
+              "title": "Deux bannières de Noël",
+              "text": "Pour les membres Premium, en bleu nuit ou en bordeaux, à choisir dans tes réglages."
+            },
+            "leaderboard": {
+              "title": "Le classement en habit de fête",
+              "text": "En décembre, la ligne des Premium passe en sucre d'orge, bonnet compris."
+            }
+          }
+        }
+      }
+    },
+    "2026-12-noel-ios": {
+      "cta": "Voir ma liste de Noël",
+      "cards": {
+        "main": {
+          "title": "Le Vestiaire fête Noël",
+          "text": "Jusqu'au 31 décembre, l'app se met à l'heure des fêtes.",
+          "items": {
+            "list": {
+              "title": "Ta liste de Noël",
+              "text": "En haut de Mes envies : envoie-la à tes proches, ils voient quels maillots sont déjà pris."
+            },
+            "icon": {
+              "title": "Une icône de Noël",
+              "text": "En bordeaux, à choisir dans Réglages. Tu reviens à l'icône classique quand tu veux."
             }
           }
         }

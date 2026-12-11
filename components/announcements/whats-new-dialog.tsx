@@ -8,6 +8,8 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { Button } from "@/components/ui/button";
 import { BarChart3, Bell, Gift, Link2, Shirt, Star, Tag, Users, X, type LucideIcon } from "lucide-react";
 import { useCurrentAnnouncement } from "@/hooks/useCurrentAnnouncement";
+import { useChristmasSeason } from "@/hooks/useChristmasSeason";
+import { cn } from "@/lib/utils";
 import type { AnnouncementIcon, AnnouncementTarget } from "@/lib/announcements/pick";
 
 const TARGET_HREF: Record<AnnouncementTarget, string> = {
@@ -39,6 +41,8 @@ export function WhatsNewDialog() {
   const { announcement: data } = useCurrentAnnouncement();
   const [index, setIndex] = useState(0);
   const [closedId, setClosedId] = useState<string | null>(null);
+  // Décembre : flocons or et accents bordeaux (spec docs/specs/2026-12-10-touche-noel.md).
+  const xmas = useChristmasSeason();
 
   if (!data || closedId === data.id) return null;
   const card = data.cards[index];
@@ -86,9 +90,15 @@ export function WhatsNewDialog() {
         >
           <X className="h-4 w-4" aria-hidden />
         </button>
-        <div className="flex flex-col gap-7 px-6 pt-8 pb-6 sm:px-8">
+        {xmas && <div className="xmas-dialog-flakes" aria-hidden />}
+        <div className="relative flex flex-col gap-7 px-6 pt-8 pb-6 sm:px-8">
           <div className="space-y-2 pr-8">
-            <p className="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+            <p
+              className={cn(
+                "text-xs font-semibold uppercase tracking-wider",
+                xmas ? "text-[#8f1a2b] dark:text-[#f0a3ae]" : "text-amber-600 dark:text-amber-400"
+              )}
+            >
               {t("kicker")}
             </p>
             <DialogTitle className="text-2xl sm:text-3xl font-bold leading-tight text-balance">{card.title}</DialogTitle>
@@ -100,7 +110,12 @@ export function WhatsNewDialog() {
                 const Icon = ICONS[item.icon] ?? Star;
                 return (
                   <li key={item.title} className="flex gap-4">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <span
+                      className={cn(
+                        "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl",
+                        xmas ? "bg-[#6b1e2e]/10 text-[#6b1e2e] dark:bg-[#6b1e2e]/40 dark:text-[#f0c8ce]" : "bg-primary/10 text-primary"
+                      )}
+                    >
                       <Icon className="h-5 w-5" aria-hidden />
                     </span>
                     <div className="space-y-0.5">
@@ -123,7 +138,11 @@ export function WhatsNewDialog() {
                 ))}
               </div>
             )}
-            <Button size="lg" onClick={next} className="w-full cursor-pointer">
+            <Button
+              size="lg"
+              onClick={next}
+              className={cn("w-full cursor-pointer", xmas && "bg-[#6b1e2e] text-white hover:bg-[#5a1826]")}
+            >
               {isLast ? data.cta.label : t("next")}
             </Button>
             <Button variant="ghost" onClick={close} className="w-full cursor-pointer text-muted-foreground">

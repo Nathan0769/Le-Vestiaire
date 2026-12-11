@@ -4,6 +4,7 @@ import { Heart, PiggyBank, Shirt, Trophy } from "lucide-react";
 import { WishlistShareButton } from "@/components/wishlist/wishlist-share-button";
 import { WishlistJerseyCard } from "@/components/wishlist/wishlist-jersey-card";
 import WishlistLanding from "@/components/wishlist/wishlist-landing";
+import { Snowfall } from "@/components/seasonal/snowfall";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -45,7 +46,12 @@ export default async function WishlistPage() {
   const user = await getCurrentUser();
 
   if (!user) {
-    return <WishlistLanding r2JerseysUrl={process.env.CLOUDFLARE_R2_PUBLIC_URL!} />;
+    return (
+      <>
+        <Snowfall />
+        <WishlistLanding r2JerseysUrl={process.env.CLOUDFLARE_R2_PUBLIC_URL!} />
+      </>
+    );
   }
 
   let wishlistItems;
@@ -151,6 +157,7 @@ export default async function WishlistPage() {
   if (wishlistItems.length === 0) {
     return (
       <div className="p-6">
+        <Snowfall />
         <div className="flex items-center gap-3 mb-8">
           <Heart className="w-6 h-6 text-primary" />
           <h1 className="text-2xl font-semibold">{t("title")}</h1>
@@ -181,6 +188,7 @@ export default async function WishlistPage() {
 
   return (
     <div className="p-6 space-y-8">
+      <Snowfall />
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Heart className="w-6 h-6 text-primary" />

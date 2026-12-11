@@ -1421,6 +1421,18 @@
       "bmac": "Buy Me a Coffee",
       "tipeee": "Tipeee",
       "thanks": "Obrigado a todos os que apoiam o projeto, cada contribuição conta mesmo."
+    },
+    "christmas": {
+      "member": {
+        "title": "A tua lista de Natal",
+        "text": "Envia a tua lista aos teus próximos com um link. Eles veem que camisolas já foram escolhidas: sem repetidos.",
+        "cta": "Partilhar a minha lista"
+      },
+      "guest": {
+        "title": "Faz a tua lista de Natal",
+        "text": "Adiciona as camisolas que queres e envia o link aos teus próximos. Eles veem que camisolas já foram escolhidas: sem repetidos.",
+        "cta": "Criar a minha lista"
+      }
     }
   },
   "Authentication": {
@@ -2227,7 +2239,8 @@
       "bannerLabel": "Banner de perfil",
       "none": "Nenhum",
       "saved": "Alteração guardada",
-      "saveError": "Falha ao guardar"
+      "saveError": "Falha ao guardar",
+      "decemberOnly": "Dezembro"
     },
     "currency": {
       "title": "Moeda",
@@ -3664,6 +3677,48 @@
             "where": {
               "title": "Onde a compraste?",
               "text": "Indica-o ao adicionar: as tuas compras afinam a cotação de todos."
+            }
+          }
+        }
+      }
+    },
+    "2026-12-noel": {
+      "cta": "Ver a minha lista de Natal",
+      "cards": {
+        "main": {
+          "title": "O Le Vestiaire celebra o Natal",
+          "text": "Até 31 de dezembro, o site veste-se de festa.",
+          "items": {
+            "decor": {
+              "title": "Neve e lista de Natal",
+              "text": "Neve na página inicial e na tua wishlist, e a tua lista de Natal para partilhar num link."
+            },
+            "premium": {
+              "title": "Dois banners de Natal",
+              "text": "Para os membros Premium, em azul-noite ou bordeaux, à escolha nas tuas definições."
+            },
+            "leaderboard": {
+              "title": "A classificação em modo festa",
+              "text": "Em dezembro, a linha dos Premium veste-se de bastão de doce, gorro incluído."
+            }
+          }
+        }
+      }
+    },
+    "2026-12-noel-ios": {
+      "cta": "Ver a minha lista de Natal",
+      "cards": {
+        "main": {
+          "title": "O Le Vestiaire celebra o Natal",
+          "text": "Até 31 de dezembro, a app veste-se de festa.",
+          "items": {
+            "list": {
+              "title": "A tua lista de Natal",
+              "text": "No topo de Os meus desejos: envia-a aos teus próximos, eles veem que camisolas já foram escolhidas."
+            },
+            "icon": {
+              "title": "Um ícone de Natal",
+              "text": "Em bordeaux, à escolha nas Definições. Volta ao ícone clássico quando quiseres."
             }
           }
         }

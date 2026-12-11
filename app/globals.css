@@ -403,3 +403,107 @@
     transform: none;
   }
 }
+
+/* Noël (décembre) : spec docs/specs/2026-12-10-touche-noel.md.
+   Flocon cristal et sapin Lucide (ISC) en SVG intégré. */
+:root {
+  --cos-xmas-flake: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round'%3E%3Cpath d='M50 50L50.0 8.0M50.0 22.0L63.0 14.3M50.0 22.0L37.0 14.3M50.0 34.0L59.3 27.9M50.0 34.0L40.7 27.9M50 50L86.4 29.0M74.2 36.0L87.4 43.4M74.2 36.0L74.4 20.9M63.9 42.0L73.8 47.0M63.9 42.0L64.5 30.9M50 50L86.4 71.0M74.2 64.0L74.4 79.1M74.2 64.0L87.4 56.6M63.9 58.0L64.5 69.1M63.9 58.0L73.8 53.0M50 50L50.0 92.0M50.0 78.0L37.0 85.7M50.0 78.0L63.0 85.7M50.0 66.0L40.7 72.1M50.0 66.0L59.3 72.1M50 50L13.6 71.0M25.8 64.0L12.6 56.6M25.8 64.0L25.6 79.1M36.1 58.0L26.2 53.0M36.1 58.0L35.5 69.1M50 50L13.6 29.0M25.8 36.0L25.6 20.9M25.8 36.0L12.6 43.4M36.1 42.0L35.5 30.9M36.1 42.0L26.2 47.0'/%3E%3C/svg%3E");
+  --cos-xmas-flake-gold: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23e2c47e' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M50 50L50.0 8.0M50.0 22.0L63.0 14.3M50.0 22.0L37.0 14.3M50.0 34.0L59.3 27.9M50.0 34.0L40.7 27.9M50 50L86.4 29.0M74.2 36.0L87.4 43.4M74.2 36.0L74.4 20.9M63.9 42.0L73.8 47.0M63.9 42.0L64.5 30.9M50 50L86.4 71.0M74.2 64.0L74.4 79.1M74.2 64.0L87.4 56.6M63.9 58.0L64.5 69.1M63.9 58.0L73.8 53.0M50 50L50.0 92.0M50.0 78.0L37.0 85.7M50.0 78.0L63.0 85.7M50.0 66.0L40.7 72.1M50.0 66.0L59.3 72.1M50 50L13.6 71.0M25.8 64.0L12.6 56.6M25.8 64.0L25.6 79.1M36.1 58.0L26.2 53.0M36.1 58.0L35.5 69.1M50 50L13.6 29.0M25.8 36.0L25.6 20.9M25.8 36.0L12.6 43.4M36.1 42.0L35.5 30.9M36.1 42.0L26.2 47.0'/%3E%3C/svg%3E");
+  --cos-xmas-tree: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9bb7f' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 14l3 3.3a1 1 0 0 1-.7 1.7H4.7a1 1 0 0 1-.7-1.7L7 14h-.3a1 1 0 0 1-.7-1.7L9 9h-.2A1 1 0 0 1 8 7.3L12 3l4 4.3a1 1 0 0 1-.8 1.7H15l3 3.3a1 1 0 0 1-.7 1.7z'/%3E%3Cpath d='M12 22v-3'/%3E%3C/svg%3E");
+}
+.cos-banner-noel-nuit {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='none'%3E%3Cpath d='M-5 6Q50 40 100 14T200 14T300 14T405 8' stroke='%233a4866' stroke-width='1.5' fill='none'/%3E%3Ccircle cx='12.0' cy='18.4' r='6' fill='%23f4e6b0' opacity='.25'/%3E%3Cellipse cx='12.0' cy='18.4' rx='3.2' ry='4' fill='%23f4e6b0'/%3E%3Ccircle cx='38.8' cy='32.9' r='6' fill='%23e2c47e' opacity='.25'/%3E%3Cellipse cx='38.8' cy='32.9' rx='3.2' ry='4' fill='%23e2c47e'/%3E%3Ccircle cx='65.6' cy='31.5' r='6' fill='%23f8f1dc' opacity='.25'/%3E%3Cellipse cx='65.6' cy='31.5' rx='3.2' ry='4' fill='%23f8f1dc'/%3E%3Ccircle cx='92.4' cy='15.0' r='6' fill='%23c9a84c' opacity='.25'/%3E%3Cellipse cx='92.4' cy='15.0' rx='3.2' ry='4' fill='%23c9a84c'/%3E%3Ccircle cx='119.2' cy='23.8' r='6' fill='%23f4e6b0' opacity='.25'/%3E%3Cellipse cx='119.2' cy='23.8' rx='3.2' ry='4' fill='%23f4e6b0'/%3E%3Ccircle cx='146.0' cy='28.9' r='6' fill='%23e2c47e' opacity='.25'/%3E%3Cellipse cx='146.0' cy='28.9' rx='3.2' ry='4' fill='%23e2c47e'/%3E%3Ccircle cx='172.8' cy='26.1' r='6' fill='%23f8f1dc' opacity='.25'/%3E%3Cellipse cx='172.8' cy='26.1' rx='3.2' ry='4' fill='%23f8f1dc'/%3E%3Ccircle cx='199.6' cy='17.2' r='6' fill='%23c9a84c' opacity='.25'/%3E%3Cellipse cx='199.6' cy='17.2' rx='3.2' ry='4' fill='%23c9a84c'/%3E%3Ccircle cx='226.4' cy='8.1' r='6' fill='%23f4e6b0' opacity='.25'/%3E%3Cellipse cx='226.4' cy='8.1' rx='3.2' ry='4' fill='%23f4e6b0'/%3E%3Ccircle cx='253.2' cy='5.1' r='6' fill='%23e2c47e' opacity='.25'/%3E%3Cellipse cx='253.2' cy='5.1' rx='3.2' ry='4' fill='%23e2c47e'/%3E%3Ccircle cx='280.0' cy='9.9' r='6' fill='%23f8f1dc' opacity='.25'/%3E%3Cellipse cx='280.0' cy='9.9' rx='3.2' ry='4' fill='%23f8f1dc'/%3E%3Ccircle cx='306.8' cy='19.5' r='6' fill='%23c9a84c' opacity='.25'/%3E%3Cellipse cx='306.8' cy='19.5' rx='3.2' ry='4' fill='%23c9a84c'/%3E%3Ccircle cx='333.6' cy='27.4' r='6' fill='%23f4e6b0' opacity='.25'/%3E%3Cellipse cx='333.6' cy='27.4' rx='3.2' ry='4' fill='%23f4e6b0'/%3E%3Ccircle cx='360.4' cy='28.4' r='6' fill='%23e2c47e' opacity='.25'/%3E%3Cellipse cx='360.4' cy='28.4' rx='3.2' ry='4' fill='%23e2c47e'/%3E%3Ccircle cx='387.2' cy='21.7' r='6' fill='%23f8f1dc' opacity='.25'/%3E%3Cellipse cx='387.2' cy='21.7' rx='3.2' ry='4' fill='%23f8f1dc'/%3E%3C/svg%3E"), var(--cos-xmas-tree), var(--cos-xmas-tree), var(--cos-xmas-tree), var(--cos-xmas-tree), var(--cos-xmas-tree), var(--cos-xmas-tree), var(--cos-xmas-tree), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), radial-gradient(120% 150% at 50% -40%, rgba(74, 127, 212, 0.45), transparent 58%), linear-gradient(180deg, #070a14, #0f1832 70%, #16233f);
+  background-position: top center, 4% calc(100% - 4px), 14% calc(100% - 4px), 25% calc(100% - 4px), 66% calc(100% - 4px), 77% calc(100% - 4px), 88% calc(100% - 4px), 96% calc(100% - 4px), 6.4% 77.0%, 15.9% 71.0%, 11.7% 41.4%, 78.8% 40.9%, 20.1% 71.3%, 19.0% 43.3%, 66.3% 49.9%, 90.4% 45.4%, 65.5% 65.4%, 94.6% 55.8%, 84.7% 68.1%, 51.7% 72.1%, 89.5% 66.5%, 51.5% 73.4%, 31.7% 58.7%, 66.8% 71.8%, 0 0, 0 0;
+  background-size: 100% 60%, auto 31%, auto 23%, auto 38%, auto 27%, auto 40%, auto 25%, auto 31%, auto 9%, auto 9%, auto 20%, auto 15%, auto 18%, auto 14%, auto 18%, auto 9%, auto 19%, auto 20%, auto 10%, auto 20%, auto 9%, auto 15%, auto 20%, auto 16%, 100% 100%, 100% 100%;
+  background-repeat: no-repeat;
+}
+.cos-banner-noel-rouge {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='none'%3E%3Cpath d='M-5 6Q50 40 100 14T200 14T300 14T405 8' stroke='%234a0a14' stroke-width='1.5' fill='none'/%3E%3Ccircle cx='12.0' cy='18.4' r='6' fill='%23f4e6b0' opacity='.25'/%3E%3Cellipse cx='12.0' cy='18.4' rx='3.2' ry='4' fill='%23f4e6b0'/%3E%3Ccircle cx='38.8' cy='32.9' r='6' fill='%23e2c47e' opacity='.25'/%3E%3Cellipse cx='38.8' cy='32.9' rx='3.2' ry='4' fill='%23e2c47e'/%3E%3Ccircle cx='65.6' cy='31.5' r='6' fill='%23f8f1dc' opacity='.25'/%3E%3Cellipse cx='65.6' cy='31.5' rx='3.2' ry='4' fill='%23f8f1dc'/%3E%3Ccircle cx='92.4' cy='15.0' r='6' fill='%23c9a84c' opacity='.25'/%3E%3Cellipse cx='92.4' cy='15.0' rx='3.2' ry='4' fill='%23c9a84c'/%3E%3Ccircle cx='119.2' cy='23.8' r='6' fill='%23f4e6b0' opacity='.25'/%3E%3Cellipse cx='119.2' cy='23.8' rx='3.2' ry='4' fill='%23f4e6b0'/%3E%3Ccircle cx='146.0' cy='28.9' r='6' fill='%23e2c47e' opacity='.25'/%3E%3Cellipse cx='146.0' cy='28.9' rx='3.2' ry='4' fill='%23e2c47e'/%3E%3Ccircle cx='172.8' cy='26.1' r='6' fill='%23f8f1dc' opacity='.25'/%3E%3Cellipse cx='172.8' cy='26.1' rx='3.2' ry='4' fill='%23f8f1dc'/%3E%3Ccircle cx='199.6' cy='17.2' r='6' fill='%23c9a84c' opacity='.25'/%3E%3Cellipse cx='199.6' cy='17.2' rx='3.2' ry='4' fill='%23c9a84c'/%3E%3Ccircle cx='226.4' cy='8.1' r='6' fill='%23f4e6b0' opacity='.25'/%3E%3Cellipse cx='226.4' cy='8.1' rx='3.2' ry='4' fill='%23f4e6b0'/%3E%3Ccircle cx='253.2' cy='5.1' r='6' fill='%23e2c47e' opacity='.25'/%3E%3Cellipse cx='253.2' cy='5.1' rx='3.2' ry='4' fill='%23e2c47e'/%3E%3Ccircle cx='280.0' cy='9.9' r='6' fill='%23f8f1dc' opacity='.25'/%3E%3Cellipse cx='280.0' cy='9.9' rx='3.2' ry='4' fill='%23f8f1dc'/%3E%3Ccircle cx='306.8' cy='19.5' r='6' fill='%23c9a84c' opacity='.25'/%3E%3Cellipse cx='306.8' cy='19.5' rx='3.2' ry='4' fill='%23c9a84c'/%3E%3Ccircle cx='333.6' cy='27.4' r='6' fill='%23f4e6b0' opacity='.25'/%3E%3Cellipse cx='333.6' cy='27.4' rx='3.2' ry='4' fill='%23f4e6b0'/%3E%3Ccircle cx='360.4' cy='28.4' r='6' fill='%23e2c47e' opacity='.25'/%3E%3Cellipse cx='360.4' cy='28.4' rx='3.2' ry='4' fill='%23e2c47e'/%3E%3Ccircle cx='387.2' cy='21.7' r='6' fill='%23f8f1dc' opacity='.25'/%3E%3Cellipse cx='387.2' cy='21.7' rx='3.2' ry='4' fill='%23f8f1dc'/%3E%3C/svg%3E"), var(--cos-xmas-tree), var(--cos-xmas-tree), var(--cos-xmas-tree), var(--cos-xmas-tree), var(--cos-xmas-tree), var(--cos-xmas-tree), var(--cos-xmas-tree), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), radial-gradient(90% 140% at 85% -30%, rgba(255, 214, 150, 0.3), transparent 55%), radial-gradient(70% 120% at 10% 130%, rgba(0, 0, 0, 0.3), transparent 60%), repeating-linear-gradient(100deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 3px), linear-gradient(160deg, #6e1020, #8f1a2b 55%, #5c0d1a);
+  background-position: top center, 4% calc(100% - 4px), 14% calc(100% - 4px), 25% calc(100% - 4px), 66% calc(100% - 4px), 77% calc(100% - 4px), 88% calc(100% - 4px), 96% calc(100% - 4px), 6.4% 77.0%, 15.9% 71.0%, 11.7% 41.4%, 78.8% 40.9%, 20.1% 71.3%, 19.0% 43.3%, 66.3% 49.9%, 90.4% 45.4%, 65.5% 65.4%, 94.6% 55.8%, 84.7% 68.1%, 51.7% 72.1%, 89.5% 66.5%, 51.5% 73.4%, 31.7% 58.7%, 66.8% 71.8%, 0 0, 0 0, 0 0, 0 0;
+  background-size: 100% 60%, auto 31%, auto 23%, auto 38%, auto 27%, auto 40%, auto 25%, auto 31%, auto 9%, auto 9%, auto 20%, auto 15%, auto 18%, auto 14%, auto 18%, auto 9%, auto 19%, auto 20%, auto 10%, auto 20%, auto 9%, auto 15%, auto 20%, auto 16%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  background-repeat: no-repeat;
+}
+/* Ligne Premium du classement en décembre : bleu nuit, bord sucre d'orge */
+.cos-row-xmas {
+  position: relative;
+  color: #eef2fa !important;
+  border: 3px solid transparent !important;
+  background: linear-gradient(180deg, #16264a, #0b1426) padding-box,
+    repeating-linear-gradient(-45deg, #c8102e 0 7px, #ffffff 7px 14px) border-box;
+  box-shadow: 0 10px 26px -16px rgba(15, 27, 51, 0.8);
+}
+/* Neige fine, jamais sur la zone du score (quart droit) */
+.cos-row-xmas::before {
+  content: "";
+  position: absolute;
+  inset: 0 8rem 0 0;
+  pointer-events: none;
+  opacity: 0.7;
+  background-image: var(--cos-xmas-flake), var(--cos-xmas-flake), var(--cos-xmas-flake), var(--cos-xmas-flake), var(--cos-xmas-flake), var(--cos-xmas-flake), var(--cos-xmas-flake), var(--cos-xmas-flake), var(--cos-xmas-flake), var(--cos-xmas-flake), var(--cos-xmas-flake), var(--cos-xmas-flake), var(--cos-xmas-flake), var(--cos-xmas-flake), var(--cos-xmas-flake), var(--cos-xmas-flake), var(--cos-xmas-flake), var(--cos-xmas-flake), var(--cos-xmas-flake), var(--cos-xmas-flake), var(--cos-xmas-flake), var(--cos-xmas-flake), var(--cos-xmas-flake), var(--cos-xmas-flake), var(--cos-xmas-flake), var(--cos-xmas-flake), var(--cos-xmas-flake), var(--cos-xmas-flake), var(--cos-xmas-flake), var(--cos-xmas-flake);
+  background-position: 0.4% 28.1%, 3.6% 89.4%, 9.5% 15.5%, 11.6% 18.3%, 15.7% -2.3%, 17.6% 2.5%, 22.0% 52.2%, 23.1% 79.8%, 28.9% 49.2%, 32.5% 3.4%, 33.1% 54.7%, 38.9% 18.3%, 39.5% 43.5%, 44.2% 8.0%, 48.7% 16.6%, 50.8% 58.5%, 54.5% 44.7%, 58.2% 91.7%, 61.2% 66.7%, 65.3% 75.8%, 66.0% 90.7%, 70.8% 18.0%, 72.4% 53.4%, 75.4% 86.6%, 80.4% 60.8%, 84.1% 74.4%, 87.5% -3.6%, 88.8% 85.3%, 92.5% 79.0%, 95.6% 76.3%;
+  background-size: 16px 16px, 9px 9px, 11px 11px, 12px 12px, 7px 7px, 13px 13px, 10px 10px, 12px 12px, 10px 10px, 10px 10px, 14px 14px, 9px 9px, 15px 15px, 15px 15px, 17px 17px, 10px 10px, 10px 10px, 7px 7px, 8px 8px, 14px 14px, 7px 7px, 6px 6px, 13px 13px, 14px 14px, 11px 11px, 13px 13px, 11px 11px, 13px 13px, 7px 7px, 16px 16px;
+  background-repeat: no-repeat;
+}
+.cos-row-xmas > * { position: relative; }
+/* Ligne étroite sur mobile : mêmes flocons, plus discrets pour garder le pseudo lisible */
+@media (max-width: 640px) {
+  .cos-row-xmas::before { opacity: 0.4; }
+}
+/* Accueil en décembre : bord sucre d'orge sur les boutons et la pastille des compteurs.
+   --candy-fill garde le fond d'origine de l'élément sous la bordure rayée. */
+.cos-candy-border {
+  border: 3px solid transparent !important;
+  background:
+    linear-gradient(var(--candy-fill, var(--card)), var(--candy-fill, var(--card))) padding-box,
+    repeating-linear-gradient(-45deg, #c8102e 0 6px, #ffffff 6px 12px) border-box !important;
+  box-shadow: 0 6px 16px -10px rgba(200, 16, 46, 0.6);
+}
+.cos-candy-border:hover { filter: brightness(1.05); }
+.cos-ring-candy {
+  background: repeating-linear-gradient(-45deg, #c8102e 0 4px, #ffffff 4px 8px);
+  box-shadow: 0 6px 16px -8px rgba(200, 16, 46, 0.6);
+}
+.cos-xmas-score { color: #f03a4b; }
+/* Neige plein écran (accueil, wishlist) : ne bloque aucun clic, passe sous les fenêtres (z-50) */
+.xmas-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  pointer-events: none;
+}
+.xmas-flake {
+  position: absolute;
+  top: -48px;
+  background: var(--cos-xmas-flake) center / contain no-repeat;
+  filter: drop-shadow(0 0 1.5px rgba(70, 90, 130, 0.55));
+  animation-name: xmas-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+.xmas-flake-far {
+  background: #ffffff;
+  border-radius: 9999px;
+}
+@keyframes xmas-fall {
+  from { transform: translate3d(0, 0, 0) rotate(0deg); }
+  to { transform: translate3d(var(--xmas-drift, 0px), calc(100vh + 96px), 0) rotate(var(--xmas-spin, 90deg)); }
+}
+/* Délais négatifs : à l'arrêt, chaque flocon reste figé à mi-chute, répartis sur l'écran */
+@media (prefers-reduced-motion: reduce) {
+  .xmas-flake { animation-play-state: paused; }
+}
+
+/* « Quoi de neuf » en décembre : flocons or en haut de la fenêtre */
+.xmas-dialog-flakes {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 7rem;
+  pointer-events: none;
+  opacity: 0.75;
+  background-image: var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold), var(--cos-xmas-flake-gold);
+  background-position: 70.0% 7.1%, 82.3% 9.0%, 78.4% 20.6%, 76.0% 19.4%, 72.0% 43.6%, 84.1% 27.5%, 82.6% 28.8%, 77.1% 28.7%;
+  background-size: 12px 12px, 14px 14px, 13px 13px, 20px 20px, 16px 16px, 20px 20px, 17px 17px, 10px 10px;
+  background-repeat: no-repeat;
+}

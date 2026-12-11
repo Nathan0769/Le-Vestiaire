@@ -1,10 +1,13 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { ArrowRight, Shirt, Heart } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { useChristmasSeason } from "@/hooks/useChristmasSeason";
+import { SantaHat } from "@/components/seasonal/santa-hat";
 
 interface HeroSectionProps {
   user?: {
@@ -20,6 +23,8 @@ interface HeroSectionProps {
 
 export function HeroSection({ user, userStats }: HeroSectionProps) {
   const t = useTranslations("HomePage.hero");
+  const inChristmasSeason = useChristmasSeason();
+  const appName = t("appName");
 
   return (
     <>
@@ -45,7 +50,20 @@ export function HeroSection({ user, userStats }: HeroSectionProps) {
           <header>
             <h1 className="text-4xl md:text-6xl font-bold mb-6 text-foreground">
               {t("title")}{" "}
-              <span className="text-primary block mt-2">{t("appName")}</span>
+              <span className="text-primary block mt-2">
+                {inChristmasSeason ? (
+                  <>
+                    {/* Décembre : bonnet posé sur la première lettre */}
+                    <span className="relative inline-block">
+                      {appName.charAt(0)}
+                      <SantaHat className="-left-[0.3em] -top-[0.06em] w-[0.8em] -rotate-[16deg]" />
+                    </span>
+                    {appName.slice(1)}
+                  </>
+                ) : (
+                  appName
+                )}
+              </span>
             </h1>
 
             <h2 className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
@@ -60,7 +78,10 @@ export function HeroSection({ user, userStats }: HeroSectionProps) {
               itemType="https://schema.org/Person"
             >
               <div
-                className="flex items-center gap-6 bg-card/80 backdrop-blur-sm rounded-full px-6 py-4 border border-border/50"
+                className={cn(
+                  "flex items-center gap-6 bg-card/80 backdrop-blur-sm rounded-full px-6 py-4 border border-border/50",
+                  inChristmasSeason && "cos-candy-border [--candy-fill:var(--card)]"
+                )}
                 role="region"
                 aria-label={t("ariaLabelStats")}
               >
@@ -107,7 +128,11 @@ export function HeroSection({ user, userStats }: HeroSectionProps) {
               className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8"
               aria-label={t("ariaLabelAuth")}
             >
-              <Button size="lg" asChild className="w-[200px] sm:w-auto">
+              <Button
+                size="lg"
+                asChild
+                className={cn("w-[200px] sm:w-auto", inChristmasSeason && "cos-candy-border [--candy-fill:var(--primary)]")}
+              >
                 <Link href="/auth/login" className="gap-2 justify-center">
                   {t("login")}
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -117,7 +142,7 @@ export function HeroSection({ user, userStats }: HeroSectionProps) {
                 size="lg"
                 variant="outline"
                 asChild
-                className="w-[200px] sm:w-auto"
+                className={cn("w-[200px] sm:w-auto", inChristmasSeason && "cos-candy-border [--candy-fill:var(--background)]")}
               >
                 <Link href="/auth/signUp" className="justify-center">
                   {t("signup")}
