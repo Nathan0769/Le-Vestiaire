@@ -1,0 +1,29 @@
+import { redirect } from "next/navigation";
+import { RecapRunPanel, type RecapTotals } from "@/components/admin/recap/recap-run-panel";
+import { getCurrentUser } from "@/lib/get-current-user";
+import { getYearRecapState } from "@/lib/recap/run";
+
+const iso = (date: Date | null | undefined) => date?.toISOString() ?? null;
+
+export default async function AdminRecapPage() {
+  const user = await getCurrentUser();
+  if (user?.role !== "superadmin") redirect("/admin");
+
+  const { run, pricesAt, commit, blockers, saved } = await getYearRecapState();
+  return (
+    <RecapRunPanel
+      commit={commit}
+      pricesAt={iso(pricesAt)}
+      blockers={blockers}
+      disabled={run?.disabled ?? false}
+      approvedAt={iso(run?.approvedAt)}
+      rehearsedAt={iso(run?.rehearsedAt)}
+      rehearsal={(run?.rehearsal ?? null) as RecapTotals | null}
+      status={run?.status ?? null}
+      startedAt={iso(run?.startedAt)}
+      finishedAt={iso(run?.finishedAt)}
+      result={(run?.result ?? null) as RecapTotals | null}
+      saved={saved}
+    />
+  );
+}

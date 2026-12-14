@@ -21,6 +21,7 @@ import {
   CalendarRange,
   Bug,
   BarChart3,
+  Trophy,
 } from "lucide-react";
 
 export default async function AdminPage() {
@@ -295,6 +296,27 @@ export default async function AdminPage() {
               <Link href="/admin/club-leagues">
                 <Button className="w-full cursor-pointer">
                   Gérer les associations
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+        )}
+
+        {isSuperAdmin && (
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-2">
+                <Trophy className="h-5 w-5" />
+                <CardTitle>Récap 2026</CardTitle>
+              </div>
+              <CardDescription>
+                Répétition et calcul du 1er janvier
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Link href="/admin/recap">
+                <Button className="w-full cursor-pointer">
+                  Gérer le calcul
                 </Button>
               </Link>
             </CardContent>

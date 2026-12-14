@@ -38,6 +38,12 @@
     },
     "app/api/cron/wishlist-promos/route.ts": {
       "maxDuration": 300
+    },
+    "app/api/cron/year-recap/route.ts": {
+      "maxDuration": 300
+    },
+    "app/api/admin/recap/rehearse/route.ts": {
+      "maxDuration": 300
     }
   },
   "crons": [
@@ -80,6 +86,10 @@
     {
       "path": "/api/cron/purge-data",
       "schedule": "10 3 1 * *"
+    },
+    {
+      "path": "/api/cron/year-recap",
+      "schedule": "5 23 31 12 *"
     }
   ]
 }

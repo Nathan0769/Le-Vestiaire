@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { SUPPORTED_CURRENCIES } from "@/lib/currency";
+import { MAX_RANKING_LINES, MIN_GROUP_SIZE, MIN_RANKING_LINES } from "./config";
 
 /**
  * Contrat du récap : données figées en base (`YearRecap.data`, montants en EUR)
@@ -131,6 +132,22 @@ export const recapInternalSchema = z.strictObject({
   /** Membres avec un profil (3 maillots ou plus au 31 décembre). */
   profiledMembers: z.number().int().nonnegative(),
   profiles: z.partialRecord(z.enum(PROFILE_KEYS), count),
+});
+
+const groupSize = z.number().int().min(MIN_GROUP_SIZE);
+const rankingOf = <T extends z.ZodType>(line: T) =>
+  z.array(line).min(MIN_RANKING_LINES).max(MAX_RANKING_LINES).nullable();
+
+/** `YearRecapSummary.publicData` : catalogue et effectifs d'au moins 5 membres, rien d'autre. */
+export const recapPublicSummarySchema = z.strictObject({
+  version: z.literal(1),
+  totals: z.strictObject({ jerseys: count, countries: z.number().int().nonnegative() }).nullable(),
+  mostAdded: rankingOf(z.strictObject({ jersey: recapJerseySchema, members: groupSize })),
+  topRated: rankingOf(
+    z.strictObject({ jersey: recapJerseySchema, average: z.number().min(0).max(5), ratings: groupSize })
+  ),
+  topClubs: rankingOf(z.strictObject({ clubId: z.string().min(1), name: z.string().min(1), members: groupSize })),
+  topValues: rankingOf(z.strictObject({ jersey: recapJerseySchema, valueEur: z.number().int().nonnegative() })),
 });
 
 export const recapResponseSchema = z.strictObject({

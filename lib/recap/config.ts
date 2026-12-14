@@ -3,6 +3,10 @@ import type { RecapProfileKey } from "@/types/recap";
 /** En dessous, le groupe n'est ni affiché ni publié. */
 export const MIN_GROUP_SIZE = 5;
 
+/** Classements de la page publique : masqués sous 3 lignes, 10 au plus. */
+export const MIN_RANKING_LINES = 3;
+export const MAX_RANKING_LINES = 10;
+
 /** Nombre d'ajouts à partir duquel on compare et on cherche un mois record. */
 export const MIN_ADDED_FOR_COMPARISON = 3;
 

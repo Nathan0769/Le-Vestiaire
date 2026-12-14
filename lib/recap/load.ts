@@ -1,13 +1,14 @@
 import type { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { cutoutUrl, NO_CUTOUTS, type RecapCutouts } from "./cutouts";
+import type { RecapDb } from "./db";
 import { chunk, safeImageUrl } from "./load-helpers";
 import type { RecapJersey, RecapMember } from "./types";
 
 /** Membres chargés par lot, pour ne pas saturer la base au calcul du 1er janvier. */
 export const RECAP_BATCH_SIZE = 50;
 
-const JERSEY_SELECT = {
+export const JERSEY_SELECT = {
   id: true,
   name: true,
   season: true,
@@ -18,7 +19,7 @@ const JERSEY_SELECT = {
 
 type JerseyRow = Prisma.JerseyGetPayload<{ select: typeof JERSEY_SELECT }>;
 
-function toRecapJersey(jersey: JerseyRow, cutouts: RecapCutouts): RecapJersey {
+export function toRecapJersey(jersey: JerseyRow, cutouts: RecapCutouts): RecapJersey {
   return {
     jerseyId: jersey.id,
     name: jersey.name,
@@ -34,11 +35,12 @@ function toRecapJersey(jersey: JerseyRow, cutouts: RecapCutouts): RecapJersey {
 /** Collections et envies, par lots. Comptes bannis exclus. Aucune note, photo, offre ni réservation. */
 export async function loadRecapMembers(
   userIds: string[],
-  cutouts: RecapCutouts = NO_CUTOUTS
+  cutouts: RecapCutouts = NO_CUTOUTS,
+  db: RecapDb = prisma
 ): Promise<RecapMember[]> {
   const members: RecapMember[] = [];
   for (const ids of chunk([...new Set(userIds)], RECAP_BATCH_SIZE)) {
-    const users = await prisma.user.findMany({
+    const users = await db.user.findMany({
       where: { id: { in: ids }, banned: false },
       select: {
         id: true,

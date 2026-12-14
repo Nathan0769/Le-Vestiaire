@@ -1,11 +1,14 @@
 import type { z } from "zod";
 import type { ValuedItem } from "@/lib/market-value/collection-valuation";
-import type { recapInternalSchema, recapJerseySchema } from "./schema";
+import type { recapInternalSchema, recapJerseySchema, recapPublicSummarySchema } from "./schema";
 
 export type RecapJersey = z.infer<typeof recapJerseySchema>;
 
 /** Référence figée au 31 décembre (`YearRecapSummary.internal`), jamais renvoyée. */
 export type RecapInternal = z.infer<typeof recapInternalSchema>;
+
+/** Page « Les maillots de 2026 » (`YearRecapSummary.publicData`). */
+export type RecapPublicSummary = z.infer<typeof recapPublicSummarySchema>;
 
 /** Exemplaire d'une collection, prêt pour le calcul (aucun accès à la base). */
 export interface RecapItem

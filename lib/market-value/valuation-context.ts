@@ -10,13 +10,17 @@ import { typicalPurchasePrice } from "./typical-price";
  * une moyenne qu'un seul faux à 10 € faisait chuter). Cadeaux, box mystère,
  * rééditions et match worn exclus : leur prix ne dit rien du maillot.
  */
-export async function loadValuationContext(jerseyIds: string[], rates: RatesToEur): Promise<ValuationContext> {
+export async function loadValuationContext(
+  jerseyIds: string[],
+  rates: RatesToEur,
+  db: Pick<typeof prisma, "jerseyMarketValue" | "userJersey"> = prisma
+): Promise<ValuationContext> {
   const [marketRows, priceRows] = await Promise.all([
-    prisma.jerseyMarketValue.findMany({
+    db.jerseyMarketValue.findMany({
       where: { jerseyId: { in: jerseyIds } },
       select: { jerseyId: true, baseValue: true, confidence: true, lowValue: true, highValue: true, sourceCounts: true },
     }),
-    prisma.userJersey.findMany({
+    db.userJersey.findMany({
       where: {
         jerseyId: { in: jerseyIds },
         isGift: false,
