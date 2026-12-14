@@ -4014,6 +4014,12 @@
         "national": "Área técnica",
         "autograph": "O túnel"
       }
+    },
+    "teaser": {
+      "title": "A tua temporada 2026, a 4 de janeiro",
+      "add": "Adiciona as tuas camisolas antes do dia 31 para contarem",
+      "wait": "O teu resumo chega dentro de dias",
+      "cta": "Adicionar uma camisola"
     }
   }
 }

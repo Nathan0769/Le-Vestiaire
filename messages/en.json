@@ -4014,6 +4014,12 @@
         "national": "Technical area",
         "autograph": "The tunnel"
       }
+    },
+    "teaser": {
+      "title": "Your 2026 season, on January 4",
+      "add": "Add your shirts before the 31st so they count",
+      "wait": "Your recap is coming in a few days",
+      "cta": "Add a shirt"
     }
   }
 }

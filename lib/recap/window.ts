@@ -38,3 +38,13 @@ export function canPreviewRecap(
   const ids = (previewUserIds ?? "").split(",").map((id) => id.trim()).filter(Boolean);
   return ids.includes(user.id);
 }
+
+/**
+ * Teaser du site avant l'ouverture, pour tous les membres. La date suffit : aucune table
+ * du récap n'est lue. `add` : les ajouts comptent encore. `wait` : du 1er au 3 janvier,
+ * ils ne comptent plus, le texte n'invite donc plus à ajouter.
+ */
+export function recapTeaser(now: Date = new Date()): "add" | "wait" | null {
+  if (recapPhase(now) !== "BEFORE") return null;
+  return now < SEASON_END ? "add" : "wait";
+}

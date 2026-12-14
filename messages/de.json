@@ -4037,6 +4037,12 @@
         "national": "Coachingzone",
         "autograph": "Der Spielertunnel"
       }
+    },
+    "teaser": {
+      "title": "Deine Saison 2026, am 4. Januar",
+      "add": "Füge deine Trikots vor dem 31. hinzu, damit sie zählen",
+      "wait": "Dein Rückblick kommt in ein paar Tagen",
+      "cta": "Trikot hinzufügen"
     }
   }
 }

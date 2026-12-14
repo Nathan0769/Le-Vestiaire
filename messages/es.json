@@ -4014,6 +4014,12 @@
         "national": "Área técnica",
         "autograph": "El túnel"
       }
+    },
+    "teaser": {
+      "title": "Tu temporada 2026, el 4 de enero",
+      "add": "Añade tus camisetas antes del 31 para que cuenten",
+      "wait": "Tu resumen llega en unos días",
+      "cta": "Añadir una camiseta"
     }
   }
 }

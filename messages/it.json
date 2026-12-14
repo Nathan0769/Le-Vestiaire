@@ -4014,6 +4014,12 @@
         "national": "Area tecnica",
         "autograph": "Il tunnel"
       }
+    },
+    "teaser": {
+      "title": "La tua stagione 2026, il 4 gennaio",
+      "add": "Aggiungi le tue maglie prima del 31 per farle contare",
+      "wait": "Il tuo riepilogo arriva tra pochi giorni",
+      "cta": "Aggiungi una maglia"
     }
   }
 }

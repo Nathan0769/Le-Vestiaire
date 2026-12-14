@@ -8,6 +8,7 @@ import {
   isInSeason,
   isRecapVisible,
   recapPhase,
+  recapTeaser,
 } from "@/lib/recap/window";
 
 const before = (d: Date) => new Date(d.getTime() - 1);
@@ -87,5 +88,22 @@ describe("canPreviewRecap", () => {
 
   it.each([undefined, "", " , "])("refuse un membre quand la liste est vide (%j)", (ids) => {
     expect(canPreviewRecap({ id: "", role: null }, ids)).toBe(false);
+  });
+});
+
+describe("recapTeaser", () => {
+  it("invite à ajouter ses maillots jusqu'à la dernière milliseconde de 2026", () => {
+    expect(recapTeaser(new Date("2026-12-19T12:00:00Z"))).toBe("add");
+    expect(recapTeaser(before(SEASON_END))).toBe("add");
+  });
+
+  it("n'invite plus à ajouter du 1er au 3 janvier : ces ajouts ne comptent pas", () => {
+    expect(recapTeaser(SEASON_END)).toBe("wait");
+    expect(recapTeaser(before(RECAP_OPENS_AT))).toBe("wait");
+  });
+
+  it("disparaît à l'ouverture et après la fermeture", () => {
+    expect(recapTeaser(RECAP_OPENS_AT)).toBeNull();
+    expect(recapTeaser(RECAP_CLOSES_AT)).toBeNull();
   });
 });

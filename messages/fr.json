@@ -4019,6 +4019,12 @@
         "national": "Zone technique",
         "autograph": "Le tunnel"
       }
+    },
+    "teaser": {
+      "title": "Ta saison 2026, le 4 janvier",
+      "add": "Ajoute tes maillots avant le 31 pour qu'ils comptent",
+      "wait": "Ton récap arrive dans quelques jours",
+      "cta": "Ajouter un maillot"
     }
   }
 }
