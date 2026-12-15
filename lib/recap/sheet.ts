@@ -51,7 +51,8 @@ export function sheetRows(input: { screen: FinalScreen; kind: RecapKind; t: Tran
   if (s.profile) rows.push({ label: t("Recap.final.profile"), value: t(`Recap.profiles.${s.profile.key}.title`), detail: t(`Recap.match.positions.${s.profile.key}`) });
   if (s.player) {
     const { name, number, count } = s.player;
-    rows.push({ label: t("Recap.final.player"), value: number === null ? name : `${name} ${number}`, detail: `×${count}` });
+    // « 4 maillots », même libellé que le mois record : le « × » d'Anton est trop petit pour se lire.
+    rows.push({ label: t("Recap.final.player"), value: number === null ? name : `${name} ${number}`, detail: t("Recap.final.monthSub", { count }) });
   }
   if (s.era) rows.push({ label: t("Recap.final.era"), value: t("Recap.final.eraValue", { years: s.era.years }), detail: `${s.era.firstYear}-${s.era.lastYear}` });
   if (s.month) rows.push({ label: t("Recap.final.month"), value: monthName(locale, s.month.month), detail: t("Recap.final.monthSub", { count: s.month.count }) });

@@ -17,6 +17,15 @@ describe("sheetRows", () => {
     expect(rows.map((r) => r.value)).toContain("LACAZETTE 10");
   });
 
+  it("joueur : nombre de maillots en toutes lettres, comme le mois record", () => {
+    const rows = sheetRows({ screen: full, kind: "SEASON", t, locale: "fr" });
+    expect(rows.find((r) => r.label === "Recap.final.player")).toEqual({
+      label: "Recap.final.player",
+      value: "LACAZETTE 10",
+      detail: "Recap.final.monthSub(4)",
+    });
+  });
+
   it("joueur masqué : absent, la ligne suivante prend sa place", () => {
     const rows = sheetRows({ screen: { ...full, player: null }, kind: "SEASON", t, locale: "fr" });
     expect(JSON.stringify(rows)).not.toContain("LACAZETTE");
