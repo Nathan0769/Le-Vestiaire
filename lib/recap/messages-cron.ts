@@ -1,0 +1,316 @@
+import { apnsConfigured } from "@/lib/push/apns";
+import prisma from "@/lib/prisma";
+import { reportError } from "@/lib/report-error";
+import {
+  EMAIL_DAILY_CAP,
+  campaignDecision,
+  campaignDoneKey,
+  emailAllowanceToday,
+  openChannels,
+  plannedEmailStart,
+  reminderKey,
+  runRecapCampaign,
+  watchChecks,
+  CAMPAIGN_CHANNELS,
+  type CampaignDecision,
+  type CampaignDeps,
+  type CampaignTotals,
+  type RecapCampaign,
+  type RecapChannel,
+  type RecapRecipient,
+} from "./reminder";
+import { campaignDeps, findRecapRecipients } from "./reminder-send";
+import { resultErrors } from "./run-rules";
+import { RECAP_YEAR } from "./window";
+
+/**
+ * Envois automatiques du récap, décision du 15/12 : e-mails du rappel à 70 par jour jusqu'au 29/12,
+ * push du rappel le 26/12, push « prête » le 4/01. Plusieurs créneaux par jour, chacun reprenant où le
+ * précédent s'est arrêté, puis un contrôle à 15h le dernier jour. Toute anomalie passe par
+ * `reportError`, donc par l'e-mail quotidien des erreurs.
+ */
+
+/** Temps d'envoi d'un créneau : la fonction est coupée à 300 s. */
+export const SEND_BUDGET_MS = 240_000;
+/** L'interrupteur est relu tous les 20 comptes (une requête). */
+const SWITCH_EVERY = 20;
+const KEY_TTL_SECONDS = 60 * 24 * 60 * 60;
+/** Refus de Resend qui valent pour toute la journée : on reprend le lendemain. */
+const QUOTA_STOPS = new Set(["resend:daily_quota_exceeded", "resend:monthly_quota_exceeded"]);
+
+export interface CampaignStore {
+  /** Clés déjà posées parmi celles-ci (un aller-retour par paquet). */
+  claimedAmong(keys: string[]): Promise<Set<string>>;
+  isDone(key: string): Promise<boolean>;
+  markDone(key: string, value: { at: string }): Promise<void>;
+  addTotals(key: string, add: Record<string, number>): Promise<void>;
+  readTotals(key: string): Promise<Record<string, number>>;
+}
+
+export const campaignTotalsKey = (campaign: RecapCampaign, channel: RecapChannel) => `recap:${RECAP_YEAR}:${campaign}:${channel}:totals`;
+/** E-mails du rappel par jour de Resend (UTC), et `<jour>:quota` quand Resend a refusé ce jour-là. */
+export const emailDaysKey = `recap:${RECAP_YEAR}:reminder:email:days`;
+
+const CAMPAIGN_LABELS: Record<RecapCampaign, string> = { reminder: "Rappel du récap", ready: "Push du 4/01" };
+const CHANNEL_LABELS: Record<`${RecapCampaign}:${RecapChannel}`, string> = {
+  "reminder:push": "Rappel push du 26/12",
+  "reminder:email": "Rappel par e-mail",
+  "ready:push": "Push du 4/01",
+  "ready:email": "E-mail du 4/01",
+};
+const context = (campaign: RecapCampaign) => `recap-auto/${campaign}`;
+const sendDay = (now: Date) => now.toISOString().slice(0, 10);
+const isDay = (field: string) => /^\d{4}-\d{2}-\d{2}$/.test(field);
+
+/** Upstash : mêmes identifiants que le reste du site. */
+export function campaignStore(): CampaignStore {
+  const redis = async () => (await import("@/lib/redis")).redis;
+  return {
+    async claimedAmong(keys) {
+      const found = new Set<string>();
+      const client = await redis();
+      for (let i = 0; i < keys.length; i += 200) {
+        const part = keys.slice(i, i + 200);
+        const values = await client.mget<unknown[]>(...part);
+        values.forEach((value, index) => value !== null && found.add(part[index]));
+      }
+      return found;
+    },
+    isDone: async (key) => (await (await redis()).exists(key)) === 1,
+    markDone: async (key, value) => void (await (await redis()).set(key, value, { ex: KEY_TTL_SECONDS })),
+    async addTotals(key, add) {
+      const client = await redis();
+      const pipeline = client.pipeline();
+      for (const [field, n] of Object.entries(add)) pipeline.hincrby(key, field, n);
+      pipeline.expire(key, KEY_TTL_SECONDS);
+      await pipeline.exec();
+    },
+    async readTotals(key) {
+      const values = await (await redis()).hgetall<Record<string, number | string>>(key);
+      return Object.fromEntries(Object.entries(values ?? {}).map(([field, n]) => [field, Number(n)]));
+    },
+  };
+}
+
+const runRow = () => prisma.yearRecapRun.findUnique({ where: { year: RECAP_YEAR } });
+
+/** Comptes qui attendent encore leur message, dans l'ordre d'envoi. */
+async function pendingRecipients(campaign: RecapCampaign, channel: RecapChannel, now: Date, store: CampaignStore): Promise<RecapRecipient[]> {
+  const recipients = await findRecapRecipients(campaign, channel, now);
+  const claimed = await store.claimedAmong(recipients.map((r) => reminderKey(campaign, channel, r.userId)));
+  return recipients.filter((r) => !claimed.has(reminderKey(campaign, channel, r.userId)));
+}
+
+/** Plan des e-mails du jour : combien peuvent partir, d'après ce qui attend et ce qui est parti. */
+async function emailPlanToday(now: Date, store: CampaignStore, pending: number) {
+  const days = await store.readTotals(emailDaysKey);
+  const today = sendDay(now);
+  const started = Object.entries(days).some(([field, n]) => isDay(field) && n > 0);
+  const sentToday = days[today] ?? 0;
+  return {
+    today,
+    quotaHit: (days[`${today}:quota`] ?? 0) > 0,
+    allowance: emailAllowanceToday({ now, pending, started, sentToday }),
+  };
+}
+
+export interface ChannelResult {
+  channel: RecapChannel;
+  done: boolean;
+  sent: number;
+  failed: number;
+  remaining: number;
+  stopped?: string;
+  /** E-mails : rien à envoyer aujourd'hui (départ plus tard, plafond atteint ou quota Resend). */
+  waiting?: boolean;
+}
+
+/** Un créneau du cron. Redis en panne : l'erreur remonte, la route la signale, rien ne part. */
+export async function cronRecapCampaign(
+  campaign: RecapCampaign,
+  options: { now?: Date; deps?: CampaignDeps; store?: CampaignStore; budgetMs?: number } = {}
+): Promise<{ decision: CampaignDecision; channels: ChannelResult[] }> {
+  const now = options.now ?? new Date();
+  const open = openChannels(campaign, now);
+  if (open.length === 0) return { decision: "OUTSIDE_WINDOW", channels: [] };
+
+  const store = options.store ?? campaignStore();
+  const run = await runRow();
+  const recapCount = campaign === "ready" ? await prisma.yearRecap.count({ where: { year: RECAP_YEAR } }) : 0;
+  const decision = campaignDecision(
+    campaign,
+    {
+      approvedAt: run?.approvedAt ?? null,
+      disabled: run?.disabled ?? false,
+      status: run?.status ?? null,
+      errors: resultErrors(run?.result ?? null),
+      recapCount,
+    },
+    now
+  );
+  if (decision !== "SEND") {
+    // Interrupteur coupé à dessein : rien à signaler. Non armé : seulement si un envoi était dû.
+    if (decision !== "DISABLED" && (decision !== "NOT_ARMED" || (await sendWasDue(campaign, open, now, store)))) {
+      await reportError(context(campaign), new Error(`${CAMPAIGN_LABELS[campaign]} bloqué : ${decision}`));
+    }
+    return { decision, channels: [] };
+  }
+
+  const deps = options.deps ?? campaignDeps();
+  const budgetMs = options.budgetMs ?? SEND_BUDGET_MS;
+  // Horloge monotone : `Date` est simulée dans les tests.
+  const start = performance.now();
+  let checks = 0;
+  let switchedOff = false;
+  const outOfTime = () => switchedOff || performance.now() - start >= budgetMs;
+  const keepGoing = async () => {
+    if (outOfTime()) return false;
+    if (++checks % SWITCH_EVERY === 0) switchedOff = (await runRow())?.disabled ?? false;
+    return !switchedOff;
+  };
+
+  const channels: ChannelResult[] = [];
+  for (const channel of open) {
+    const label = CHANNEL_LABELS[`${campaign}:${channel}`];
+    if (channel === "push" && !apnsConfigured()) {
+      await reportError(context(campaign), new Error(`${label} : APNs non configuré, aucun push`));
+      continue;
+    }
+    // Recalculé à chaque créneau : un compte inscrit depuis est servi s'il reste des jours.
+    const pending = await pendingRecipients(campaign, channel, now, store);
+
+    let limit: number | undefined;
+    let channelDeps = deps;
+    let today = "";
+    if (channel === "email") {
+      const plan = await emailPlanToday(now, store, pending.length);
+      if (plan.quotaHit || plan.allowance === 0) {
+        channels.push({ channel, done: pending.length === 0, sent: 0, failed: 0, remaining: pending.length, waiting: true });
+        continue;
+      }
+      today = plan.today;
+      limit = plan.allowance;
+      // Compté à la pose de la clé, avant l'envoi : une fonction coupée ne fait pas dépasser 70.
+      channelDeps = {
+        ...deps,
+        claim: async (key) => {
+          const claimed = await deps.claim(key);
+          if (claimed) await store.addTotals(emailDaysKey, { [today]: 1 });
+          return claimed;
+        },
+        release: async (key) => {
+          await deps.release(key);
+          await store.addTotals(emailDaysKey, { [today]: -1 });
+        },
+      };
+    }
+
+    const totals = await runRecapCampaign({ campaign, channel, mode: "apply", recipients: pending, deps: channelDeps, keepGoing, limit, now });
+    await store.addTotals(campaignTotalsKey(campaign, channel), {
+      sent: totals.sent,
+      failed: totals.failed,
+      removed: totals.devices?.removed ?? 0,
+    });
+    await reportChannel(campaign, channel, totals, store, today);
+
+    const done = !totals.stopped && totals.remaining === 0;
+    if (done) await store.markDone(campaignDoneKey(campaign, channel), { at: now.toISOString() });
+    channels.push({ channel, done, sent: totals.sent, failed: totals.failed, remaining: totals.remaining, stopped: totals.stopped });
+    // Temps écoulé ou interrupteur : le créneau suivant reprend. Un push arrêté (APNs) n'empêche pas les e-mails.
+    if (outOfTime()) break;
+  }
+  return { decision, channels };
+}
+
+async function reportChannel(campaign: RecapCampaign, channel: RecapChannel, totals: CampaignTotals, store: CampaignStore, today: string) {
+  const label = CHANNEL_LABELS[`${campaign}:${channel}`];
+  if (totals.failed > 0) {
+    const codes = Object.entries(totals.errors).map(([code, n]) => `${code} ${n}`).join(", ");
+    await reportError(context(campaign), new Error(`${label} : ${totals.failed} échecs (${codes})`));
+  }
+  if (!totals.stopped) return;
+  if (channel === "email" && QUOTA_STOPS.has(totals.stopped)) {
+    // Plus aucun essai ce jour-là : le compte refusé n'est pas marqué, il part le lendemain.
+    await store.addTotals(emailDaysKey, { [`${today}:quota`]: 1 });
+    await reportError(context(campaign), new Error(`${label} : quota Resend atteint (${totals.stopped}), reprise demain`));
+    return;
+  }
+  await reportError(context(campaign), new Error(`${label} arrêté : ${totals.stopped}`));
+}
+
+/** Non armé : à signaler le jour du push, ou un jour où des e-mails auraient dû partir. */
+async function sendWasDue(campaign: RecapCampaign, open: RecapChannel[], now: Date, store: CampaignStore): Promise<boolean> {
+  if (open.includes("push")) return true;
+  const pending = await pendingRecipients(campaign, "email", now, store);
+  return (await emailPlanToday(now, store, pending.length)).allowance > 0;
+}
+
+/**
+ * Contrôle de 15h, le dernier jour de chaque envoi. Push : il doit être terminé. E-mails : un compte
+ * encore en attente le 29/12 ne recevra pas le rappel.
+ */
+export async function cronRecapWatch(options: { now?: Date; store?: CampaignStore } = {}): Promise<{ missing: string[] }> {
+  const now = options.now ?? new Date();
+  const checks = watchChecks(now);
+  if (checks.length === 0 || (await runRow())?.disabled) return { missing: [] };
+  const store = options.store ?? campaignStore();
+  const missing: string[] = [];
+  for (const { campaign, channel } of checks) {
+    const label = CHANNEL_LABELS[`${campaign}:${channel}`];
+    if (channel === "email") {
+      const pending = (await pendingRecipients(campaign, channel, now, store)).length;
+      if (pending === 0) continue;
+      missing.push(`${campaign}:${channel}`);
+      await reportError("recap-auto/watch", new Error(`${label} : ${pending} comptes non servis le 29/12, dernier jour d'envoi`));
+      continue;
+    }
+    if (await store.isDone(campaignDoneKey(campaign, channel))) continue;
+    missing.push(`${campaign}:${channel}`);
+    await reportError("recap-auto/watch", new Error(`${label} non terminé`));
+  }
+  return { missing };
+}
+
+export interface EmailStatus {
+  /** Comptes qui attendent le rappel par e-mail. */
+  pending: number;
+  /** Jour de départ prévu et surplus qui ne tiendrait pas avant la fin du 29/12. */
+  plan: { day: string; overflow: number } | null;
+  /** E-mails partis par jour. */
+  days: Record<string, number>;
+  cap: number;
+}
+
+export interface CampaignStatus {
+  channels: Partial<Record<`${RecapCampaign}:${RecapChannel}`, { done: boolean; totals: Record<string, number> }>>;
+  email: EmailStatus;
+}
+
+/** État lu par /admin/recap. Null si Redis ou la base ne répondent pas. */
+export async function readCampaignStatus(store: CampaignStore = campaignStore(), now: Date = new Date()): Promise<CampaignStatus | null> {
+  try {
+    const channels: CampaignStatus["channels"] = {};
+    for (const campaign of ["reminder", "ready"] as const) {
+      for (const channel of CAMPAIGN_CHANNELS[campaign]) {
+        channels[`${campaign}:${channel}`] = {
+          done: await store.isDone(campaignDoneKey(campaign, channel)),
+          totals: await store.readTotals(campaignTotalsKey(campaign, channel)),
+        };
+      }
+    }
+    const pending = (await pendingRecipients("reminder", "email", now, store)).length;
+    const days = await store.readTotals(emailDaysKey);
+    const started = Object.entries(days).some(([field, n]) => isDay(field) && n > 0);
+    return {
+      channels,
+      email: {
+        pending,
+        plan: started ? null : plannedEmailStart(pending, now),
+        days: Object.fromEntries(Object.entries(days).filter(([field]) => isDay(field))),
+        cap: EMAIL_DAILY_CAP,
+      },
+    };
+  } catch {
+    return null;
+  }
+}

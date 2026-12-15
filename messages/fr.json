@@ -3839,6 +3839,31 @@
         "f3Text": "Tes maillots se rangent en quelques secondes depuis le catalogue.",
         "cta": "Voir le catalogue"
       }
+    },
+    "recapReminder": {
+      "kicker": "Ta saison 2026, le 4 janvier",
+      "footerReason": "Tu reçois cet e-mail car tu as un compte sur Le Vestiaire.",
+      "season": {
+        "subject": "Ajoute tes cadeaux avant le 31 pour qu'ils comptent",
+        "preview": "Ta saison 2026 arrive le 4 janvier.",
+        "title": "Ajoute tes cadeaux avant le 31",
+        "text": "Le 4 janvier, tu découvriras ta saison 2026 : les maillots ajoutés cette année, ton club et ton profil de collectionneur. Un maillot reçu à Noël compte s'il est dans ta collection avant la fin du 31 décembre.",
+        "cta": "Ajouter un maillot"
+      },
+      "locker": {
+        "subject": "Ajoute un maillot avant le 31 pour avoir ta saison 2026",
+        "preview": "Ta saison 2026 arrive le 4 janvier.",
+        "title": "Ajoute un maillot avant le 31",
+        "text": "Le 4 janvier, chaque membre découvre sa saison 2026. Pour avoir la tienne, il suffit d'un maillot ajouté à ta collection avant la fin du 31 décembre. Sinon, tu découvriras « Ton vestiaire », le portrait de ta collection.",
+        "cta": "Ajouter un maillot"
+      },
+      "empty": {
+        "subject": "Ajoute un maillot avant le 31 pour avoir ta saison 2026",
+        "preview": "Ta saison 2026 arrive le 4 janvier.",
+        "title": "Ajoute un maillot avant le 31 pour avoir ta saison 2026",
+        "text": "Le 4 janvier, chaque membre découvre sa saison 2026. Pour avoir la tienne, ajoute ton premier maillot à ta collection avant la fin du 31 décembre.",
+        "cta": "Ajouter un maillot"
+      }
     }
   },
   "JerseySignupCard": {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildPushMessage, buildWishlistPromoMessage } from "./messages";
+import { buildPushMessage, buildRecapPushMessage, buildWishlistPromoMessage } from "./messages";
 
 describe("buildPushMessage", () => {
   it("construit le message en français", () => {
@@ -63,5 +63,40 @@ describe("buildWishlistPromoMessage", () => {
 
   it("retombe sur le français pour une langue inconnue", () => {
     expect(buildWishlistPromoMessage(2, "10 €", "ja", jersey).title).toBe("Promo sur ta wishlist");
+  });
+});
+
+describe("buildRecapPushMessage", () => {
+  const keys = ["reminderSeason", "reminderLocker", "reminderEmpty", "readySeason", "readyLocker"] as const;
+
+  it("rappelle la date utile, en français par défaut", () => {
+    expect(buildRecapPushMessage("reminderSeason", null)).toEqual({
+      title: "Ta saison 2026, le 4 janvier",
+      body: "Ajoute tes cadeaux avant le 31 pour qu'ils comptent.",
+    });
+    expect(buildRecapPushMessage("reminderEmpty", "ja")).toEqual({
+      title: "Ta saison 2026, le 4 janvier",
+      body: "Ajoute un maillot avant le 31 pour avoir ta saison 2026.",
+    });
+  });
+
+  it.each(["fr", "en", "es", "de", "it", "nl", "pt"])("%s : compte vide, plus de « bilan à débloquer »", (locale) => {
+    const { title, body } = buildRecapPushMessage("reminderEmpty", locale);
+    expect(title).toBe(buildRecapPushMessage("reminderLocker", locale).title);
+    expect(`${title} ${body}`).not.toMatch(/bilan|recap|resumen|Rückblick|riepilogo|overzicht|resumo|unlock|desbloq|freischalt|sblocc|ontgrendel/i);
+  });
+
+  it.each(["fr", "en", "es", "de", "it", "nl", "pt"])("%s : les cinq messages, non vides, sans promotion", (locale) => {
+    for (const key of keys) {
+      const { title, body } = buildRecapPushMessage(key, locale);
+      expect(title.trim()).not.toBe("");
+      expect(body.trim()).not.toBe("");
+      expect(`${title} ${body}`).not.toMatch(/Supporter|€|%/);
+    }
+  });
+
+  it("« Ton vestiaire » a son propre titre le 4/01", () => {
+    expect(buildRecapPushMessage("readyLocker", "fr").title).toBe("Ton vestiaire est prêt");
+    expect(buildRecapPushMessage("readySeason", "fr").title).toBe("Ta saison 2026 est prête");
   });
 });

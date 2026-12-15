@@ -136,3 +136,64 @@ export function buildWishlistPromoMessage(
   const tail = others <= 0 ? "" : others === 1 ? text.othersOne : text.othersMany.replace("{n}", String(others));
   return { title: text.title, body: text.one.replace("{jersey}", jersey).replace("{saving}", saving) + tail };
 }
+
+/** Push du récap « Ta saison 2026 » : rappel du 26/12 (trois messages) et « prête » du 4/01. */
+export type RecapPushKey = "reminderSeason" | "reminderLocker" | "reminderEmpty" | "readySeason" | "readyLocker";
+
+// Le titre rappelle la date utile. Ni promotion ni mention de Supporter (spec récap, §13).
+const RECAP_TEXTS: Record<Locale, Record<RecapPushKey, { title: string; body: string }>> = {
+  fr: {
+    reminderSeason: { title: "Ta saison 2026, le 4 janvier", body: "Ajoute tes cadeaux avant le 31 pour qu'ils comptent." },
+    reminderLocker: { title: "Ta saison 2026, le 4 janvier", body: "Ajoute un maillot avant le 31 pour avoir ta saison 2026." },
+    reminderEmpty: { title: "Ta saison 2026, le 4 janvier", body: "Ajoute un maillot avant le 31 pour avoir ta saison 2026." },
+    readySeason: { title: "Ta saison 2026 est prête", body: "Découvre tes maillots de l'année, ton club et ton profil de collectionneur." },
+    readyLocker: { title: "Ton vestiaire est prêt", body: "Découvre le portrait de ta collection." },
+  },
+  en: {
+    reminderSeason: { title: "Your 2026 season, on January 4", body: "Add your gifts before the 31st so they count." },
+    reminderLocker: { title: "Your 2026 season, on January 4", body: "Add a shirt before the 31st to get your 2026 season." },
+    reminderEmpty: { title: "Your 2026 season, on January 4", body: "Add a shirt before the 31st to get your 2026 season." },
+    readySeason: { title: "Your 2026 season is ready", body: "Discover your shirts of the year, your club and your collector profile." },
+    readyLocker: { title: "Your locker is ready", body: "Discover the portrait of your collection." },
+  },
+  es: {
+    reminderSeason: { title: "Tu temporada 2026, el 4 de enero", body: "Añade tus regalos antes del 31 para que cuenten." },
+    reminderLocker: { title: "Tu temporada 2026, el 4 de enero", body: "Añade una camiseta antes del 31 para tener tu temporada 2026." },
+    reminderEmpty: { title: "Tu temporada 2026, el 4 de enero", body: "Añade una camiseta antes del 31 para tener tu temporada 2026." },
+    readySeason: { title: "Tu temporada 2026 está lista", body: "Descubre tus camisetas del año, tu club y tu perfil de coleccionista." },
+    readyLocker: { title: "Tu vestuario está listo", body: "Descubre el retrato de tu colección." },
+  },
+  de: {
+    reminderSeason: { title: "Deine Saison 2026, am 4. Januar", body: "Füge deine Geschenke vor dem 31. hinzu, damit sie zählen." },
+    reminderLocker: { title: "Deine Saison 2026, am 4. Januar", body: "Füge vor dem 31. ein Trikot hinzu, um deine Saison 2026 zu bekommen." },
+    reminderEmpty: { title: "Deine Saison 2026, am 4. Januar", body: "Füge vor dem 31. ein Trikot hinzu, um deine Saison 2026 zu bekommen." },
+    readySeason: { title: "Deine Saison 2026 ist da", body: "Entdecke deine Trikots des Jahres, deinen Verein und dein Sammlerprofil." },
+    readyLocker: { title: "Deine Kabine ist da", body: "Entdecke das Porträt deiner Sammlung." },
+  },
+  it: {
+    reminderSeason: { title: "La tua stagione 2026, il 4 gennaio", body: "Aggiungi i tuoi regali prima del 31 per farli contare." },
+    reminderLocker: { title: "La tua stagione 2026, il 4 gennaio", body: "Aggiungi una maglia prima del 31 per avere la tua stagione 2026." },
+    reminderEmpty: { title: "La tua stagione 2026, il 4 gennaio", body: "Aggiungi una maglia prima del 31 per avere la tua stagione 2026." },
+    readySeason: { title: "La tua stagione 2026 è pronta", body: "Scopri le tue maglie dell'anno, il tuo club e il tuo profilo da collezionista." },
+    readyLocker: { title: "Il tuo spogliatoio è pronto", body: "Scopri il ritratto della tua collezione." },
+  },
+  nl: {
+    reminderSeason: { title: "Jouw seizoen 2026, op 4 januari", body: "Voeg je cadeaus vóór de 31e toe zodat ze meetellen." },
+    reminderLocker: { title: "Jouw seizoen 2026, op 4 januari", body: "Voeg vóór de 31e een shirt toe om jouw seizoen 2026 te krijgen." },
+    reminderEmpty: { title: "Jouw seizoen 2026, op 4 januari", body: "Voeg vóór de 31e een shirt toe om jouw seizoen 2026 te krijgen." },
+    readySeason: { title: "Jouw seizoen 2026 staat klaar", body: "Ontdek je shirts van het jaar, je club en je verzamelaarsprofiel." },
+    readyLocker: { title: "Jouw kleedkamer staat klaar", body: "Ontdek het portret van je collectie." },
+  },
+  pt: {
+    reminderSeason: { title: "A tua temporada 2026, a 4 de janeiro", body: "Adiciona as tuas prendas antes do dia 31 para contarem." },
+    reminderLocker: { title: "A tua temporada 2026, a 4 de janeiro", body: "Adiciona uma camisola antes do dia 31 para teres a tua temporada 2026." },
+    reminderEmpty: { title: "A tua temporada 2026, a 4 de janeiro", body: "Adiciona uma camisola antes do dia 31 para teres a tua temporada 2026." },
+    readySeason: { title: "A tua temporada 2026 está pronta", body: "Descobre as tuas camisolas do ano, o teu clube e o teu perfil de colecionador." },
+    readyLocker: { title: "O teu balneário está pronto", body: "Descobre o retrato da tua coleção." },
+  },
+};
+
+/** Texte d'un push du récap dans la langue de l'appareil ; langue absente ou inconnue : français. */
+export function buildRecapPushMessage(key: RecapPushKey, locale: string | null | undefined): { title: string; body: string } {
+  return RECAP_TEXTS[locale && isLocale(locale) ? locale : defaultLocale][key];
+}

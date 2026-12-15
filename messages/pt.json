@@ -3834,6 +3834,31 @@
         "f3Text": "As suas camisolas adicionam-se em segundos a partir do catálogo.",
         "cta": "Ver o catálogo"
       }
+    },
+    "recapReminder": {
+      "kicker": "A tua temporada 2026, a 4 de janeiro",
+      "footerReason": "Recebes este e-mail porque tens uma conta no Le Vestiaire.",
+      "season": {
+        "subject": "Adiciona as tuas prendas antes do dia 31 para contarem",
+        "preview": "A tua temporada 2026 chega a 4 de janeiro.",
+        "title": "Adiciona as tuas prendas antes do dia 31",
+        "text": "A 4 de janeiro vais descobrir a tua temporada 2026: as camisolas que adicionaste este ano, o teu clube e o teu perfil de colecionador. Uma camisola recebida no Natal conta se estiver na tua coleção até ao fim do dia 31 de dezembro.",
+        "cta": "Adicionar uma camisola"
+      },
+      "locker": {
+        "subject": "Adiciona uma camisola antes do dia 31 para teres a tua temporada 2026",
+        "preview": "A tua temporada 2026 chega a 4 de janeiro.",
+        "title": "Adiciona uma camisola antes do dia 31",
+        "text": "A 4 de janeiro, cada membro descobre a sua temporada 2026. Para teres a tua, basta uma camisola adicionada à tua coleção até ao fim do dia 31 de dezembro. Caso contrário, vais descobrir «O teu balneário», o retrato da tua coleção.",
+        "cta": "Adicionar uma camisola"
+      },
+      "empty": {
+        "subject": "Adiciona uma camisola antes do dia 31 para teres a tua temporada 2026",
+        "preview": "A tua temporada 2026 chega a 4 de janeiro.",
+        "title": "Adiciona uma camisola antes do dia 31 para teres a tua temporada 2026",
+        "text": "A 4 de janeiro, cada membro descobre a sua temporada 2026. Para teres a tua, adiciona a tua primeira camisola à tua coleção até ao fim do dia 31 de dezembro.",
+        "cta": "Adicionar uma camisola"
+      }
     }
   },
   "JerseySignupCard": {

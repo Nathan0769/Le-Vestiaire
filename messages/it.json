@@ -3834,6 +3834,31 @@
         "f3Text": "Le tue maglie si aggiungono in pochi secondi dal catalogo.",
         "cta": "Vai al catalogo"
       }
+    },
+    "recapReminder": {
+      "kicker": "La tua stagione 2026, il 4 gennaio",
+      "footerReason": "Ricevi questa e-mail perché hai un account su Le Vestiaire.",
+      "season": {
+        "subject": "Aggiungi i tuoi regali prima del 31 per farli contare",
+        "preview": "La tua stagione 2026 arriva il 4 gennaio.",
+        "title": "Aggiungi i tuoi regali prima del 31",
+        "text": "Il 4 gennaio scoprirai la tua stagione 2026: le maglie aggiunte quest'anno, il tuo club e il tuo profilo da collezionista. Una maglia ricevuta a Natale conta se è nella tua collezione entro la fine del 31 dicembre.",
+        "cta": "Aggiungi una maglia"
+      },
+      "locker": {
+        "subject": "Aggiungi una maglia prima del 31 per avere la tua stagione 2026",
+        "preview": "La tua stagione 2026 arriva il 4 gennaio.",
+        "title": "Aggiungi una maglia prima del 31",
+        "text": "Il 4 gennaio ogni membro scopre la sua stagione 2026. Per avere la tua basta una maglia aggiunta alla tua collezione entro la fine del 31 dicembre. Altrimenti scoprirai «Il tuo spogliatoio», il ritratto della tua collezione.",
+        "cta": "Aggiungi una maglia"
+      },
+      "empty": {
+        "subject": "Aggiungi una maglia prima del 31 per avere la tua stagione 2026",
+        "preview": "La tua stagione 2026 arriva il 4 gennaio.",
+        "title": "Aggiungi una maglia prima del 31 per avere la tua stagione 2026",
+        "text": "Il 4 gennaio ogni membro scopre la sua stagione 2026. Per avere la tua, aggiungi la tua prima maglia alla tua collezione entro la fine del 31 dicembre.",
+        "cta": "Aggiungi una maglia"
+      }
     }
   },
   "JerseySignupCard": {

@@ -11,11 +11,20 @@ import type { RecapDb } from "./db";
 import { JERSEY_SELECT, RECAP_BATCH_SIZE, loadRecapMembers, toRecapJersey } from "./load";
 import { chunk } from "./load-helpers";
 import {
+  ARM_DEADLINE,
+  LAST_CATCH_UP_FROM,
+  MAX_ESTIMATED_MS,
+  PRICES_FROM,
   STALE_RUN_MS,
-  approvalBlockers,
+  catchUpDecision,
   cronDecision,
-  type ApprovalBlocker,
+  recapReadiness,
+  rehearsalDecision,
+  resultErrors,
+  wasCutByVercel,
+  type CatchUpDecision,
   type CronDecision,
+  type RehearsalDecision,
 } from "./run-rules";
 import { recapInternalSchema, recapPublicSummarySchema } from "./schema";
 import { buildSummary } from "./summary";
@@ -176,7 +185,6 @@ async function execute(
   const batches = chunk(members.filter((m) => todoIds.has(m.userId) && m.items.length > 0), batchSize);
   batchCount = batches.length;
 
-  let hasReported = false;
   for (const batch of batches) {
     if (await shouldStop()) return finish("STOPPED");
 
@@ -201,10 +209,10 @@ async function execute(
       } catch (error) {
         // Un récap impossible ne prive pas les autres membres du leur.
         totals.errors += 1;
+        // Chaque erreur est signalée (décision du 15/12) ; le digest regroupe les messages identiques.
         // `reportError` écrit en base : une répétition ne laisse l'erreur que dans les logs.
         if (dryRun) console.error("[recap/run member]", error);
-        else if (!hasReported) await reportError("recap/run member", error);
-        hasReported = true;
+        else await reportError("recap/run member", error);
       }
     }
     if (dryRun) continue;
@@ -279,23 +287,103 @@ const commitOnline = () => process.env.VERCEL_GIT_COMMIT_SHA || undefined;
 /** Cron du 1er janvier à 0h05 (Paris). */
 export async function cronYearRecap(): Promise<{ decision: CronDecision } & Partial<RunTotals>> {
   const now = new Date();
-  const commit = commitOnline();
   const run = await prisma.yearRecapRun.findUnique({ where: runKey });
-  const decision = cronDecision(run, now, commit);
+  const decision = cronDecision(run, now);
   if (decision !== "RUN") {
-    // Dans la fenêtre, un refus doit se voir dans /admin/errors et le résumé quotidien.
+    // Dans la fenêtre, un refus doit arriver dans l'e-mail quotidien des erreurs.
     if (decision !== "OUTSIDE_WINDOW" && decision !== "ALREADY_STARTED") {
-      await reportError("recap/run", new Error(`Calcul de 0h05 non lancé : ${decision}`));
+      await reportError("recap-auto/compute", new Error(`Calcul de 0h05 non lancé : ${decision}`));
     }
     return { decision };
   }
   // Réservation en une requête : deux appels simultanés ne lancent qu'un calcul.
   const claimed = await prisma.yearRecapRun.updateMany({
-    where: { ...runKey, approvedAt: { not: null }, disabled: false, startedAt: null, rehearsalCommit: commit },
+    where: { ...runKey, approvedAt: { not: null }, disabled: false, startedAt: null },
     data: { startedAt: now, status: "RUNNING" },
   });
   if (claimed.count !== 1) return { decision: "ALREADY_STARTED" };
   return { decision, ...(await executeClaimed({})) };
+}
+
+/**
+ * Répétition automatique du 31/12 à 23h. Toute répétition qui empêcherait le calcul de 0h05 est
+ * signalée : la reprise de 6h fera alors le calcul.
+ */
+export async function cronRehearseYearRecap(): Promise<{ decision: RehearsalDecision | "BUSY" } & Partial<RunTotals>> {
+  const now = new Date();
+  const context = "recap-auto/rehearsal";
+  const decision = rehearsalDecision(await prisma.yearRecapRun.findUnique({ where: runKey }), now);
+  if (decision !== "RUN") {
+    if (decision === "NOT_ARMED") await reportError(context, new Error("Répétition de 23h non lancée : NOT_ARMED"));
+    return { decision };
+  }
+  const pricesAt = await latestPrices();
+  if (!pricesAt || pricesAt < PRICES_FROM) {
+    await reportError(context, new Error("Répétition de 23h : cotes non mises à jour le 31/12"));
+  }
+  let totals: RunTotals | null;
+  try {
+    totals = await rehearseYearRecap();
+  } catch (error) {
+    await reportError(context, error);
+    return { decision, status: "FAILED" };
+  }
+  if (!totals) {
+    await reportError(context, new Error("Répétition de 23h impossible : un calcul est en cours"));
+    return { decision: "BUSY" };
+  }
+  const blocked = "le calcul de 0h05 ne partira pas (reprise à 6h)";
+  if (totals.errors > 0) {
+    await reportError(context, new Error(`Répétition de 23h : ${totals.errors} erreurs, ${blocked}`));
+  } else if (totals.estimatedMs > MAX_ESTIMATED_MS) {
+    await reportError(context, new Error(`Répétition de 23h : durée estimée ${Math.round(totals.estimatedMs / 1000)} s, ${blocked}`));
+  }
+  return { decision, ...totals };
+}
+
+/**
+ * Reprise automatique des 1/01, 2/01 et 3/01 à 6h : ajoute ce qui manque (membres en erreur compris),
+ * sans rien recalculer. Le dernier jour, un calcul qui ne permet pas le push du 4/01 (inachevé, ou
+ * 1 % d'erreurs ou plus) est signalé.
+ */
+export async function cronCatchUpYearRecap(): Promise<{ decision: CatchUpDecision } & Partial<RunTotals>> {
+  const now = new Date();
+  const context = "recap-auto/catchup";
+  const run = await prisma.yearRecapRun.findUnique({ where: runKey });
+  const decision = catchUpDecision(run, now);
+  if (decision === "NOT_ARMED") await reportError(context, new Error("Reprise de 6h non lancée : NOT_ARMED"));
+  if (decision === "DISABLED" && run?.status !== "DONE") {
+    await reportError(context, new Error("Reprise de 6h non lancée : interrupteur coupé"));
+  }
+  if (decision !== "RUN") return { decision };
+
+  if (wasCutByVercel(run, now)) await reportError(context, new Error("Calcul précédent coupé par Vercel : reprise"));
+  const claimed = await prisma.yearRecapRun.updateMany({
+    where: { ...runKey, approvedAt: { not: null }, disabled: false, ...noCurrentRun(now) },
+    data: { startedAt: now, status: "RUNNING", finishedAt: null },
+  });
+  if (claimed.count !== 1) return { decision: "RUNNING" };
+  const result = await executeClaimed({});
+  if (now >= LAST_CATCH_UP_FROM) {
+    const recapCount = await prisma.yearRecap.count({ where: runKey });
+    const readiness = recapReadiness({ status: result.status, errors: resultErrors(result), recapCount });
+    if (readiness !== "READY") {
+      await reportError(context, new Error(`Dernière reprise automatique : ${readiness}, le push du 4/01 ne partira pas`));
+    }
+  }
+  return { decision, ...result };
+}
+
+/**
+ * Armement des envois automatiques (26/12, 31/12, 1/01 à 3/01, 4/01), une fois pour toutes par
+ * Nathan. Garde la première date. Null après le dernier envoi du 4/01.
+ */
+export async function armYearRecap(): Promise<Date | null> {
+  const now = new Date();
+  if (now >= ARM_DEADLINE) return null;
+  await prisma.yearRecapRun.createMany({ data: [runKey], skipDuplicates: true });
+  await prisma.yearRecapRun.updateMany({ where: { ...runKey, approvedAt: null }, data: { approvedAt: now } });
+  return (await prisma.yearRecapRun.findUniqueOrThrow({ where: runKey, select: { approvedAt: true } })).approvedAt;
 }
 
 /**
@@ -319,47 +407,35 @@ export async function catchUpYearRecap({ recompute = false }: { recompute?: bool
 
 /**
  * Répétition : même calcul, rien n'est écrit hors de ses totaux. Null pendant un calcul et dès
- * l'ouverture. Possible après un calcul : la reprise n'accepte que le code répété, donc un correctif
- * doit l'être. Le cron, lui, ne repart jamais (`startedAt` reste écrit).
+ * l'ouverture. Possible après un calcul : la reprise à la main n'accepte que le code répété, donc un
+ * correctif doit l'être. Le cron de 0h05, lui, ne repart jamais (`startedAt` reste écrit).
+ * L'armement n'est jamais touché.
  */
 export async function rehearseYearRecap(): Promise<RunTotals | null> {
   const now = new Date();
   if (now >= RECAP_OPENS_AT) return null;
-  const reset = { approvedAt: null, rehearsedAt: null, rehearsalCommit: null, rehearsal: Prisma.DbNull };
+  const reset = { rehearsedAt: null, rehearsalCommit: null, rehearsal: Prisma.DbNull };
   await prisma.yearRecapRun.createMany({ data: [runKey], skipDuplicates: true });
-  // Le drapeau tombe avant de commencer : une répétition qui échoue n'en laisse aucun.
+  // L'ancienne répétition tombe avant de commencer : une répétition qui échoue n'en laisse aucune.
   const cleared = await prisma.yearRecapRun.updateMany({ where: { ...runKey, ...noCurrentRun(now) }, data: reset });
   if (cleared.count !== 1) return null;
 
   const totals = await runYearRecap({ dryRun: true });
   await prisma.yearRecapRun.update({
     where: runKey,
-    data: { approvedAt: null, rehearsedAt: new Date(), rehearsalCommit: commitOnline() ?? null, rehearsal: { ...totals } },
+    data: { rehearsedAt: new Date(), rehearsalCommit: commitOnline() ?? null, rehearsal: { ...totals } },
   });
   return totals;
 }
 
 const latestPrices = async () => (await prisma.jerseyMarketValue.aggregate({ _max: { updatedAt: true } }))._max.updatedAt;
 
-/** Pose le drapeau. Renvoie ce qui l'empêche, ou une liste vide. */
-export async function approveYearRecap(): Promise<ApprovalBlocker[]> {
-  const now = new Date();
-  const commit = commitOnline();
-  const run = await prisma.yearRecapRun.findUnique({ where: runKey });
-  const blockers = approvalBlockers(run, { now, commit, pricesAt: await latestPrices() });
-  if (blockers.length > 0 || !run) return blockers;
-  // Même répétition que celle vérifiée, et rien de coupé ni lancé entre-temps.
-  const approved = await prisma.yearRecapRun.updateMany({
-    where: { ...runKey, disabled: false, startedAt: null, rehearsedAt: run.rehearsedAt },
-    data: { approvedAt: now },
-  });
-  return approved.count === 1 ? [] : ["NO_REHEARSAL"];
-}
-
-/** Interrupteur. Couper retire aussi le drapeau ; rétablir ne le remet pas. */
+/**
+ * Interrupteur : coupe tout ce qui est automatique (envois et calcul), relu pendant les envois et
+ * avant chaque lot du calcul. L'armement reste : rétablir relance l'automatique.
+ */
 export async function setYearRecapDisabled(disabled: boolean): Promise<void> {
-  const data = disabled ? { disabled, approvedAt: null } : { disabled };
-  await prisma.yearRecapRun.upsert({ where: runKey, create: { ...runKey, ...data }, update: data });
+  await prisma.yearRecapRun.upsert({ where: runKey, create: { ...runKey, disabled }, update: { disabled } });
 }
 
 /** État affiché par /admin/recap. */
@@ -367,13 +443,11 @@ export async function getYearRecapState() {
   const run = await prisma.yearRecapRun.findUnique({ where: runKey });
   const pricesAt = await latestPrices();
   const kinds = await prisma.yearRecap.groupBy({ by: ["kind"], where: runKey, _count: { _all: true } });
-  const commit = commitOnline();
   const saved = (kind: string) => kinds.find((k) => k.kind === kind)?._count._all ?? 0;
   return {
     run,
     pricesAt,
-    commit: commit ?? null,
-    blockers: approvalBlockers(run, { now: new Date(), commit, pricesAt }),
+    commit: commitOnline() ?? null,
     saved: { season: saved("SEASON"), locker: saved("LOCKER") },
   };
 }

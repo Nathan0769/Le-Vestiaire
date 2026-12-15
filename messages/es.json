@@ -3834,6 +3834,31 @@
         "f3Text": "Tus camisetas se añaden en segundos desde el catálogo.",
         "cta": "Ver el catálogo"
       }
+    },
+    "recapReminder": {
+      "kicker": "Tu temporada 2026, el 4 de enero",
+      "footerReason": "Recibes este correo porque tienes una cuenta en Le Vestiaire.",
+      "season": {
+        "subject": "Añade tus regalos antes del 31 para que cuenten",
+        "preview": "Tu temporada 2026 llega el 4 de enero.",
+        "title": "Añade tus regalos antes del 31",
+        "text": "El 4 de enero descubrirás tu temporada 2026: las camisetas que has añadido este año, tu club y tu perfil de coleccionista. Una camiseta recibida en Navidad cuenta si está en tu colección antes de que termine el 31 de diciembre.",
+        "cta": "Añadir una camiseta"
+      },
+      "locker": {
+        "subject": "Añade una camiseta antes del 31 para tener tu temporada 2026",
+        "preview": "Tu temporada 2026 llega el 4 de enero.",
+        "title": "Añade una camiseta antes del 31",
+        "text": "El 4 de enero, cada miembro descubre su temporada 2026. Para tener la tuya, basta con una camiseta añadida a tu colección antes de que termine el 31 de diciembre. Si no, descubrirás «Tu vestuario», el retrato de tu colección.",
+        "cta": "Añadir una camiseta"
+      },
+      "empty": {
+        "subject": "Añade una camiseta antes del 31 para tener tu temporada 2026",
+        "preview": "Tu temporada 2026 llega el 4 de enero.",
+        "title": "Añade una camiseta antes del 31 para tener tu temporada 2026",
+        "text": "El 4 de enero, cada miembro descubre su temporada 2026. Para tener la tuya, añade tu primera camiseta a tu colección antes de que termine el 31 de diciembre.",
+        "cta": "Añadir una camiseta"
+      }
     }
   },
   "JerseySignupCard": {

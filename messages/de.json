@@ -3857,6 +3857,31 @@
         "f3Text": "Deine Trikots sind in Sekunden aus dem Katalog hinzugefügt.",
         "cta": "Zum Katalog"
       }
+    },
+    "recapReminder": {
+      "kicker": "Deine Saison 2026, am 4. Januar",
+      "footerReason": "Du erhältst diese E-Mail, weil du ein Konto bei Le Vestiaire hast.",
+      "season": {
+        "subject": "Füge deine Geschenke vor dem 31. hinzu, damit sie zählen",
+        "preview": "Deine Saison 2026 kommt am 4. Januar.",
+        "title": "Füge deine Geschenke vor dem 31. hinzu",
+        "text": "Am 4. Januar entdeckst du deine Saison 2026: die Trikots, die du dieses Jahr hinzugefügt hast, deinen Verein und dein Sammlerprofil. Ein Trikot, das du zu Weihnachten bekommen hast, zählt, wenn es bis zum Ende des 31. Dezember in deiner Sammlung ist.",
+        "cta": "Trikot hinzufügen"
+      },
+      "locker": {
+        "subject": "Füge vor dem 31. ein Trikot hinzu, um deine Saison 2026 zu bekommen",
+        "preview": "Deine Saison 2026 kommt am 4. Januar.",
+        "title": "Füge vor dem 31. ein Trikot hinzu",
+        "text": "Am 4. Januar entdeckt jedes Mitglied seine Saison 2026. Für deine reicht ein Trikot, das du bis zum Ende des 31. Dezember zu deiner Sammlung hinzufügst. Sonst entdeckst du „Deine Kabine“, das Porträt deiner Sammlung.",
+        "cta": "Trikot hinzufügen"
+      },
+      "empty": {
+        "subject": "Füge vor dem 31. ein Trikot hinzu, um deine Saison 2026 zu bekommen",
+        "preview": "Deine Saison 2026 kommt am 4. Januar.",
+        "title": "Füge vor dem 31. ein Trikot hinzu, um deine Saison 2026 zu bekommen",
+        "text": "Am 4. Januar entdeckt jedes Mitglied seine Saison 2026. Für deine füge bis zum Ende des 31. Dezember dein erstes Trikot zu deiner Sammlung hinzu.",
+        "cta": "Trikot hinzufügen"
+      }
     }
   },
   "JerseySignupCard": {

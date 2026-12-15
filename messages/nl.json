@@ -3834,6 +3834,31 @@
         "f3Text": "Je shirts voeg je in een paar seconden toe vanuit de catalogus.",
         "cta": "Naar de catalogus"
       }
+    },
+    "recapReminder": {
+      "kicker": "Jouw seizoen 2026, op 4 januari",
+      "footerReason": "Je ontvangt deze e-mail omdat je een account hebt bij Le Vestiaire.",
+      "season": {
+        "subject": "Voeg je cadeaus vóór de 31e toe zodat ze meetellen",
+        "preview": "Jouw seizoen 2026 komt op 4 januari.",
+        "title": "Voeg je cadeaus vóór de 31e toe",
+        "text": "Op 4 januari ontdek je jouw seizoen 2026: de shirts die je dit jaar hebt toegevoegd, je club en je verzamelaarsprofiel. Een shirt dat je met Kerst hebt gekregen telt mee als het vóór het einde van 31 december in je collectie staat.",
+        "cta": "Shirt toevoegen"
+      },
+      "locker": {
+        "subject": "Voeg vóór de 31e een shirt toe om jouw seizoen 2026 te krijgen",
+        "preview": "Jouw seizoen 2026 komt op 4 januari.",
+        "title": "Voeg vóór de 31e een shirt toe",
+        "text": "Op 4 januari ontdekt elk lid zijn seizoen 2026. Voor het jouwe is één shirt genoeg, toegevoegd aan je collectie vóór het einde van 31 december. Anders ontdek je „Jouw kleedkamer”, het portret van je collectie.",
+        "cta": "Shirt toevoegen"
+      },
+      "empty": {
+        "subject": "Voeg vóór de 31e een shirt toe om jouw seizoen 2026 te krijgen",
+        "preview": "Jouw seizoen 2026 komt op 4 januari.",
+        "title": "Voeg vóór de 31e een shirt toe om jouw seizoen 2026 te krijgen",
+        "text": "Op 4 januari ontdekt elk lid zijn seizoen 2026. Voor het jouwe voeg je vóór het einde van 31 december je eerste shirt toe aan je collectie.",
+        "cta": "Shirt toevoegen"
+      }
     }
   },
   "JerseySignupCard": {

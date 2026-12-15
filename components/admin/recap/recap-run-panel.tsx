@@ -15,7 +15,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import type { ApprovalBlocker } from "@/lib/recap/run-rules";
 
 /** Totaux lus en base (JSON) : chaque champ peut manquer si le calcul a planté. */
 export interface RecapTotals {
@@ -32,10 +31,17 @@ export interface RecapTotals {
   rankings?: { mostAdded: number; topRated: number; topClubs: number; topValues: number } | null;
 }
 
+/** État des envois lu dans Redis, null s'il ne répond pas. */
+/** Forme de `readCampaignStatus` (lib/recap/messages-cron.ts). Null si Redis ou la base ne répondent pas. */
+export type MessageStatus = {
+  channels: Record<string, { done: boolean; totals: Record<string, number> } | undefined>;
+  email: { pending: number; plan: { day: string; overflow: number } | null; days: Record<string, number>; cap: number };
+} | null;
+
 export interface RecapRunPanelProps {
   commit: string | null;
   pricesAt: string | null;
-  blockers: ApprovalBlocker[];
+  messages: MessageStatus;
   disabled: boolean;
   approvedAt: string | null;
   rehearsedAt: string | null;
@@ -48,18 +54,6 @@ export interface RecapRunPanelProps {
   saved: { season: number; locker: number };
 }
 
-const BLOCKERS: Record<ApprovalBlocker, string> = {
-  ALREADY_STARTED: "Le calcul a déjà été lancé.",
-  WINDOW_PASSED: "La fenêtre de 0h00 à 1h00 est passée.",
-  DISABLED: "Le calcul est coupé : le rétablir d'abord.",
-  NO_REHEARSAL: "Aucune répétition réussie.",
-  REHEARSAL_TOO_EARLY: "Répétition trop ancienne : la refaire le 31/12 à partir de 19h.",
-  REHEARSAL_ERRORS: "La répétition contient des erreurs.",
-  REHEARSAL_TOO_SLOW: "Durée estimée supérieure à 150 s.",
-  OTHER_COMMIT: "Le site a été déployé depuis la répétition : la refaire.",
-  PRICES_OUTDATED: "Les cotes du 31/12 ne sont pas encore calculées.",
-};
-
 const STATUS: Record<string, string> = {
   RUNNING: "En cours",
   DONE: "Terminé",
@@ -67,36 +61,36 @@ const STATUS: Record<string, string> = {
   STOPPED: "Arrêté par l'interrupteur",
 };
 
-type Action = "rehearse" | "approve" | "cut" | "restore";
+type Action = "rehearse" | "arm" | "cut" | "restore";
 
 const ACTIONS: Record<Action, { path: string; body?: object; title: string; text: string; confirm: string; done: string }> = {
   rehearse: {
     path: "rehearse",
     title: "Lancer la répétition ?",
-    text: "Lecture seule : aucun récap n'est écrit. Une autorisation déjà donnée est retirée.",
+    text: "Facultative : celle du 31/12 à 23h se lance seule. Lecture seule, aucun récap n'est écrit.",
     confirm: "Lancer",
     done: "Répétition terminée",
   },
-  approve: {
-    path: "approve",
-    title: "Autoriser le calcul de 0h05 ?",
-    text: "Le calcul se lancera seul le 1er janvier à 0h05, une seule fois. Ne plus déployer le site ensuite.",
-    confirm: "Autoriser",
-    done: "Calcul de 0h05 autorisé",
+  arm: {
+    path: "arm",
+    title: "Armer les envois automatiques ?",
+    text: "Une seule fois. Le 26/12 le rappel (push et e-mail), le 31/12 la répétition puis le calcul de 0h05, les reprises si besoin, et le 4/01 le push « prête » partiront seuls. Toute anomalie arrive dans l'e-mail quotidien des erreurs. « Couper » arrête tout à tout moment.",
+    confirm: "Armer",
+    done: "Envois automatiques armés",
   },
   cut: {
     path: "disable",
     body: { disabled: true },
-    title: "Couper le calcul ?",
-    text: "Effet immédiat, même pendant le calcul. Les récaps déjà écrits sont gardés et l'autorisation est retirée.",
+    title: "Tout couper ?",
+    text: "Effet immédiat : envois et calcul s'arrêtent, même en cours. Ce qui est parti ou écrit est gardé.",
     confirm: "Couper",
-    done: "Calcul coupé",
+    done: "Automatique coupé",
   },
   restore: {
     path: "disable",
     body: { disabled: false },
-    title: "Rétablir le calcul ?",
-    text: "Rien ne se lance. Il faudra autoriser le calcul à nouveau.",
+    title: "Rétablir l'automatique ?",
+    text: "Les envois et le calcul reprennent à leur prochain créneau, sans nouvel armement.",
     confirm: "Rétablir",
     done: "Interrupteur rétabli",
   },
@@ -105,6 +99,35 @@ const ACTIONS: Record<Action, { path: string; body?: object; title: string; text
 const DATE = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short", timeStyle: "medium" });
 const date = (iso: string | null) => (iso ? DATE.format(new Date(iso)) : "jamais");
 const seconds = (ms?: number) => (ms === undefined ? "-" : `${(ms / 1000).toFixed(1).replace(".", ",")} s`);
+
+const UNKNOWN = "État inconnu (Redis ou la base ne répondent pas)";
+/** « 2026-12-16 » → « 16/12 ». */
+const shortDay = (day: string) => `${day.slice(8, 10)}/${day.slice(5, 7)}`;
+
+function sendStatus(messages: MessageStatus, keys: [string, string][]): string {
+  if (!messages) return UNKNOWN;
+  const parts = keys.map(([key, label]) => {
+    const entry = messages.channels[key];
+    const totals = entry?.totals ?? {};
+    if (!entry || (!entry.done && !totals.sent && !totals.failed)) return `${label} : à venir`;
+    const failed = totals.failed ? `, ${totals.failed} échecs` : "";
+    return `${label} : ${totals.sent ?? 0} envoyés${failed}${entry.done ? "" : " (en cours)"}`;
+  });
+  return parts.join(" ; ");
+}
+
+function emailStatus(messages: MessageStatus): string {
+  if (!messages) return UNKNOWN;
+  const { pending, plan, days, cap } = messages.email;
+  const sent = Object.values(days).reduce((sum, n) => sum + n, 0);
+  if (sent > 0) {
+    const today = Object.keys(days).filter((day) => days[day] > 0).sort().at(-1);
+    return `${sent} envoyés, ${pending} en attente (${cap} par jour ; dernier envoi le ${today ? shortDay(today) : "-"})`;
+  }
+  if (!plan) return "aucun e-mail à envoyer";
+  const overflow = plan.overflow > 0 ? `, ${plan.overflow} ne tiendront pas avant le 29/12` : "";
+  return `${pending} e-mails, départ le ${shortDay(plan.day)} à 10h${overflow}`;
+}
 
 function Lines({ rows }: { rows: [string, string | number | undefined][] }) {
   return (
@@ -120,7 +143,7 @@ function Lines({ rows }: { rows: [string, string | number | undefined][] }) {
 }
 
 export function RecapRunPanel(props: RecapRunPanelProps) {
-  const { rehearsal, result, blockers, disabled, approvedAt, startedAt, saved } = props;
+  const { rehearsal, result, messages, disabled, approvedAt, startedAt, saved } = props;
   const router = useRouter();
   const [asked, setAsked] = useState<Action | null>(null);
   const [running, setRunning] = useState<Action | null>(null);
@@ -146,19 +169,23 @@ export function RecapRunPanel(props: RecapRunPanelProps) {
     }
   }
 
-  const state = props.status
-    ? (STATUS[props.status] ?? props.status)
-    : disabled
-      ? "Coupé : rien ne se lancera"
-      : approvedAt
-        ? "Autorisé : se lancera le 1er janvier à 0h05"
-        : "Non autorisé : rien ne se lancera";
+  const state = disabled
+    ? "Coupé : rien ne part"
+    : approvedAt
+      ? "Armé : tout part seul"
+      : "Non armé : rien ne partira";
+  const computation = props.status
+    ? `${STATUS[props.status] ?? props.status}${props.finishedAt ? ` le ${date(props.finishedAt)}` : ""}`
+    : "à venir";
+  const rehearsalState = props.rehearsedAt && rehearsal
+    ? `faite le ${date(props.rehearsedAt)}, ${rehearsal.errors ?? "?"} erreurs, ${seconds(rehearsal.estimatedMs)} estimées`
+    : "à venir";
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
         <h2 className="text-2xl font-bold">Récap 2026</h2>
-        <p className="text-muted-foreground">Calcul du 1er janvier 2027 à 0h05, heure de Paris</p>
+        <p className="text-muted-foreground">Envois et calcul automatiques, heure de Paris. Intervention seulement sur alerte.</p>
       </div>
 
       <Card>
@@ -171,7 +198,7 @@ export function RecapRunPanel(props: RecapRunPanelProps) {
         <CardContent className="space-y-4">
           <Lines
             rows={[
-              ["Autorisation", date(approvedAt)],
+              ["Armement", date(approvedAt)],
               ["Version en ligne", props.commit?.slice(0, 7) ?? "inconnue"],
               ["Dernières cotes", date(props.pricesAt)],
             ]}
@@ -196,7 +223,35 @@ export function RecapRunPanel(props: RecapRunPanelProps) {
 
       <Card>
         <CardHeader>
-          <CardTitle>1. Répétition</CardTitle>
+          <CardTitle>Calendrier</CardTitle>
+          <CardDescription>Chaque étape part seule si l&apos;automatique est armé et non coupé</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <Lines
+            rows={[
+              ["15/12 au 29/12, 10h : e-mails du rappel", emailStatus(messages)],
+              ["26/12, 10h : push du rappel", sendStatus(messages, [["reminder:push", "push"]])],
+              ["31/12, 23h : répétition", rehearsalState],
+              ["1/01, 0h05 : calcul", computation],
+              ["1/01 au 3/01, 6h : reprise", "seulement si le calcul n'est pas terminé"],
+              ["4/01, 12h : push « prête »", sendStatus(messages, [["ready:push", "push"]])],
+              ["Condition du 4/01", "calcul terminé, erreurs sous 1 % des récaps écrits"],
+              ["26/12, 29/12 et 4/01, 15h : contrôle", "alerte si un envoi n'est pas terminé"],
+            ]}
+          />
+          <Button
+            className="w-full cursor-pointer"
+            disabled={running !== null || approvedAt !== null}
+            onClick={() => setAsked("arm")}
+          >
+            {approvedAt ? `Armé le ${date(approvedAt)}` : "Armer les envois automatiques"}
+          </Button>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Répétition</CardTitle>
           <CardDescription>Même calcul, en lecture seule. Dernière : {date(props.rehearsedAt)}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -230,30 +285,7 @@ export function RecapRunPanel(props: RecapRunPanelProps) {
 
       <Card>
         <CardHeader>
-          <CardTitle>2. Autorisation</CardTitle>
-          <CardDescription>À donner le 31/12 à partir de 19h, après la répétition</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {blockers.length > 0 && (
-            <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-              {blockers.map((b) => (
-                <li key={b}>{BLOCKERS[b]}</li>
-              ))}
-            </ul>
-          )}
-          <Button
-            className="w-full cursor-pointer"
-            disabled={running !== null || blockers.length > 0 || approvedAt !== null}
-            onClick={() => setAsked("approve")}
-          >
-            {approvedAt ? "Calcul de 0h05 autorisé" : "Autoriser le calcul de 0h05"}
-          </Button>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>3. Résultat</CardTitle>
+          <CardTitle>Résultat du calcul</CardTitle>
           <CardDescription>
             {startedAt ? `Lancé : ${date(startedAt)}. Terminé : ${date(props.finishedAt)}` : "Pas encore lancé"}
           </CardDescription>

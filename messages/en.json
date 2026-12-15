@@ -3834,6 +3834,31 @@
         "f3Text": "Your jerseys are added in seconds from the catalogue.",
         "cta": "Browse the catalogue"
       }
+    },
+    "recapReminder": {
+      "kicker": "Your 2026 season, on January 4",
+      "footerReason": "You are receiving this email because you have an account on Le Vestiaire.",
+      "season": {
+        "subject": "Add your gifts before the 31st so they count",
+        "preview": "Your 2026 season arrives on January 4.",
+        "title": "Add your gifts before the 31st",
+        "text": "On January 4, you'll discover your 2026 season: the shirts you added this year, your club and your collector profile. A shirt you got for Christmas counts if it's in your collection by the end of December 31.",
+        "cta": "Add a shirt"
+      },
+      "locker": {
+        "subject": "Add a shirt before the 31st to get your 2026 season",
+        "preview": "Your 2026 season arrives on January 4.",
+        "title": "Add a shirt before the 31st",
+        "text": "On January 4, every member discovers their 2026 season. To get yours, all it takes is one shirt added to your collection by the end of December 31. Otherwise, you'll discover “Your locker”, the portrait of your collection.",
+        "cta": "Add a shirt"
+      },
+      "empty": {
+        "subject": "Add a shirt before the 31st to get your 2026 season",
+        "preview": "Your 2026 season arrives on January 4.",
+        "title": "Add a shirt before the 31st to get your 2026 season",
+        "text": "On January 4, every member discovers their 2026 season. To get yours, add your first shirt to your collection by the end of December 31.",
+        "cta": "Add a shirt"
+      }
     }
   },
   "JerseySignupCard": {
