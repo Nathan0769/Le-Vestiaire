@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { NUMBER } from "./numbers";
 import { parseFontMetrics, type FontMetrics } from "@/lib/og/text-metrics";
 
 // Taille et retours à la ligne des textes des images : jamais coupés, jamais sous la plus petite
@@ -79,9 +80,6 @@ export function fitText(
  */
 export type Piece = { text: string; number: boolean; glue: boolean; bind: boolean };
 
-// Un nombre (milliers séparés par une espace fine ou insécable), suivi ou non de « % » (espace ou non). Pas une saison
-// (« 2001-02 », « 2010/11 ») ni un nombre collé à une lettre.
-const NUMBER = /(?<![\p{L}\d\-/])(?:\d{1,3}(?:[\u00a0\u202f]\d{3})+|\d+)(?:[ \u00a0\u202f]?%)?(?![\p{L}\d\-/])/gu;
 const NBSP = /[\u00a0\u202f]/;
 
 /** Découpe une phrase en mots ; les nombres sont à part, sauf dans les passages `keep` (nom d'un maillot). */

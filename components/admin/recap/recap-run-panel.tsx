@@ -39,6 +39,7 @@ export interface RecapRunPanelProps {
   disabled: boolean;
   approvedAt: string | null;
   rehearsedAt: string | null;
+  rehearsalCommit: string | null;
   rehearsal: RecapTotals | null;
   status: string | null;
   startedAt: string | null;
@@ -202,6 +203,7 @@ export function RecapRunPanel(props: RecapRunPanelProps) {
           {rehearsal && (
             <Lines
               rows={[
+                ["Version répétée", props.rehearsalCommit?.slice(0, 7) ?? "inconnue"],
                 ["Récaps « Ta saison »", rehearsal.season],
                 ["Récaps « Ton vestiaire »", rehearsal.locker],
                 ["Comptes sans maillot", rehearsal.empty],
@@ -218,7 +220,7 @@ export function RecapRunPanel(props: RecapRunPanelProps) {
           )}
           <Button
             className="w-full cursor-pointer"
-            disabled={running !== null || startedAt !== null}
+            disabled={running !== null}
             onClick={() => setAsked("rehearse")}
           >
             {running === "rehearse" ? "Répétition en cours…" : "Lancer la répétition"}

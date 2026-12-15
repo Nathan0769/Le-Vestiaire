@@ -68,6 +68,7 @@ const nextConfig: NextConfig = {
   // Polices des images du récap, lues sur le disque par lib/og/fonts.ts.
   outputFileTracingIncludes: {
     "/api/recap/2026/image": ["./assets/fonts/**"],
+    "/*/bilan/2026/*/image": ["./assets/fonts/**"],
   },
   serverExternalPackages: [
     "puppeteer-core",

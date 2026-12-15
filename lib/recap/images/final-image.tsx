@@ -1,4 +1,5 @@
-import type { RecapKind, RecapScreen } from "@/types/recap";
+import type { RecapKind } from "@/types/recap";
+import { sheetRows, type FinalScreen, type SheetRow } from "../sheet";
 import { fitText, fontMetrics } from "../text-size";
 import { RECAP_YEAR } from "../window";
 import { CHALK, CHALK2, MUTED, clockText } from "./match-parts";
@@ -6,8 +7,6 @@ import { GOLD, IMAGE_HEIGHT, IMAGE_WIDTH, NIGHT, Shirt, WHITE, type ImageTexts, 
 
 // Carte finale du récap, en feuille de match (direction « Jour de match », spec §17), à la première personne.
 // Jamais l'envie, jamais la valeur totale du vestiaire (choix de Nathan, 02/12/2026).
-
-type FinalScreen = Extract<RecapScreen, { type: "final" }>;
 
 export type FinalImageProps = ImageTexts & {
   screen: FinalScreen;
@@ -19,74 +18,30 @@ export type FinalImageProps = ImageTexts & {
   qrDataUri: string;
 };
 
-type Row = { k: string; v: string; sub: string };
-
 const SIDE = 76;
 const INNER = IMAGE_WIDTH - 2 * SIDE;
 const ROW_SIZES = [56, 50, 44, 40, 36];
 const LABEL_SIZE = 36;
 const MIN_DOTS = 60;
 
-function monthName(locale: string, month: number): string {
-  const name = new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(Date.UTC(2026, month - 1, 15));
-  return name.charAt(0).toUpperCase() + name.slice(1);
-}
-
-function jerseyType(t: ImageTexts["t"], type: string): string {
-  try {
-    return t(`JerseyType.${type}`);
-  } catch {
-    return "";
-  }
-}
-
-/** Lignes de la feuille de match : le nombre d'abord, puis au plus 5 lignes. */
-function rows(props: FinalImageProps): Row[] {
-  const { screen: s, kind, t, locale } = props;
-  if (s.single) {
-    const out: Row[] = [
-      { k: t("Recap.final.firstJersey"), v: s.single.jersey.clubName, sub: "" },
-      { k: t("Recap.final.jerseySeason"), v: s.single.jersey.season, sub: jerseyType(t, s.single.jersey.type) },
-    ];
-    if (s.single.addedMonth) out.push({ k: t("Recap.final.addedIn"), v: monthName(locale, s.single.addedMonth), sub: String(RECAP_YEAR) });
-    return out;
-  }
-  const out: Row[] = [
-    {
-      k: t(kind === "LOCKER" ? "Recap.final.lockerCountLabel" : "Recap.final.countLabel"),
-      v: String(s.count),
-      sub: s.topPercent === null || kind === "LOCKER" ? "" : t("Recap.match.final.top", { percent: s.topPercent }),
-    },
-  ];
-  if (s.club) out.push({ k: t("Recap.final.club"), v: s.club.name, sub: t("Recap.screens.club.share", { percent: s.club.sharePercent }) });
-  if (s.profile) out.push({ k: t("Recap.final.profile"), v: t(`Recap.profiles.${s.profile.key}.title`), sub: t(`Recap.match.positions.${s.profile.key}`) });
-  if (s.player && props.showPlayer) {
-    out.push({ k: t("Recap.final.player"), v: s.player.number === null ? s.player.name : `${s.player.name} ${s.player.number}`, sub: `×${s.player.count}` });
-  }
-  if (s.era) out.push({ k: t("Recap.final.era"), v: t("Recap.final.eraValue", { years: s.era.years }), sub: `${s.era.firstYear}-${s.era.lastYear}` });
-  if (s.month) out.push({ k: t("Recap.final.month"), v: monthName(locale, s.month.month), sub: t("Recap.final.monthSub", { count: s.month.count }) });
-  if (s.tour) out.push({ k: t("Recap.final.tour"), v: t("Recap.final.tourClubs", { count: s.tour.clubs }), sub: t("Recap.final.tourLeagues", { count: s.tour.leagues }) });
-  return out.slice(0, 6);
-}
-
 /**
  * Ligne placée à l'avance : valeur et détail sur une ligne, à droite des pointillés. Le détail saute
  * avant que la valeur ne descende sous 36 px.
  */
-function fitRow(row: Row): { k: string; v: string; sub: string; size: number } {
+function fitRow(row: SheetRow): { k: string; v: string; sub: string; size: number } {
   const anton = fontMetrics("anton");
   const bold = fontMetrics("archivoMedium");
-  const room = INNER - bold.width(row.k, LABEL_SIZE) - MIN_DOTS - 36;
-  const v = row.v.toUpperCase();
-  const sub = row.sub ? `· ${row.sub.toUpperCase()}` : "";
+  const room = INNER - bold.width(row.label, LABEL_SIZE) - MIN_DOTS - 36;
+  const v = row.value.toUpperCase();
+  const sub = row.detail ? `· ${row.detail.toUpperCase()}` : "";
   for (const withSub of sub ? [true, false] : [false]) {
     // Avec son détail, une ligne garde au moins 44 px ; sinon le détail saute.
     for (const size of withSub ? ROW_SIZES.filter((z) => z >= 44) : ROW_SIZES) {
       const w = anton.width(v, size) + (withSub ? anton.width(` ${sub}`, size) : 0);
-      if (w <= room) return { k: row.k, v, sub: withSub ? sub : "", size };
+      if (w <= room) return { k: row.label, v, sub: withSub ? sub : "", size };
     }
   }
-  return { k: row.k, v: fitText(v, { font: "anton", width: room, sizes: [36], maxLines: 1 }).lines[0] ?? v, sub: "", size: 36 };
+  return { k: row.label, v: fitText(v, { font: "anton", width: room, sizes: [36], maxLines: 1 }).lines[0] ?? v, sub: "", size: 36 };
 }
 
 function SheetLine({ row }: { row: ReturnType<typeof fitRow> }) {
@@ -155,8 +110,8 @@ export function FinalImage(props: FinalImageProps) {
       </div>
 
       <div style={{ position: "absolute", left: SIDE, top: 960, width: INNER, display: "flex", flexDirection: "column", gap: 8 }}>
-        {rows(props).map((row) => (
-          <SheetLine key={row.k} row={fitRow(row)} />
+        {sheetRows({ screen: { ...screen, player: props.showPlayer ? screen.player : null }, kind, t, locale: props.locale }).map((row) => (
+          <SheetLine key={row.label} row={fitRow(row)} />
         ))}
       </div>
 

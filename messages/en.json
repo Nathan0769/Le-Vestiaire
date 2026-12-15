@@ -4074,6 +4074,62 @@
       "add": "Add your shirts before the 31st so they count",
       "wait": "Your recap is coming in a few days",
       "cta": "Add a shirt"
+    },
+    "viewer": {
+      "close": "Close recap",
+      "skip": "Skip",
+      "previous": "Previous screen",
+      "next": "Next screen",
+      "progress": "Screen {index} of {total}",
+      "share": "Share",
+      "shareTitle": "Share my recap",
+      "showUsername": "Show my username",
+      "showPlayer": "Show my player",
+      "imageAlt": "Image preview",
+      "imageError": "The image couldn't be prepared.",
+      "retry": "Try again",
+      "download": "Download image",
+      "linkTitle": "Public link",
+      "linkExplain": "A page with your team sheet, no amounts. You can remove it at any time.",
+      "linkPreview": "What your visitors will see",
+      "linkCopies": "An image already picked up by a social network may stay there after removal.",
+      "linkLater": "The public link will be available when the recap opens, on January 4.",
+      "linkPrivate": "Your account is private: no public link.",
+      "createLink": "Create link",
+      "updateLink": "Update link",
+      "copyLink": "Copy link",
+      "linkCopied": "Link copied",
+      "removeLink": "Remove link",
+      "linkRemoved": "Link removed",
+      "linkError": "That didn't work. Try again in a moment.",
+      "supporter": "Track my value in 2027 with Supporter"
+    },
+    "page": {
+      "ready": "Your recap is ready",
+      "open": "Open",
+      "empty": "Add a shirt to see your locker",
+      "notReady": "Your recap isn't ready yet",
+      "notReadyText": "Come back a little later.",
+      "closed": "The 2026 recap is over",
+      "closedText": "It was open from January 4 to 31. See you next season.",
+      "error": "The recap couldn't be opened.",
+      "back": "Back to my collection"
+    },
+    "shared": {
+      "seasonTitle": "A 2026 season at Le Vestiaire",
+      "lockerTitle": "A collector's locker",
+      "seasonTitleOf": "@{username}'s 2026 season",
+      "lockerTitleOf": "@{username}'s locker",
+      "description": "A football shirt collection, as a team sheet.",
+      "cta": "And you, what does your season look like?",
+      "open": "See my recap again",
+      "removed": "This recap has been removed"
+    },
+    "express": {
+      "title": "Get your own recap",
+      "text": "Create your free account, add your shirts and discover your locker.",
+      "signUp": "Create my account",
+      "login": "I already have an account"
     }
   }
 }

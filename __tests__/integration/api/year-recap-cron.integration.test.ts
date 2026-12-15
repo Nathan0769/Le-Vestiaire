@@ -166,12 +166,29 @@ describe("répétition", () => {
     expect((await run())?.approvedAt).toBeNull();
   });
 
-  it("refusée une fois le calcul lancé", async () => {
+  it("refusée pendant le calcul, et dès l'ouverture", async () => {
     await approveRun();
     at(MIDNIGHT_FIVE);
-    await cron();
+    await prismaTest.yearRecapRun.update({ where: { year: 2026 }, data: { status: "RUNNING", startedAt: new Date(MIDNIGHT_FIVE) } });
     expect((await rehearse()).status).toBe(409);
+    await prismaTest.yearRecapRun.update({ where: { year: 2026 }, data: { status: "FAILED" } });
+    at("2027-01-04T00:00:00+01:00");
+    expect((await rehearse()).status).toBe(409);
+    expect(await run()).toMatchObject({ rehearsalCommit: "commit-en-ligne" });
+  });
+
+  it.each(["FAILED", "STOPPED", "DONE"])("après %s : nouvelle répétition du code corrigé, sans relancer le cron", async (status) => {
+    await addMember([JUNE]);
+    await approveRun();
+    const startedAt = new Date(MIDNIGHT_FIVE);
+    await prismaTest.yearRecapRun.update({ where: { year: 2026 }, data: { status, startedAt } });
+    at("2027-01-01T00:30:00+01:00");
+    vi.stubEnv("VERCEL_GIT_COMMIT_SHA", "correctif");
+    expect((await rehearse()).status).toBe(200);
+    expect(await run()).toMatchObject({ rehearsalCommit: "correctif", approvedAt: null, status, startedAt });
     expect((await approve()).status).toBe(409);
+    expect(await (await cron()).json()).toEqual({ decision: "ALREADY_STARTED" });
+    expect(await recaps()).toEqual([]);
   });
 });
 

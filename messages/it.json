@@ -4074,6 +4074,62 @@
       "add": "Aggiungi le tue maglie prima del 31 per farle contare",
       "wait": "Il tuo riepilogo arriva tra pochi giorni",
       "cta": "Aggiungi una maglia"
+    },
+    "viewer": {
+      "close": "Chiudi il riepilogo",
+      "skip": "Salta",
+      "previous": "Schermata precedente",
+      "next": "Schermata successiva",
+      "progress": "Schermata {index} di {total}",
+      "share": "Condividi",
+      "shareTitle": "Condividi il mio riepilogo",
+      "showUsername": "Mostra il mio nome utente",
+      "showPlayer": "Mostra il mio giocatore",
+      "imageAlt": "Anteprima dell’immagine",
+      "imageError": "Non è stato possibile preparare l'immagine.",
+      "retry": "Riprova",
+      "download": "Scarica l'immagine",
+      "linkTitle": "Link pubblico",
+      "linkExplain": "Una pagina con la tua distinta, senza importi. Puoi rimuoverla in qualsiasi momento.",
+      "linkPreview": "Cosa vedranno i tuoi visitatori",
+      "linkCopies": "Un'immagine già ripresa da un social può restare lì dopo la rimozione.",
+      "linkLater": "Il link pubblico sarà disponibile all'apertura del riepilogo, il 4 gennaio.",
+      "linkPrivate": "Il tuo account è privato: nessun link pubblico.",
+      "createLink": "Crea il link",
+      "updateLink": "Aggiorna il link",
+      "copyLink": "Copia il link",
+      "linkCopied": "Link copiato",
+      "removeLink": "Rimuovi il link",
+      "linkRemoved": "Link rimosso",
+      "linkError": "Non ha funzionato. Riprova tra un attimo.",
+      "supporter": "Seguire la mia quotazione nel 2027 con Supporter"
+    },
+    "page": {
+      "ready": "Il tuo riepilogo è pronto",
+      "open": "Apri",
+      "empty": "Aggiungi una maglia per vedere il tuo spogliatoio",
+      "notReady": "Il tuo riepilogo non è ancora pronto",
+      "notReadyText": "Torna un po’ più tardi.",
+      "closed": "Il riepilogo 2026 è terminato",
+      "closedText": "È stato aperto dal 4 al 31 gennaio. Alla prossima stagione.",
+      "error": "Non è stato possibile aprire il riepilogo.",
+      "back": "Torna alla mia collezione"
+    },
+    "shared": {
+      "seasonTitle": "Una stagione 2026 su Le Vestiaire",
+      "lockerTitle": "Lo spogliatoio di un collezionista",
+      "seasonTitleOf": "La stagione 2026 di @{username}",
+      "lockerTitleOf": "Lo spogliatoio di @{username}",
+      "description": "Una collezione di maglie da calcio, come una distinta.",
+      "cta": "E tu, qual è il tuo bilancio?",
+      "open": "Rivedi il mio riepilogo",
+      "removed": "Questo riepilogo è stato rimosso"
+    },
+    "express": {
+      "title": "Fai il tuo bilancio",
+      "text": "Crea il tuo account gratuito, aggiungi le tue maglie e scopri il tuo spogliatoio.",
+      "signUp": "Crea il mio account",
+      "login": "Ho già un account"
     }
   }
 }

@@ -4079,6 +4079,62 @@
       "add": "Ajoute tes maillots avant le 31 pour qu'ils comptent",
       "wait": "Ton récap arrive dans quelques jours",
       "cta": "Ajouter un maillot"
+    },
+    "viewer": {
+      "close": "Fermer le récap",
+      "skip": "Passer",
+      "previous": "Écran précédent",
+      "next": "Écran suivant",
+      "progress": "Écran {index} sur {total}",
+      "share": "Partager",
+      "shareTitle": "Partager mon récap",
+      "showUsername": "Afficher mon pseudo",
+      "showPlayer": "Afficher mon joueur",
+      "imageAlt": "Aperçu de l’image",
+      "imageError": "L'image n'a pas pu être préparée.",
+      "retry": "Réessayer",
+      "download": "Télécharger l'image",
+      "linkTitle": "Lien public",
+      "linkExplain": "Une page avec ta feuille de match, sans montant. Tu peux la retirer à tout moment.",
+      "linkPreview": "Ce que verront tes visiteurs",
+      "linkCopies": "Une image déjà reprise par un réseau social peut y rester après le retrait.",
+      "linkLater": "Le lien public sera disponible à l'ouverture du récap, le 4 janvier.",
+      "linkPrivate": "Ton compte est privé : pas de lien public.",
+      "createLink": "Créer le lien",
+      "updateLink": "Mettre à jour le lien",
+      "copyLink": "Copier le lien",
+      "linkCopied": "Lien copié",
+      "removeLink": "Retirer le lien",
+      "linkRemoved": "Lien retiré",
+      "linkError": "Ça n'a pas marché. Réessaie dans un instant.",
+      "supporter": "Suivre ma cote en 2027 avec Supporter"
+    },
+    "page": {
+      "ready": "Ton récap est prêt",
+      "open": "Ouvrir",
+      "empty": "Ajoute un maillot pour voir ton vestiaire",
+      "notReady": "Ton récap n'est pas encore prêt",
+      "notReadyText": "Reviens un peu plus tard.",
+      "closed": "Le récap 2026 est terminé",
+      "closedText": "Il était ouvert du 4 au 31 janvier. Rendez-vous la saison prochaine.",
+      "error": "Le récap n'a pas pu s'ouvrir.",
+      "back": "Retour à ma collection"
+    },
+    "shared": {
+      "seasonTitle": "Une saison 2026 au Vestiaire",
+      "lockerTitle": "Un vestiaire de collectionneur",
+      "seasonTitleOf": "La saison 2026 de @{username}",
+      "lockerTitleOf": "Le vestiaire de @{username}",
+      "description": "Une collection de maillots de foot, en feuille de match.",
+      "cta": "Et toi, quel est ton bilan ?",
+      "open": "Revoir mon récap",
+      "removed": "Ce bilan est retiré"
+    },
+    "express": {
+      "title": "Fais ton bilan",
+      "text": "Crée ton compte gratuit, ajoute tes maillots et découvre ton vestiaire.",
+      "signUp": "Créer mon compte",
+      "login": "J'ai déjà un compte"
     }
   }
 }

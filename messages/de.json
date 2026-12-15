@@ -4097,6 +4097,62 @@
       "add": "Füge deine Trikots vor dem 31. hinzu, damit sie zählen",
       "wait": "Dein Rückblick kommt in ein paar Tagen",
       "cta": "Trikot hinzufügen"
+    },
+    "viewer": {
+      "close": "Rückblick schließen",
+      "skip": "Überspringen",
+      "previous": "Vorheriger Bildschirm",
+      "next": "Nächster Bildschirm",
+      "progress": "Bildschirm {index} von {total}",
+      "share": "Teilen",
+      "shareTitle": "Meinen Rückblick teilen",
+      "showUsername": "Meinen Benutzernamen zeigen",
+      "showPlayer": "Meinen Spieler zeigen",
+      "imageAlt": "Bildvorschau",
+      "imageError": "Das Bild konnte nicht erstellt werden.",
+      "retry": "Erneut versuchen",
+      "download": "Bild herunterladen",
+      "linkTitle": "Öffentlicher Link",
+      "linkExplain": "Eine Seite mit deinem Spielbericht, ohne Beträge. Du kannst sie jederzeit entfernen.",
+      "linkPreview": "Das sehen deine Besucher",
+      "linkCopies": "Ein Bild, das ein soziales Netzwerk schon übernommen hat, kann dort nach dem Entfernen bleiben.",
+      "linkLater": "Der öffentliche Link ist ab dem Start des Rückblicks am 4. Januar verfügbar.",
+      "linkPrivate": "Dein Konto ist privat: kein öffentlicher Link.",
+      "createLink": "Link erstellen",
+      "updateLink": "Link aktualisieren",
+      "copyLink": "Link kopieren",
+      "linkCopied": "Link kopiert",
+      "removeLink": "Link entfernen",
+      "linkRemoved": "Link entfernt",
+      "linkError": "Das hat nicht geklappt. Versuche es gleich noch einmal.",
+      "supporter": "Meinen Marktwert 2027 mit Supporter verfolgen"
+    },
+    "page": {
+      "ready": "Dein Rückblick ist fertig",
+      "open": "Öffnen",
+      "empty": "Füge ein Trikot hinzu, um deine Kabine zu sehen",
+      "notReady": "Dein Rückblick ist noch nicht fertig",
+      "notReadyText": "Schau etwas später wieder vorbei.",
+      "closed": "Der Rückblick 2026 ist beendet",
+      "closedText": "Er war vom 4. bis 31. Januar geöffnet. Bis zur nächsten Saison.",
+      "error": "Der Rückblick konnte nicht geöffnet werden.",
+      "back": "Zurück zu meiner Sammlung"
+    },
+    "shared": {
+      "seasonTitle": "Eine Saison 2026 bei Le Vestiaire",
+      "lockerTitle": "Die Kabine eines Sammlers",
+      "seasonTitleOf": "Die Saison 2026 von @{username}",
+      "lockerTitleOf": "Die Kabine von @{username}",
+      "description": "Eine Fußballtrikot-Sammlung als Spielbericht.",
+      "cta": "Und du, wie sieht deine Bilanz aus?",
+      "open": "Meinen Rückblick erneut ansehen",
+      "removed": "Dieser Rückblick wurde entfernt"
+    },
+    "express": {
+      "title": "Hol dir deine Bilanz",
+      "text": "Erstelle dein kostenloses Konto, füge deine Trikots hinzu und entdecke deine Kabine.",
+      "signUp": "Konto erstellen",
+      "login": "Ich habe schon ein Konto"
     }
   }
 }

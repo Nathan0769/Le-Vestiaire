@@ -18,6 +18,7 @@ export default async function AdminRecapPage() {
       disabled={run?.disabled ?? false}
       approvedAt={iso(run?.approvedAt)}
       rehearsedAt={iso(run?.rehearsedAt)}
+      rehearsalCommit={run?.rehearsalCommit ?? null}
       rehearsal={(run?.rehearsal ?? null) as RecapTotals | null}
       status={run?.status ?? null}
       startedAt={iso(run?.startedAt)}

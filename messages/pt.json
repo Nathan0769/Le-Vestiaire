@@ -4074,6 +4074,62 @@
       "add": "Adiciona as tuas camisolas antes do dia 31 para contarem",
       "wait": "O teu resumo chega dentro de dias",
       "cta": "Adicionar uma camisola"
+    },
+    "viewer": {
+      "close": "Fechar o resumo",
+      "skip": "Saltar",
+      "previous": "Ecrã anterior",
+      "next": "Ecrã seguinte",
+      "progress": "Ecrã {index} de {total}",
+      "share": "Partilhar",
+      "shareTitle": "Partilhar o meu resumo",
+      "showUsername": "Mostrar o meu nome de utilizador",
+      "showPlayer": "Mostrar o meu jogador",
+      "imageAlt": "Pré-visualização da imagem",
+      "imageError": "Não foi possível preparar a imagem.",
+      "retry": "Tentar novamente",
+      "download": "Transferir a imagem",
+      "linkTitle": "Ligação pública",
+      "linkExplain": "Uma página com a tua ficha de jogo, sem valores. Podes retirá-la a qualquer momento.",
+      "linkPreview": "O que os teus visitantes vão ver",
+      "linkCopies": "Uma imagem já copiada por uma rede social pode continuar lá depois de retirares a ligação.",
+      "linkLater": "A ligação pública ficará disponível quando o resumo abrir, a 4 de janeiro.",
+      "linkPrivate": "A tua conta é privada: sem ligação pública.",
+      "createLink": "Criar ligação",
+      "updateLink": "Atualizar a ligação",
+      "copyLink": "Copiar a ligação",
+      "linkCopied": "Ligação copiada",
+      "removeLink": "Retirar a ligação",
+      "linkRemoved": "Ligação retirada",
+      "linkError": "Não funcionou. Tenta novamente dentro de momentos.",
+      "supporter": "Acompanhar a minha cotação em 2027 com Supporter"
+    },
+    "page": {
+      "ready": "O teu resumo está pronto",
+      "open": "Abrir",
+      "empty": "Adiciona uma camisola para veres o teu balneário",
+      "notReady": "O teu resumo ainda não está pronto",
+      "notReadyText": "Volta um pouco mais tarde.",
+      "closed": "O resumo de 2026 terminou",
+      "closedText": "Esteve aberto de 4 a 31 de janeiro. Até à próxima temporada.",
+      "error": "Não foi possível abrir o resumo.",
+      "back": "Voltar à minha coleção"
+    },
+    "shared": {
+      "seasonTitle": "Uma temporada 2026 no Le Vestiaire",
+      "lockerTitle": "O balneário de um colecionador",
+      "seasonTitleOf": "A temporada 2026 de @{username}",
+      "lockerTitleOf": "O balneário de @{username}",
+      "description": "Uma coleção de camisolas de futebol, em ficha de jogo.",
+      "cta": "E tu, qual é o teu balanço?",
+      "open": "Rever o meu resumo",
+      "removed": "Este resumo foi retirado"
+    },
+    "express": {
+      "title": "Faz o teu balanço",
+      "text": "Cria a tua conta gratuita, adiciona as tuas camisolas e descobre o teu balneário.",
+      "signUp": "Criar a minha conta",
+      "login": "Já tenho uma conta"
     }
   }
 }

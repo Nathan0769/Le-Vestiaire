@@ -100,7 +100,7 @@ function publicScreen(s: RecapScreen, v: RecapVisibility): PublicRecapScreen | n
 }
 
 export function toPublicRecap(
-  data: RecapData,
+  data: Pick<RecapData, "kind" | "screens">,
   visibility: RecapVisibility,
   username: string
 ): PublicRecap {

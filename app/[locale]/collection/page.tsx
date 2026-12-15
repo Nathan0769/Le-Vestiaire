@@ -10,7 +10,7 @@ import { getR2PresignedUrl, USER_JERSEY_PHOTOS_BUCKET } from "@/lib/r2-storage";
 import { scopePatchVersionsToClub } from "@/lib/patches/find-active-version";
 import { TopAchievementsBadges } from "@/components/achievements/top-achievements-badges";
 import { maybeCheckAllAchievements } from "@/lib/achievements/check";
-import { RecapTeaser } from "@/components/recap/recap-teaser";
+import { RecapEntry } from "@/components/recap/recap-entry";
 import { pickTopAchievements } from "@/lib/achievements/top-achievements";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -148,7 +148,7 @@ export default async function CollectionPage() {
             </span>
           </div>
 
-          <RecapTeaser variant="card" />
+          <RecapEntry user={user} variant="card" />
 
           <div className="flex flex-col items-center justify-center py-16 text-center">
             <Package className="w-16 h-16 text-muted-foreground/30 mb-6" />
@@ -188,7 +188,7 @@ export default async function CollectionPage() {
           </div>
         </div>
 
-        <RecapTeaser variant="card" />
+        <RecapEntry user={user} variant="card" />
 
         {topAchievements.length > 0 && (
           <div className="bg-card border border-border rounded-lg p-4">

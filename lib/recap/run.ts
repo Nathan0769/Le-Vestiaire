@@ -243,6 +243,15 @@ export async function runYearRecap(options: RunOptions = {}): Promise<RunTotals>
     : execute(prisma, options, rates, cutouts);
 }
 
+/** Aucun calcul en cours : jamais lancé, terminé, ou coupé par Vercel depuis plus de 10 min. */
+const noCurrentRun = (now: Date): Prisma.YearRecapRunWhereInput => ({
+  OR: [
+    { startedAt: null },
+    { status: { not: "RUNNING" } },
+    { startedAt: { lt: new Date(now.getTime() - STALE_RUN_MS) } },
+  ],
+});
+
 const isDisabled = async () =>
   (await prisma.yearRecapRun.findUnique({ where: runKey, select: { disabled: true } }))?.disabled ?? false;
 
@@ -301,27 +310,25 @@ export async function catchUpYearRecap({ recompute = false }: { recompute?: bool
   await prisma.yearRecapRun.createMany({ data: [runKey], skipDuplicates: true });
   if (await isDisabled()) throw new Error("L'interrupteur est coupé : le rétablir dans /admin/recap.");
   const claimed = await prisma.yearRecapRun.updateMany({
-    where: {
-      ...runKey,
-      disabled: false,
-      OR: [
-        { startedAt: null },
-        { status: { not: "RUNNING" } },
-        { startedAt: { lt: new Date(now.getTime() - STALE_RUN_MS) } },
-      ],
-    },
+    where: { ...runKey, disabled: false, ...noCurrentRun(now) },
     data: { startedAt: now, status: "RUNNING", finishedAt: null },
   });
   if (claimed.count !== 1) throw new Error("Un calcul est en cours depuis moins de 10 minutes.");
   return executeClaimed({ recompute });
 }
 
-/** Répétition : même calcul, rien n'est écrit hors de ses totaux. Null si le calcul est déjà lancé. */
+/**
+ * Répétition : même calcul, rien n'est écrit hors de ses totaux. Null pendant un calcul et dès
+ * l'ouverture. Possible après un calcul : la reprise n'accepte que le code répété, donc un correctif
+ * doit l'être. Le cron, lui, ne repart jamais (`startedAt` reste écrit).
+ */
 export async function rehearseYearRecap(): Promise<RunTotals | null> {
+  const now = new Date();
+  if (now >= RECAP_OPENS_AT) return null;
   const reset = { approvedAt: null, rehearsedAt: null, rehearsalCommit: null, rehearsal: Prisma.DbNull };
   await prisma.yearRecapRun.createMany({ data: [runKey], skipDuplicates: true });
   // Le drapeau tombe avant de commencer : une répétition qui échoue n'en laisse aucun.
-  const cleared = await prisma.yearRecapRun.updateMany({ where: { ...runKey, startedAt: null }, data: reset });
+  const cleared = await prisma.yearRecapRun.updateMany({ where: { ...runKey, ...noCurrentRun(now) }, data: reset });
   if (cleared.count !== 1) return null;
 
   const totals = await runYearRecap({ dryRun: true });

@@ -4074,6 +4074,62 @@
       "add": "Añade tus camisetas antes del 31 para que cuenten",
       "wait": "Tu resumen llega en unos días",
       "cta": "Añadir una camiseta"
+    },
+    "viewer": {
+      "close": "Cerrar el resumen",
+      "skip": "Omitir",
+      "previous": "Pantalla anterior",
+      "next": "Pantalla siguiente",
+      "progress": "Pantalla {index} de {total}",
+      "share": "Compartir",
+      "shareTitle": "Compartir mi resumen",
+      "showUsername": "Mostrar mi nombre de usuario",
+      "showPlayer": "Mostrar mi jugador",
+      "imageAlt": "Vista previa de la imagen",
+      "imageError": "No se ha podido preparar la imagen.",
+      "retry": "Reintentar",
+      "download": "Descargar la imagen",
+      "linkTitle": "Enlace público",
+      "linkExplain": "Una página con tu alineación, sin importes. Puedes retirarla cuando quieras.",
+      "linkPreview": "Lo que verán tus visitantes",
+      "linkCopies": "Una imagen ya copiada por una red social puede seguir allí después de retirarla.",
+      "linkLater": "El enlace público estará disponible cuando se abra el resumen, el 4 de enero.",
+      "linkPrivate": "Tu cuenta es privada: sin enlace público.",
+      "createLink": "Crear enlace",
+      "updateLink": "Actualizar el enlace",
+      "copyLink": "Copiar enlace",
+      "linkCopied": "Enlace copiado",
+      "removeLink": "Retirar el enlace",
+      "linkRemoved": "Enlace retirado",
+      "linkError": "No ha funcionado. Inténtalo de nuevo en un momento.",
+      "supporter": "Seguir mi cotización en 2027 con Supporter"
+    },
+    "page": {
+      "ready": "Tu resumen está listo",
+      "open": "Abrir",
+      "empty": "Añade una camiseta para ver tu vestuario",
+      "notReady": "Tu resumen aún no está listo",
+      "notReadyText": "Vuelve un poco más tarde.",
+      "closed": "El resumen 2026 ha terminado",
+      "closedText": "Estuvo abierto del 4 al 31 de enero. Nos vemos la próxima temporada.",
+      "error": "No se ha podido abrir el resumen.",
+      "back": "Volver a mi colección"
+    },
+    "shared": {
+      "seasonTitle": "Una temporada 2026 en Le Vestiaire",
+      "lockerTitle": "El vestuario de un coleccionista",
+      "seasonTitleOf": "La temporada 2026 de @{username}",
+      "lockerTitleOf": "El vestuario de @{username}",
+      "description": "Una colección de camisetas de fútbol, como una alineación.",
+      "cta": "¿Y tú, cuál es tu balance?",
+      "open": "Volver a ver mi resumen",
+      "removed": "Este resumen se ha retirado"
+    },
+    "express": {
+      "title": "Haz tu balance",
+      "text": "Crea tu cuenta gratis, añade tus camisetas y descubre tu vestuario.",
+      "signUp": "Crear mi cuenta",
+      "login": "Ya tengo una cuenta"
     }
   }
 }

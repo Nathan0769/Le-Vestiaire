@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getCurrentUser } from "@/lib/get-current-user";
 import { HeroSection } from "@/components/home/hero-section";
-import { RecapTeaser } from "@/components/recap/recap-teaser";
+import { RecapEntry } from "@/components/recap/recap-entry";
 import { ChristmasBanner } from "@/components/home/christmas-banner";
 import { Snowfall } from "@/components/seasonal/snowfall";
 import { UserStatsSection } from "@/components/home/user-stats-section";
@@ -903,7 +903,7 @@ export default async function HomePage({
       />
       {user && (
         <div className="mx-auto max-w-6xl px-4 pt-6 empty:hidden sm:px-6">
-          <RecapTeaser variant="banner" />
+          <RecapEntry user={user} variant="banner" />
         </div>
       )}
       <ChristmasBanner isLoggedIn={Boolean(user)} />

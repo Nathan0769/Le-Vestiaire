@@ -4074,6 +4074,62 @@
       "add": "Voeg je shirts vóór de 31e toe zodat ze meetellen",
       "wait": "Je overzicht komt over een paar dagen",
       "cta": "Shirt toevoegen"
+    },
+    "viewer": {
+      "close": "Overzicht sluiten",
+      "skip": "Overslaan",
+      "previous": "Vorig scherm",
+      "next": "Volgend scherm",
+      "progress": "Scherm {index} van {total}",
+      "share": "Delen",
+      "shareTitle": "Mijn overzicht delen",
+      "showUsername": "Mijn gebruikersnaam tonen",
+      "showPlayer": "Mijn speler tonen",
+      "imageAlt": "Voorbeeld van de afbeelding",
+      "imageError": "De afbeelding kon niet worden gemaakt.",
+      "retry": "Opnieuw proberen",
+      "download": "Afbeelding downloaden",
+      "linkTitle": "Openbare link",
+      "linkExplain": "Een pagina met je wedstrijdformulier, zonder bedragen. Je kunt hem altijd verwijderen.",
+      "linkPreview": "Wat je bezoekers zien",
+      "linkCopies": "Een afbeelding die al door een sociaal netwerk is overgenomen, kan daar na verwijdering blijven staan.",
+      "linkLater": "De openbare link is beschikbaar zodra het overzicht opengaat, op 4 januari.",
+      "linkPrivate": "Je account is privé: geen openbare link.",
+      "createLink": "Link maken",
+      "updateLink": "Link bijwerken",
+      "copyLink": "Link kopiëren",
+      "linkCopied": "Link gekopieerd",
+      "removeLink": "Link verwijderen",
+      "linkRemoved": "Link verwijderd",
+      "linkError": "Dat is niet gelukt. Probeer het zo nog eens.",
+      "supporter": "Mijn waarde in 2027 volgen met Supporter"
+    },
+    "page": {
+      "ready": "Je overzicht is klaar",
+      "open": "Openen",
+      "empty": "Voeg een shirt toe om je kleedkamer te zien",
+      "notReady": "Je overzicht is nog niet klaar",
+      "notReadyText": "Kom wat later terug.",
+      "closed": "Het overzicht van 2026 is afgelopen",
+      "closedText": "Het was open van 4 tot en met 31 januari. Tot volgend seizoen.",
+      "error": "Het overzicht kon niet worden geopend.",
+      "back": "Terug naar mijn collectie"
+    },
+    "shared": {
+      "seasonTitle": "Een seizoen 2026 bij Le Vestiaire",
+      "lockerTitle": "De kleedkamer van een verzamelaar",
+      "seasonTitleOf": "Het seizoen 2026 van @{username}",
+      "lockerTitleOf": "De kleedkamer van @{username}",
+      "description": "Een voetbalshirtcollectie als wedstrijdformulier.",
+      "cta": "En jij, hoe ziet jouw seizoen eruit?",
+      "open": "Mijn overzicht opnieuw bekijken",
+      "removed": "Dit overzicht is verwijderd"
+    },
+    "express": {
+      "title": "Maak je eigen overzicht",
+      "text": "Maak een gratis account, voeg je shirts toe en ontdek je kleedkamer.",
+      "signUp": "Account maken",
+      "login": "Ik heb al een account"
     }
   }
 }

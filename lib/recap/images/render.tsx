@@ -16,7 +16,7 @@ export type ImageSettings = { showUsername: boolean; showPlayer: boolean };
 
 type Jersey = { jerseyId: string; imageUrl: string; cutoutUrl: string | null };
 
-function jerseysOf(screen: RecapScreen): Jersey[] {
+export function jerseysOf(screen: RecapScreen): Jersey[] {
   switch (screen.type) {
     case "intro":
     case "wish":
@@ -40,7 +40,7 @@ function jerseysOf(screen: RecapScreen): Jersey[] {
  * Détourages seulement : jamais la photo du catalogue dans un cadre blanc (choix de Nathan,
  * 02/12/2026). Ces adresses viennent du récap figé, jamais du client. Une image illisible est absente.
  */
-async function loadImages(jerseys: Jersey[]): Promise<Record<string, RecapImage>> {
+export async function loadImages(jerseys: Jersey[]): Promise<Record<string, RecapImage>> {
   const entries = await Promise.all(
     [...new Map(jerseys.map((j) => [j.jerseyId, j])).values()].map(async (j) => {
       if (!j.cutoutUrl) return null;

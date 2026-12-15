@@ -10,6 +10,6 @@ export async function POST() {
     const totals = await rehearseYearRecap();
     return totals
       ? NextResponse.json(totals)
-      : NextResponse.json({ error: "Le calcul a déjà été lancé" }, { status: 409 });
+      : NextResponse.json({ error: "Un calcul est en cours, ou le récap est déjà ouvert" }, { status: 409 });
   });
 }
