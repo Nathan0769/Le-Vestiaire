@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { prismaTest } from "@/__tests__/helpers/db";
 import { createTestClub, createTestJersey, createTestLeague, createTestUser } from "@/__tests__/helpers/fixtures";
 import { POST as arm } from "@/app/api/admin/recap/arm/route";
+import { POST as testSend } from "@/app/api/admin/recap/test-send/route";
 import { GET as readyCron } from "@/app/api/cron/recap-ready/route";
 import { GET as reminderCron } from "@/app/api/cron/recap-reminder/route";
 import { GET as watchCron } from "@/app/api/cron/recap-watch/route";
@@ -37,6 +38,12 @@ vi.mock("@/lib/redis", () => {
         return "OK";
       },
       del: async (key: string) => Number(keys.delete(key)),
+      incr: async (key: string) => {
+        const next = Number(keys.get(key) ?? 0) + 1;
+        keys.set(key, next);
+        return next;
+      },
+      expire: async () => 1,
       exists: async (key: string) => Number(keys.has(key)),
       mget: async (...list: string[]) => list.map((key) => keys.get(key) ?? null),
       hgetall: async (key: string) => (hashes.has(key) ? Object.fromEntries(hashes.get(key)!) : null),
@@ -220,5 +227,44 @@ describe("chaîne complète, du 15/12 au 4/01", () => {
       "recap-auto/reminder",
       "recap-auto/watch",
     ]);
+  });
+});
+
+describe("bouton « Envoyer un essai sur mon compte »", () => {
+  it("sur le seul compte du superadmin, sans marquer personne ni entamer les e-mails du jour ; 3 essais par jour", async () => {
+    const people = await members();
+    const admin = await createTestUser({ role: "superadmin", email: "admin@example.com", emailMarketing: false });
+    await prismaTest.pushToken.create({ data: { userId: admin.id, token: "tok-admin", platform: "ios", environment: "production", locale: "fr" } });
+    vi.mocked(requireRole).mockResolvedValue({ error: null, session: { user: { id: admin.id } } } as never);
+    await armOn15th();
+
+    at("2026-12-15T21:00:00+01:00");
+    const response = await testSend();
+    expect(response.status).toBe(200);
+    expect((await response.json()).results.every((r: { sent: boolean }) => r.sent)).toBe(true);
+    expect(sentMails().map(([mail]) => mail.to)).toEqual(["admin@example.com", "admin@example.com", "admin@example.com"]);
+    expect(sentMails().every((call) => call[1] === undefined)).toBe(true);
+    expect(sentPushes().map(([token]) => token)).toEqual(["tok-admin", "tok-admin"]);
+    expect([...memory.keys.keys()].filter((key) => key.startsWith("recap:2026:reminder:") || key.startsWith("recap:2026:ready:"))).toEqual([]);
+    expect(memory.hashes.size).toBe(0);
+
+    // Le vrai rappel part ensuite normalement (ici le 29/12, départ calculé pour 3 comptes).
+    vi.mocked(resend.emails.send).mockClear();
+    await tick(reminderCron, "2026-12-29T10:00:00+01:00");
+    expect(sentMails().map(([mail]) => mail.to)).toContain(people.saison.email);
+    expect(reportError).not.toHaveBeenCalled();
+
+    at("2026-12-15T21:05:00+01:00");
+    expect((await testSend()).status).toBe(200);
+    expect((await testSend()).status).toBe(200);
+    expect((await testSend()).status).toBe(429);
+  });
+
+  it("réservé au superadmin, vérifié côté serveur", async () => {
+    vi.mocked(requireRole).mockResolvedValue({ error: new Response(null, { status: 403 }), session: null } as never);
+    expect((await testSend()).status).toBe(403);
+    expect(requireRole).toHaveBeenLastCalledWith(["superadmin"]);
+    expect(sentMails()).toHaveLength(0);
+    expect(sentPushes()).toHaveLength(0);
   });
 });

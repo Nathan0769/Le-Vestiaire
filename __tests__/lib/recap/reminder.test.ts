@@ -6,6 +6,9 @@ import {
   reminderKey,
   reminderMessageFor,
   EMAIL_DAILY_CAP,
+  EMAIL_DAILY_MAX,
+  FAILURE_STREAK_STOP,
+  TransientSendError,
   emailAllowanceToday,
   openChannels,
   plannedEmailStart,
@@ -141,14 +144,32 @@ describe("emailAllowanceToday : 70 e-mails par jour, départ calculé pour finir
     expect(emailAllowanceToday({ now: at("2026-12-20"), pending: 500, started: true, sentToday: 70 })).toBe(0);
   });
 
-  it("dernier jour : tout ce qui peut partir ; hors des jours d'envoi : rien", () => {
-    expect(emailAllowanceToday({ now: at("2026-12-29"), pending: 500, started: false, sentToday: 0 })).toBe(70);
+  it("dernier jour : tout ce qui peut partir, 80 au plus ; hors des jours d'envoi : rien", () => {
+    expect(emailAllowanceToday({ now: at("2026-12-29"), pending: 500, started: false, sentToday: 0 })).toBe(80);
     expect(emailAllowanceToday({ now: at("2026-12-30"), pending: 500, started: true, sentToday: 0 })).toBe(0);
     expect(emailAllowanceToday({ now: at("2026-12-14"), pending: 5000, started: false, sentToday: 0 })).toBe(0);
   });
 
   it("le plafond est une constante : 70", () => {
     expect(EMAIL_DAILY_CAP).toBe(70);
+  });
+
+  it("volume qui ne tient plus en 70 par jour : ce qu'il faut pour finir le 29/12, 80 au plus", () => {
+    expect(EMAIL_DAILY_MAX).toBe(80);
+    // 16/12 : 14 jours d'envoi. 1 050 / 14 = 75.
+    expect(emailAllowanceToday({ now: at("2026-12-16"), pending: 1050, started: false, sentToday: 0 })).toBe(75);
+    // Armé le 17/12 : 980 / 13 = 75,4.
+    expect(emailAllowanceToday({ now: at("2026-12-17"), pending: 980, started: false, sentToday: 0 })).toBe(76);
+    // Armé le 18/12 : 980 / 12 = 81,7, plafonné à 80.
+    expect(emailAllowanceToday({ now: at("2026-12-18"), pending: 980, started: false, sentToday: 0 })).toBe(80);
+  });
+
+  it("nouveaux inscrits en cours de route : le rythme monte, sans dépasser 80 sur la journée", () => {
+    // 20/12 : 10 jours restent, 720 en attente.
+    expect(emailAllowanceToday({ now: at("2026-12-20"), pending: 720, started: true, sentToday: 0 })).toBe(72);
+    // Second créneau : 72 déjà partis, la cible du jour ne bouge pas.
+    expect(emailAllowanceToday({ now: at("2026-12-20"), pending: 648, started: true, sentToday: 72 })).toBe(0);
+    expect(emailAllowanceToday({ now: at("2026-12-29"), pending: 200, started: true, sentToday: 60 })).toBe(20);
   });
 });
 
@@ -159,8 +180,14 @@ describe("plannedEmailStart : jour de départ prévu, pour /admin/recap", () => 
     expect(plannedEmailStart(980, afternoon)).toEqual({ day: "2026-12-16", overflow: 0 });
   });
 
-  it("plus que les jours restants : départ au plus tôt, le surplus est annoncé", () => {
-    expect(plannedEmailStart(1000, afternoon)).toEqual({ day: "2026-12-16", overflow: 20 });
+  it("plus que 70 par jour : départ au plus tôt, jusqu'à 80 par jour, le surplus au-delà est annoncé", () => {
+    expect(plannedEmailStart(1000, afternoon)).toEqual({ day: "2026-12-16", overflow: 0 });
+    expect(plannedEmailStart(1200, afternoon)).toEqual({ day: "2026-12-16", overflow: 80 });
+  });
+
+  it("armé après le créneau du 16/12 : départ le 17/12, 980 tiennent encore", () => {
+    expect(plannedEmailStart(980, new Date("2026-12-16T14:00:00+01:00"))).toEqual({ day: "2026-12-17", overflow: 0 });
+    expect(plannedEmailStart(980, new Date("2026-12-17T14:00:00+01:00"))).toEqual({ day: "2026-12-18", overflow: 20 });
   });
 
   it("peu d'e-mails : départ tardif", () => {
@@ -401,6 +428,51 @@ describe("runRecapCampaign", () => {
     });
     expect(totals).toMatchObject({ sent: 2, remaining: 1 });
     expect(deps.sendEmail).toHaveBeenCalledTimes(2);
+  });
+
+  const fiveMails = () => ["a", "b", "c", "d", "e"].map((id) => mailRecipient(id));
+  const passing = () => new TransientSendError("resend:application_error");
+
+  it("e-mails : trois échecs passagers de suite (Resend en panne) : arrêt, les trois comptes ne sont pas marqués", async () => {
+    const deps = fakeDeps({ sendEmail: vi.fn(async () => { throw passing(); }) });
+    const totals = await runRecapCampaign({ campaign: "reminder", channel: "email", mode: "apply", recipients: fiveMails(), deps });
+    expect(totals).toMatchObject({ sent: 0, failed: 0, remaining: 5, stopped: "resend:3 échecs de suite" });
+    expect(totals.errors).toEqual({ "resend:application_error": 3 });
+    expect(deps.sendEmail).toHaveBeenCalledTimes(3);
+    for (const id of ["a", "b", "c"]) expect(deps.release).toHaveBeenCalledWith(reminderKey("reminder", "email", id));
+    // Libérés : un créneau suivant les reprend.
+    expect(await deps.claim(reminderKey("reminder", "email", "a"))).toBe(true);
+    expect(FAILURE_STREAK_STOP).toBe(3);
+  });
+
+  it("e-mails : un succès remet le compte des échecs passagers à zéro", async () => {
+    let calls = 0;
+    const deps = fakeDeps({
+      sendEmail: vi.fn(async () => {
+        if (++calls !== 3) throw passing();
+      }),
+    });
+    const totals = await runRecapCampaign({ campaign: "reminder", channel: "email", mode: "apply", recipients: fiveMails(), deps });
+    expect(totals).toMatchObject({ sent: 1, failed: 4, remaining: 0 });
+    expect(totals.stopped).toBeUndefined();
+    expect(deps.release).not.toHaveBeenCalled();
+  });
+
+  it("e-mails : adresses refusées une à une (4xx) : échecs du compte, gardés, sans arrêt", async () => {
+    const deps = fakeDeps({ sendEmail: vi.fn(async () => { throw new Error("resend:validation_error"); }) });
+    const totals = await runRecapCampaign({ campaign: "reminder", channel: "email", mode: "apply", recipients: fiveMails(), deps });
+    expect(totals).toMatchObject({ sent: 0, failed: 5, remaining: 0 });
+    expect(totals.stopped).toBeUndefined();
+    expect(deps.release).not.toHaveBeenCalled();
+  });
+
+  it("essai : sans clé d'idempotence, plusieurs messages de suite sur le même compte partent tous", async () => {
+    const deps = fakeDeps();
+    for (const message of ["season", "locker", "empty"] as const) {
+      await runRecapCampaign({ campaign: "reminder", channel: "email", mode: "test", recipients: [mailRecipient("a", message)], deps });
+    }
+    expect(vi.mocked(deps.sendEmail).mock.calls.map((call) => call[2])).toEqual([undefined, undefined, undefined]);
+    expect(deps.claim).not.toHaveBeenCalled();
   });
 
   it("refuse un e-mail le 4/01 (push seulement)", async () => {

@@ -1,7 +1,8 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { prismaTest } from "@/__tests__/helpers/db";
 import { createTestClub, createTestJersey, createTestLeague, createTestUser } from "@/__tests__/helpers/fixtures";
-import { findRecapRecipients, findTestRecipient } from "@/lib/recap/reminder-send";
+import type { CampaignDeps } from "@/lib/recap/reminder";
+import { findRecapRecipients, findTestRecipient, sendRecapTestMessages } from "@/lib/recap/reminder-send";
 import "@/__tests__/setup.integration";
 
 const SEND = new Date("2026-12-26T10:00:00+01:00");
@@ -95,5 +96,48 @@ describe("findTestRecipient", () => {
 
   it("compte inconnu : rien", async () => {
     expect(await findTestRecipient({ who: "personne@example.com", campaign: "reminder", channel: "email", now: SEND })).toBeNull();
+  });
+});
+
+describe("sendRecapTestMessages : bouton « Envoyer un essai sur mon compte »", () => {
+  const fakeDeps = (): CampaignDeps => ({
+    claim: vi.fn(async () => true),
+    release: vi.fn(async () => undefined),
+    sendEmail: vi.fn(async () => undefined),
+    sendPush: vi.fn(async () => ({ ok: true, invalid: false, status: 200 })),
+    removeTokens: vi.fn(async () => undefined),
+    pause: vi.fn(async () => undefined),
+  });
+
+  it("3 e-mails du rappel et 2 push (26/12, 4/01) sur ce seul compte, sans marquer personne", async () => {
+    const admin = await createTestUser({ role: "superadmin", emailMarketing: false, notificationsEnabled: false });
+    const other = await createTestUser();
+    await device(admin.id, "tok-admin", "fr");
+    await device(other.id, "tok-other", "fr");
+    const deps = fakeDeps();
+
+    const results = await sendRecapTestMessages({ userId: admin.id, now: new Date("2026-12-15T21:00:00+01:00"), deps });
+
+    expect(results.map((r) => [r.label, r.sent])).toEqual([
+      ["E-mail « Ta saison »", true],
+      ["E-mail « Ton vestiaire »", true],
+      ["E-mail compte vide", true],
+      ["Push du 26/12", true],
+      ["Push du 4/01", true],
+    ]);
+    const mails = vi.mocked(deps.sendEmail).mock.calls;
+    expect(mails.map((call) => call[0])).toEqual([admin.email, admin.email, admin.email]);
+    // Sans clé d'idempotence : les trois partent, et le vrai rappel du jour n'est pas bloqué par Resend.
+    expect(mails.map((call) => call[2])).toEqual([undefined, undefined, undefined]);
+    expect(vi.mocked(deps.sendPush).mock.calls.map((call) => call[0])).toEqual(["tok-admin", "tok-admin"]);
+    expect(deps.claim).not.toHaveBeenCalled();
+    expect(deps.release).not.toHaveBeenCalled();
+  });
+
+  it("sans appareil iOS : les push sont signalés, les e-mails partent", async () => {
+    const admin = await createTestUser({ role: "superadmin" });
+    const results = await sendRecapTestMessages({ userId: admin.id, now: new Date("2026-12-15T21:00:00+01:00"), deps: fakeDeps() });
+    expect(results.filter((r) => r.sent)).toHaveLength(3);
+    expect(results.at(-1)).toMatchObject({ label: "Push du 4/01", sent: false, detail: "aucun appareil iOS" });
   });
 });

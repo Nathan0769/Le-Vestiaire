@@ -6,8 +6,10 @@ import { ageInDays } from "@/lib/reminders";
 import {
   CampaignStop,
   CLAIM_TTL_SECONDS,
+  TransientSendError,
   emptyReminderToday,
   reminderMessageFor,
+  runRecapCampaign,
   type CampaignDeps,
   type RecapCampaign,
   type RecapChannel,
@@ -87,11 +89,13 @@ export async function findRecapRecipients(campaign: RecapCampaign, channel: Reca
 }
 
 /**
- * Compte d'un essai : `superadmin` ou une adresse. Les accords (e-mails, notifications) ne sont pas
- * vérifiés : c'est un essai demandé par ce compte. Message et langue peuvent être forcés.
+ * Compte d'un essai : `superadmin`, une adresse ou un id (`userId`, prioritaire). Les accords (e-mails,
+ * notifications) ne sont pas vérifiés : c'est un essai demandé par ce compte. Message et langue peuvent
+ * être forcés.
  */
 export async function findTestRecipient(input: {
   who: string;
+  userId?: string;
   campaign: RecapCampaign;
   channel: RecapChannel;
   now: Date;
@@ -99,7 +103,7 @@ export async function findTestRecipient(input: {
   locale?: Locale;
 }): Promise<RecapRecipient | null> {
   const user = await prisma.user.findFirst({
-    where: input.who === "superadmin" ? { role: "superadmin" } : { email: input.who },
+    where: input.userId ? { id: input.userId } : input.who === "superadmin" ? { role: "superadmin" } : { email: input.who },
     select: { ...USER_SELECT, yearRecaps: { where: { year: RECAP_YEAR }, select: { kind: true } } },
   });
   if (!user) return null;
@@ -110,6 +114,44 @@ export async function findTestRecipient(input: {
     message = reminderMessageFor({ jerseyCount: user._count.collection, addedInSeason: added.get(user.id) ?? 0 });
   }
   return toRecipient(user, message, input.locale);
+}
+
+const TEST_SENDS: { label: string; campaign: RecapCampaign; channel: RecapChannel; message?: RecapReminderMessage }[] = [
+  { label: "E-mail « Ta saison »", campaign: "reminder", channel: "email", message: "season" },
+  { label: "E-mail « Ton vestiaire »", campaign: "reminder", channel: "email", message: "locker" },
+  { label: "E-mail compte vide", campaign: "reminder", channel: "email", message: "empty" },
+  // Push : le message de ce compte, comme le jour J.
+  { label: "Push du 26/12", campaign: "reminder", channel: "push" },
+  { label: "Push du 4/01", campaign: "ready", channel: "push" },
+];
+
+/**
+ * Essai depuis /admin/recap, sur le seul compte `userId`, avec la clé d'API de la prod. Mode `test` :
+ * aucune clé anti-doublon posée (personne n'est marqué), hors du compteur du jour, sans clé
+ * d'idempotence Resend.
+ */
+export async function sendRecapTestMessages(input: {
+  userId: string;
+  now: Date;
+  deps?: CampaignDeps;
+}): Promise<{ label: string; sent: boolean; detail: string }[]> {
+  const deps = input.deps ?? campaignDeps();
+  const results: { label: string; sent: boolean; detail: string }[] = [];
+  for (const send of TEST_SENDS) {
+    const recipient = await findTestRecipient({ who: "", userId: input.userId, ...send, now: input.now });
+    if (!recipient) throw new Error("compte de l'essai introuvable");
+    if (send.channel === "push" && recipient.devices.length === 0) {
+      results.push({ label: send.label, sent: false, detail: "aucun appareil iOS" });
+      continue;
+    }
+    const totals = await runRecapCampaign({ ...send, mode: "test", recipients: [recipient], deps, now: input.now });
+    const codes = Object.entries(totals.errors).map(([code, n]) => (n > 1 ? `${code} ×${n}` : code));
+    if (totals.stopped) codes.unshift(totals.stopped);
+    const sent = totals.sent > 0;
+    const devices = totals.devices ? `${totals.devices.sent} appareil${totals.devices.sent > 1 ? "s" : ""}` : "envoyé";
+    results.push({ label: send.label, sent, detail: [sent ? devices : "échec", ...codes].join(", ") });
+  }
+  return results;
 }
 
 /** Rien n'est parti, et les envois suivants échoueraient aussi : arrêt de la campagne. */
@@ -148,7 +190,7 @@ export function campaignDeps(): CampaignDeps {
             html: mail.html,
             headers: { "List-Unsubscribe": `<${mail.unsubscribeUrl}>` },
           },
-          { idempotencyKey }
+          idempotencyKey ? { idempotencyKey } : undefined
         );
         if (!error) return;
         const code = error.name ?? "erreur";
@@ -160,6 +202,10 @@ export function campaignDeps(): CampaignDeps {
           throw new CampaignStop("resend:rate_limit_exceeded");
         }
         if (RESEND_STOP_CODES.has(code)) throw new CampaignStop(`resend:${code}`);
+        // Clé ou compte refusés : Resend peut renvoyer `validation_error` avec un 401 (constaté le 15/12).
+        if (error.statusCode === 401 || error.statusCode === 403) throw new CampaignStop(`resend:${code} ${error.statusCode}`);
+        // 5xx ou réseau (sans statut) : l'adresse n'y est pour rien.
+        if (error.statusCode === null || error.statusCode === undefined || error.statusCode >= 500) throw new TransientSendError(`resend:${code}`);
         throw new Error(`resend:${code}`);
       }
     },

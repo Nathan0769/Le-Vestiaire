@@ -35,7 +35,7 @@ export interface RecapTotals {
 /** Forme de `readCampaignStatus` (lib/recap/messages-cron.ts). Null si Redis ou la base ne répondent pas. */
 export type MessageStatus = {
   channels: Record<string, { done: boolean; totals: Record<string, number> } | undefined>;
-  email: { pending: number; plan: { day: string; overflow: number } | null; days: Record<string, number>; cap: number };
+  email: { pending: number; plan: { day: string; overflow: number } | null; days: Record<string, number>; cap: number; max: number };
 } | null;
 
 export interface RecapRunPanelProps {
@@ -74,7 +74,7 @@ const ACTIONS: Record<Action, { path: string; body?: object; title: string; text
   arm: {
     path: "arm",
     title: "Armer les envois automatiques ?",
-    text: "Une seule fois. Le 26/12 le rappel (push et e-mail), le 31/12 la répétition puis le calcul de 0h05, les reprises si besoin, et le 4/01 le push « prête » partiront seuls. Toute anomalie arrive dans l'e-mail quotidien des erreurs. « Couper » arrête tout à tout moment.",
+    text: "Une seule fois. Les e-mails du rappel (70 par jour, 80 au plus, jusqu'au 29/12), le push du rappel le 26/12, le 31/12 la répétition puis le calcul de 0h05, les reprises si besoin, et le 4/01 le push « prête » partiront seuls. Toute anomalie arrive dans l'e-mail quotidien des erreurs. « Couper » arrête tout à tout moment.",
     confirm: "Armer",
     done: "Envois automatiques armés",
   },
@@ -118,11 +118,11 @@ function sendStatus(messages: MessageStatus, keys: [string, string][]): string {
 
 function emailStatus(messages: MessageStatus): string {
   if (!messages) return UNKNOWN;
-  const { pending, plan, days, cap } = messages.email;
+  const { pending, plan, days, cap, max } = messages.email;
   const sent = Object.values(days).reduce((sum, n) => sum + n, 0);
   if (sent > 0) {
     const today = Object.keys(days).filter((day) => days[day] > 0).sort().at(-1);
-    return `${sent} envoyés, ${pending} en attente (${cap} par jour ; dernier envoi le ${today ? shortDay(today) : "-"})`;
+    return `${sent} envoyés, ${pending} en attente (${cap} par jour, ${max} au plus ; dernier envoi le ${today ? shortDay(today) : "-"})`;
   }
   if (!plan) return "aucun e-mail à envoyer";
   const overflow = plan.overflow > 0 ? `, ${plan.overflow} ne tiendront pas avant le 29/12` : "";
@@ -142,11 +142,15 @@ function Lines({ rows }: { rows: [string, string | number | undefined][] }) {
   );
 }
 
+type TestResult = { label: string; sent: boolean; detail: string };
+
 export function RecapRunPanel(props: RecapRunPanelProps) {
   const { rehearsal, result, messages, disabled, approvedAt, startedAt, saved } = props;
   const router = useRouter();
   const [asked, setAsked] = useState<Action | null>(null);
   const [running, setRunning] = useState<Action | null>(null);
+  const [testing, setTesting] = useState(false);
+  const [testResults, setTestResults] = useState<TestResult[] | null>(null);
   const [isRefreshing, startTransition] = useTransition();
   const refresh = () => startTransition(() => router.refresh());
 
@@ -166,6 +170,28 @@ export function RecapRunPanel(props: RecapRunPanelProps) {
     } finally {
       setRunning(null);
       refresh();
+    }
+  }
+
+  async function sendTest() {
+    setTesting(true);
+    setTestResults(null);
+    try {
+      const response = await fetch("/api/admin/recap/test-send", { method: "POST" });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        toast.error(data?.error ?? "Erreur serveur");
+        return;
+      }
+      const results: TestResult[] = data.results;
+      setTestResults(results);
+      const failed = results.filter((r) => !r.sent).length;
+      if (failed === 0) toast.success("Essai envoyé sur ton compte");
+      else toast.error(`${failed} envoi${failed > 1 ? "s" : ""} de l'essai en échec`);
+    } catch {
+      toast.error("Connexion perdue : l'essai est peut-être parti.");
+    } finally {
+      setTesting(false);
     }
   }
 
@@ -245,6 +271,22 @@ export function RecapRunPanel(props: RecapRunPanelProps) {
             onClick={() => setAsked("arm")}
           >
             {approvedAt ? `Armé le ${date(approvedAt)}` : "Armer les envois automatiques"}
+          </Button>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Essai sur mon compte</CardTitle>
+          <CardDescription>
+            Les 3 e-mails du rappel, le push du 26/12 et celui du 4/01, sur ton seul compte, avec la clé de la prod. Aucun compte
+            marqué, hors des e-mails du jour. 3 essais par jour au plus.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {testResults && <Lines rows={testResults.map((r) => [r.label, r.detail])} />}
+          <Button className="w-full cursor-pointer" variant="outline" disabled={testing} onClick={() => void sendTest()}>
+            {testing ? "Envoi de l'essai…" : "Envoyer un essai sur mon compte"}
           </Button>
         </CardContent>
       </Card>

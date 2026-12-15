@@ -141,13 +141,13 @@ describe("cronRecapCampaign, rappel", () => {
     expect(reportError).not.toHaveBeenCalled();
   });
 
-  it("plus de comptes que de place avant la fin du 29/12 : le contrôle de 15h le signale", async () => {
+  it("plus de comptes que de place avant la fin du 29/12 (80 au plus ce jour-là) : le contrôle de 15h le signale", async () => {
     await arm();
-    await accounts("vide", 72);
+    await accounts("vide", 82);
     const backend = memoryBackend();
     await cronRecapCampaign("reminder", { now: at("2026-12-29"), ...backend });
     await cronRecapCampaign("reminder", { now: at("2026-12-29", "10:20"), ...backend });
-    expect(backend.deps.sendEmail).toHaveBeenCalledTimes(70);
+    expect(backend.deps.sendEmail).toHaveBeenCalledTimes(80);
     expect(reportError).not.toHaveBeenCalled();
 
     await cronRecapWatch({ now: at("2026-12-29", "15:00"), store: backend.store });
@@ -173,9 +173,9 @@ describe("cronRecapCampaign, rappel", () => {
     await cronRecapCampaign("reminder", { now: at("2026-12-28", "10:20"), ...backend });
     expect(backend.deps.sendEmail).toHaveBeenCalledTimes(3);
 
-    // Le lendemain : le compte refusé est servi, 70 au plus.
+    // Le lendemain, dernier jour : le compte refusé est servi avec les 72 autres (sous les 80).
     await cronRecapCampaign("reminder", { now: at("2026-12-29"), ...backend });
-    expect(backend.deps.sendEmail).toHaveBeenCalledTimes(73);
+    expect(backend.deps.sendEmail).toHaveBeenCalledTimes(76);
     expect(mailedTo(backend.deps).slice(3)).toContain(refused);
   });
 

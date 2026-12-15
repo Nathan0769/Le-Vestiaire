@@ -44,6 +44,17 @@ export class CampaignStop extends Error {
   }
 }
 
+/**
+ * Échec sans rapport avec l'adresse (Resend en erreur 5xx, réseau) : peut-être passager. Trois de suite
+ * arrêtent l'envoi et ces comptes ne sont pas marqués (`FAILURE_STREAK_STOP`).
+ */
+export class TransientSendError extends Error {
+  constructor(code: string) {
+    super(code);
+    this.name = "TransientSendError";
+  }
+}
+
 export interface CampaignDeps {
   /** Pose la clé si elle n'existe pas. `true` = clé nouvelle. Lève une erreur si Redis est en panne. */
   claim(key: string): Promise<boolean>;
@@ -51,9 +62,10 @@ export interface CampaignDeps {
   release(key: string): Promise<void>;
   /**
    * Lève `CampaignStop` si rien n'est parti et que la suite échouerait aussi, une autre erreur
-   * (`resend:<code>`) sinon. La clé d'idempotence empêche Resend d'envoyer deux fois en 24 h.
+   * (`resend:<code>`) sinon, `TransientSendError` si l'adresse n'y est pour rien. La clé d'idempotence
+   * empêche Resend d'envoyer deux fois en 24 h ; absente pour un essai.
    */
-  sendEmail(to: string, mail: { subject: string; html: string; unsubscribeUrl: string }, idempotencyKey: string): Promise<void>;
+  sendEmail(to: string, mail: { subject: string; html: string; unsubscribeUrl: string }, idempotencyKey: string | undefined): Promise<void>;
   sendPush(
     token: string,
     message: { title: string; body: string },
@@ -93,6 +105,11 @@ const CAMPAIGN_DAYS: Record<RecapCampaign, string> = { reminder: "2026-12-26", r
  * les 30 autres restent aux e-mails habituels (inscription, mot de passe, relances).
  */
 export const EMAIL_DAILY_CAP = 70;
+/**
+ * Plafond quand le volume ne tient plus en 70 par jour (nouveaux inscrits, armement tardif) : décision
+ * du 15/12 au soir. Il en reste 20 aux e-mails habituels.
+ */
+export const EMAIL_DAILY_MAX = 80;
 
 export interface SendWindow {
   /** Jours d'envoi, heure de Paris, bornes comprises. */
@@ -165,14 +182,19 @@ export function campaignDecision(campaign: RecapCampaign, state: CampaignState, 
 /**
  * E-mails du rappel permis aujourd'hui. Départ le plus tard possible : le jour où les jours suivants, à
  * 70 par jour, ne suffiraient plus pour finir le 29/12. Une fois parti, l'envoi continue chaque jour
- * jusqu'à épuisement. Le plafond vaut pour la journée, tous créneaux confondus.
+ * jusqu'à épuisement : 70, ou ce qu'il faut pour finir le 29/12, 80 au plus. Le plafond vaut pour la
+ * journée, tous créneaux confondus.
  */
 export function emailAllowanceToday(input: { now: Date; pending: number; started: boolean; sentToday: number }): number {
   const window = SEND_WINDOWS.reminder.email!;
   const { day } = parisDayAndHour(input.now);
   if (day < window.firstDay || day > window.lastDay) return 0;
-  const due = input.started || input.pending > EMAIL_DAILY_CAP * daysBetween(day, window.lastDay);
-  return due ? Math.max(0, EMAIL_DAILY_CAP - input.sentToday) : 0;
+  const daysAfter = daysBetween(day, window.lastDay);
+  if (!input.started && input.pending <= EMAIL_DAILY_CAP * daysAfter) return 0;
+  // Ce qui attendait au matin (déjà partis compris), réparti sur les jours qui restent.
+  const needed = Math.ceil((input.pending + input.sentToday) / (daysAfter + 1));
+  const target = Math.min(EMAIL_DAILY_MAX, Math.max(EMAIL_DAILY_CAP, needed));
+  return Math.max(0, target - input.sentToday);
 }
 
 /**
@@ -188,7 +210,7 @@ export function plannedEmailStart(pending: number, now: Date): { day: string; ov
   if (earliest < window.firstDay) earliest = window.firstDay;
   const latest = addDays(window.lastDay, 1 - Math.ceil(pending / EMAIL_DAILY_CAP));
   const start = latest > earliest ? latest : earliest;
-  const capacity = start > window.lastDay ? 0 : EMAIL_DAILY_CAP * (daysBetween(start, window.lastDay) + 1);
+  const capacity = start > window.lastDay ? 0 : EMAIL_DAILY_MAX * (daysBetween(start, window.lastDay) + 1);
   return { day: start, overflow: Math.max(0, pending - capacity) };
 }
 
@@ -209,6 +231,11 @@ export function watchChecks(now: Date): { campaign: RecapCampaign; channel: Reca
 export const CAMPAIGN_CHANNELS: Record<RecapCampaign, RecapChannel[]> = { reminder: ["push", "email"], ready: ["push"] };
 /** En journée, heure de Paris : de 9 h à 21 h. */
 const SEND_HOURS = { from: 9, until: 21 };
+/**
+ * E-mails : échecs passagers de suite (`TransientSendError`) sans un succès, signe d'une panne de
+ * Resend. Arrêt, et ces comptes sont libérés : rien ne les marque comme servis.
+ */
+export const FAILURE_STREAK_STOP = 3;
 /** Une clé par compte et par canal, gardée 30 jours (spec §13). */
 export const CLAIM_TTL_SECONDS = 30 * 24 * 60 * 60;
 
@@ -312,19 +339,22 @@ export async function runRecapCampaign(input: {
     record[key] = (record[key] ?? 0) + 1;
   };
 
-  const sendEmail = async (recipient: RecapRecipient): Promise<boolean> => {
+  type Outcome = "sent" | "failed" | "transient";
+  const sendEmail = async (recipient: RecapRecipient): Promise<Outcome> => {
     if (!recipient.email) {
       bump(totals.errors, "sans adresse");
-      return false;
+      return "failed";
     }
     try {
       const mail = await buildRecapReminderEmail({ message: recipient.message, locale: recipient.locale, userId: recipient.userId });
-      await deps.sendEmail(recipient.email, mail, `recap-${RECAP_YEAR}-${campaign}-email-${recipient.userId}-${sendDay}`);
-      return true;
+      // Essai : pas de clé, sinon Resend refuserait un deuxième message sur le même compte le même jour.
+      const idempotencyKey = mode === "test" ? undefined : `recap-${RECAP_YEAR}-${campaign}-email-${recipient.userId}-${sendDay}`;
+      await deps.sendEmail(recipient.email, mail, idempotencyKey);
+      return "sent";
     } catch (error) {
       if (error instanceof CampaignStop) throw error;
       bump(totals.errors, errorCode(error));
-      return false;
+      return error instanceof TransientSendError ? "transient" : "failed";
     }
   };
 
@@ -357,6 +387,8 @@ export async function runRecapCampaign(input: {
   };
 
   let served = 0;
+  /** Clés des échecs passagers depuis le dernier succès. */
+  let streak: string[] = [];
   for (const [index, recipient] of recipients.entries()) {
     const limitReached = limit !== undefined && served >= limit;
     if (mode !== "simulation" && (limitReached || (keepGoing && !(await keepGoing())))) {
@@ -375,8 +407,23 @@ export async function runRecapCampaign(input: {
     }
     served++;
     try {
-      if (await (channel === "email" ? sendEmail(recipient) : sendPush(recipient))) totals.sent++;
-      else totals.failed++;
+      const outcome: Outcome = channel === "email" ? await sendEmail(recipient) : (await sendPush(recipient)) ? "sent" : "failed";
+      if (outcome === "sent") {
+        totals.sent++;
+        streak = [];
+      } else {
+        totals.failed++;
+        // Push : un compte aux appareils périmés n'est pas une panne, d'où les e-mails seulement.
+        if (outcome === "transient") streak.push(key);
+        if (streak.length >= FAILURE_STREAK_STOP) {
+          // Panne probable : ces comptes n'ont sans doute rien reçu, ils restent à servir.
+          if (mode === "apply") for (const failedKey of streak) await deps.release(failedKey);
+          totals.failed -= streak.length;
+          totals.stopped = `resend:${FAILURE_STREAK_STOP} échecs de suite`;
+          totals.remaining = recipients.length - index - 1 + streak.length;
+          break;
+        }
+      }
     } catch (error) {
       if (!(error instanceof CampaignStop)) throw error;
       // Rien n'est parti pour ce compte : il reste à servir.

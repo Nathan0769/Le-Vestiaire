@@ -3,6 +3,7 @@ import prisma from "@/lib/prisma";
 import { reportError } from "@/lib/report-error";
 import {
   EMAIL_DAILY_CAP,
+  EMAIL_DAILY_MAX,
   campaignDecision,
   campaignDoneKey,
   emailAllowanceToday,
@@ -24,7 +25,8 @@ import { resultErrors } from "./run-rules";
 import { RECAP_YEAR } from "./window";
 
 /**
- * Envois automatiques du récap, décision du 15/12 : e-mails du rappel à 70 par jour jusqu'au 29/12,
+ * Envois automatiques du récap, décision du 15/12 : e-mails du rappel à 70 par jour (80 au plus si le
+ * volume ne tient plus) jusqu'au 29/12,
  * push du rappel le 26/12, push « prête » le 4/01. Plusieurs créneaux par jour, chacun reprenant où le
  * précédent s'est arrêté, puis un contrôle à 15h le dernier jour. Toute anomalie passe par
  * `reportError`, donc par l'e-mail quotidien des erreurs.
@@ -279,6 +281,7 @@ export interface EmailStatus {
   /** E-mails partis par jour. */
   days: Record<string, number>;
   cap: number;
+  max: number;
 }
 
 export interface CampaignStatus {
@@ -308,6 +311,7 @@ export async function readCampaignStatus(store: CampaignStore = campaignStore(),
         plan: started ? null : plannedEmailStart(pending, now),
         days: Object.fromEntries(Object.entries(days).filter(([field]) => isDay(field))),
         cap: EMAIL_DAILY_CAP,
+        max: EMAIL_DAILY_MAX,
       },
     };
   } catch {
