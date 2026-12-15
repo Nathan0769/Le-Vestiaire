@@ -3015,6 +3015,30 @@
             "description": "10 camisolas com nome de jogador",
             "howTo": "Tem 10 camisolas com nome de jogador."
           }
+        },
+        "trio": {
+          "title": "O hat-trick",
+          "description": "Principal, alternativa e terceira de um clube, mesma época",
+          "howTo": "Reúne a camisola principal, a alternativa e a terceira do mesmo clube na mesma época."
+        },
+        "seasons": {
+          "5": {
+            "title": "Sócio",
+            "description": "5 épocas seguidas do mesmo clube",
+            "howTo": "Reúne camisolas do mesmo clube de 5 épocas seguidas."
+          }
+        },
+        "numbers": {
+          "11": {
+            "title": "Onze inicial",
+            "description": "Camisolas com os números de 1 a 11",
+            "howTo": "Reúne camisolas com todos os números, de 1 a 11."
+          }
+        },
+        "christmas_gift": {
+          "title": "Debaixo da árvore",
+          "description": "Uma camisola recebida no Natal",
+          "howTo": "Adiciona uma camisola recebida como presente entre 20 de dezembro e 6 de janeiro."
         }
       },
       "diversity": {
@@ -3084,6 +3108,13 @@
             "title": "Caçador de marcas",
             "description": "Camisolas de 10 marcas diferentes",
             "howTo": "Adiciona camisolas de 10 marcas diferentes."
+          }
+        },
+        "decades": {
+          "5": {
+            "title": "Viagem no tempo",
+            "description": "Camisolas de 5 décadas diferentes",
+            "howTo": "Adiciona camisolas de 5 décadas diferentes."
           }
         }
       },
@@ -3719,6 +3750,29 @@
             "icon": {
               "title": "Um ícone de Natal",
               "text": "Em bordeaux, à escolha nas Definições. Volta ao ícone clássico quando quiseres."
+            }
+          }
+        }
+      }
+    },
+    "2026-12-succes": {
+      "cta": "Ver a minha coleção",
+      "cards": {
+        "main": {
+          "title": "Novas conquistas",
+          "text": "Aqui ficam três. As outras esperam por ti nas tuas conquistas.",
+          "items": {
+            "trio": {
+              "title": "O hat-trick",
+              "text": "Principal, alternativa e terceira, mesma época."
+            },
+            "eleven": {
+              "title": "Onze inicial",
+              "text": "Camisolas com os números de 1 a 11."
+            },
+            "gift": {
+              "title": "Debaixo da árvore",
+              "text": "Um presente de 20 de dezembro a 6 de janeiro."
             }
           }
         }

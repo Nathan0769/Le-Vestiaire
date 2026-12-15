@@ -1,4 +1,6 @@
 import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import { locales } from "@/i18n/locales";
 import { ACHIEVEMENTS, ACHIEVEMENT_TRIGGERS } from "@/lib/achievements/definitions";
 
 describe("ACHIEVEMENTS catalogue", () => {
@@ -53,5 +55,39 @@ describe("ACHIEVEMENTS catalogue", () => {
 
   it("le catalogue contient au moins 15 succès pour démarrer", () => {
     expect(entries.length).toBeGreaterThanOrEqual(15);
+  });
+
+  it("chaque succès a ses textes dans chaque langue", () => {
+    for (const locale of locales) {
+      const messages = JSON.parse(readFileSync(`messages/${locale}.json`, "utf8"));
+      for (const [key, def] of entries) {
+        const node = def.i18nKey
+          .split(".")
+          .reduce<Record<string, unknown> | undefined>(
+            (acc, k) => acc?.[k] as Record<string, unknown> | undefined,
+            messages,
+          );
+        // Un succès caché ne dit pas comment l'obtenir.
+        const fields = def.hidden ? ["title", "description"] : ["title", "description", "howTo"];
+        for (const field of fields) {
+          expect(node?.[field], `${locale} ${key} ${field}`).toBeTruthy();
+        }
+      }
+    }
+  });
+
+  it("un champ modifiable après l'ajout est revérifié à la modification", () => {
+    for (const key of [
+      "collection.trio",
+      "collection.numbers.11",
+      "collection.seasons.5",
+      "diversity.decades.5",
+      "collection.christmas_gift",
+      "collection.flocked.10",
+      "collection.mint.25",
+      "rarity.signed",
+    ]) {
+      expect(ACHIEVEMENTS[key]?.triggers, key).toContain("collection.update");
+    }
   });
 });

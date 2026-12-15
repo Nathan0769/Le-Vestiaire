@@ -1,6 +1,14 @@
 import prisma from "@/lib/prisma";
 import { getRatesToEur } from "@/lib/fx";
 import { sumPurchasesEur } from "@/lib/purchase-totals";
+import {
+  bestKitTrio,
+  countDecades,
+  countStartingNumbers,
+  hasChristmasGift,
+  longestSeasonStreak,
+  type SeasonItem,
+} from "./rules";
 
 export async function getUserJerseyCount(userId: string): Promise<number> {
   return prisma.userJersey.count({ where: { userId } });
@@ -200,4 +208,43 @@ export async function getUserIsFounder(userId: string): Promise<number> {
     select: { email: true },
   });
   return user?.email === founderEmail ? 1 : 0;
+}
+
+async function loadSeasonItems(userId: string): Promise<SeasonItem[]> {
+  const rows = await prisma.userJersey.findMany({
+    where: { userId },
+    select: {
+      version: true,
+      jersey: { select: { clubId: true, season: true, type: true } },
+    },
+  });
+  return rows.map(({ version, jersey }) => ({ version, ...jersey }));
+}
+
+export async function getUserBestKitTrio(userId: string): Promise<number> {
+  return bestKitTrio(await loadSeasonItems(userId));
+}
+
+export async function getUserLongestSeasonStreak(userId: string): Promise<number> {
+  return longestSeasonStreak(await loadSeasonItems(userId));
+}
+
+export async function getUserDecadeCount(userId: string): Promise<number> {
+  return countDecades(await loadSeasonItems(userId));
+}
+
+export async function getUserStartingNumbers(userId: string): Promise<number> {
+  const rows = await prisma.userJersey.findMany({
+    where: { userId, playerNumber: { gte: 1, lte: 11 } },
+    select: { playerNumber: true },
+  });
+  return countStartingNumbers(rows.map((r) => r.playerNumber));
+}
+
+export async function getUserChristmasGift(userId: string): Promise<number> {
+  const gifts = await prisma.userJersey.findMany({
+    where: { userId, isGift: true },
+    select: { purchaseDate: true, createdAt: true },
+  });
+  return hasChristmasGift(gifts) ? 1 : 0;
 }

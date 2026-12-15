@@ -5,7 +5,7 @@ import {
   createTestUser,
   createTestSetup,
 } from "@/__tests__/helpers/fixtures";
-import { cleanDatabase } from "@/__tests__/helpers/db";
+import { cleanDatabase, prismaTest } from "@/__tests__/helpers/db";
 import "@/__tests__/setup.integration";
 
 vi.mock("@/lib/get-current-user", () => ({
@@ -341,5 +341,40 @@ describe("PATCH /api/user-jerseys/[id]", () => {
     const data = await response.json();
     expect(data.userJersey.condition).toBe("GOOD");
     expect(data.userJersey.version).toBe("AUTHENTIC");
+  });
+});
+
+describe("succès revérifiés à la modification", () => {
+  beforeEach(async () => {
+    await cleanDatabase();
+    vi.clearAllMocks();
+  });
+
+  async function addThenPatch(patch: object) {
+    const { getCurrentUser } = await import("@/lib/get-current-user");
+    const user = await createTestUser();
+    vi.mocked(getCurrentUser).mockResolvedValue({ id: user.id } as never);
+    const { jersey } = await createTestSetup();
+    await POST(makeRequest({ size: "L", condition: "MINT", purchaseDate: "2025-12-25" }), makeParams(jersey.id));
+    const item = await prismaTest.userJersey.findFirstOrThrow({ where: { userId: user.id } });
+    const response = await PATCH(
+      makePatchRequest({ size: "L", condition: "MINT", ...patch }),
+      makeParams(item.id),
+    );
+    const { newAchievements } = (await response.json()) as { newAchievements: { key: string }[] };
+    const notifications = await prismaTest.notification.findMany({ where: { userId: user.id } });
+    return { status: response.status, keys: newAchievements.map((a) => a.key), notifications };
+  }
+
+  it("cocher « cadeau » après l'ajout débloque « Sous le sapin » et notifie", async () => {
+    const { status, keys, notifications } = await addThenPatch({ isGift: true, purchaseDate: "2025-12-25" });
+    expect(status).toBe(200);
+    expect(keys).toEqual(["collection.christmas_gift"]);
+    expect(notifications.map((n) => n.achievementKey)).toContain("collection.christmas_gift");
+  });
+
+  it("un cadeau daté de juillet ne débloque rien", async () => {
+    const { status, keys } = await addThenPatch({ isGift: true, purchaseDate: "2025-07-14" });
+    expect([status, keys]).toEqual([200, []]);
   });
 });

@@ -3015,6 +3015,30 @@
             "description": "10 shirts met spelersnaam",
             "howTo": "Bezit 10 shirts met een spelersnaam."
           }
+        },
+        "trio": {
+          "title": "Hattrick",
+          "description": "Thuis-, uit- en derde shirt van een club, zelfde seizoen",
+          "howTo": "Verzamel het thuis-, uit- en derde shirt van één club uit hetzelfde seizoen."
+        },
+        "seasons": {
+          "5": {
+            "title": "Seizoenkaart",
+            "description": "5 seizoenen op rij van dezelfde club",
+            "howTo": "Verzamel shirts van dezelfde club uit 5 opeenvolgende seizoenen."
+          }
+        },
+        "numbers": {
+          "11": {
+            "title": "Basiself",
+            "description": "Shirts met de nummers 1 tot en met 11",
+            "howTo": "Verzamel shirts met alle rugnummers van 1 tot en met 11."
+          }
+        },
+        "christmas_gift": {
+          "title": "Onder de boom",
+          "description": "Een shirt gekregen met Kerstmis",
+          "howTo": "Voeg een shirt toe dat je tussen 20 december en 6 januari cadeau kreeg."
         }
       },
       "diversity": {
@@ -3084,6 +3108,13 @@
             "title": "Merkenjager",
             "description": "Shirts van 10 verschillende merken",
             "howTo": "Voeg shirts van 10 verschillende merken toe."
+          }
+        },
+        "decades": {
+          "5": {
+            "title": "Tijdreis",
+            "description": "Shirts uit 5 verschillende decennia",
+            "howTo": "Voeg shirts uit 5 verschillende decennia toe."
           }
         }
       },
@@ -3719,6 +3750,29 @@
             "icon": {
               "title": "Een kersticoon",
               "text": "In bordeaux, te kiezen in Instellingen. Je kunt altijd terug naar het klassieke icoon."
+            }
+          }
+        }
+      }
+    },
+    "2026-12-succes": {
+      "cta": "Mijn collectie bekijken",
+      "cards": {
+        "main": {
+          "title": "Nieuwe prestaties",
+          "text": "Hier zijn er drie. De andere wachten op je bij je prestaties.",
+          "items": {
+            "trio": {
+              "title": "Hattrick",
+              "text": "Thuis, uit en derde, zelfde seizoen."
+            },
+            "eleven": {
+              "title": "Basiself",
+              "text": "Shirts met de nummers 1 tot en met 11."
+            },
+            "gift": {
+              "title": "Onder de boom",
+              "text": "Een cadeau van 20 december tot 6 januari."
             }
           }
         }

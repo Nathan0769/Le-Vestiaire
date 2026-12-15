@@ -3020,6 +3020,30 @@
             "description": "10 maillots floqués (nom de joueur)",
             "howTo": "Possède 10 maillots floqués d'un nom de joueur."
           }
+        },
+        "trio": {
+          "title": "Le triplé",
+          "description": "Domicile, extérieur et third d'un club, la même saison",
+          "howTo": "Réunis les maillots domicile, extérieur et third d'un même club sur la même saison."
+        },
+        "seasons": {
+          "5": {
+            "title": "Abonné",
+            "description": "5 saisons d'affilée du même club",
+            "howTo": "Réunis des maillots du même club sur 5 saisons d'affilée."
+          }
+        },
+        "numbers": {
+          "11": {
+            "title": "Onze de départ",
+            "description": "Des maillots floqués du 1 au 11",
+            "howTo": "Réunis des maillots floqués de tous les numéros, de 1 à 11."
+          }
+        },
+        "christmas_gift": {
+          "title": "Sous le sapin",
+          "description": "Un maillot reçu pour Noël",
+          "howTo": "Ajoute un maillot reçu en cadeau entre le 20 décembre et le 6 janvier."
         }
       },
       "diversity": {
@@ -3089,6 +3113,13 @@
             "title": "Chasseur de marques",
             "description": "Maillots de 10 équipementiers différents",
             "howTo": "Ajoute des maillots de 10 équipementiers différents."
+          }
+        },
+        "decades": {
+          "5": {
+            "title": "Voyage dans le temps",
+            "description": "Maillots de 5 décennies différentes",
+            "howTo": "Ajoute des maillots de 5 décennies différentes."
           }
         }
       },
@@ -3724,6 +3755,29 @@
             "icon": {
               "title": "Une icône de Noël",
               "text": "En bordeaux, à choisir dans Réglages. Tu reviens à l'icône classique quand tu veux."
+            }
+          }
+        }
+      }
+    },
+    "2026-12-succes": {
+      "cta": "Voir ma collection",
+      "cards": {
+        "main": {
+          "title": "Nouveaux succès",
+          "text": "En voici trois. Les autres t'attendent dans ton Palmarès.",
+          "items": {
+            "trio": {
+              "title": "Le triplé",
+              "text": "Domicile, extérieur et third, même saison."
+            },
+            "eleven": {
+              "title": "Onze de départ",
+              "text": "Des maillots floqués de 1 à 11."
+            },
+            "gift": {
+              "title": "Sous le sapin",
+              "text": "Un cadeau reçu du 20 décembre au 6 janvier."
             }
           }
         }

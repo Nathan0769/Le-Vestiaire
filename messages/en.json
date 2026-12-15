@@ -3015,6 +3015,30 @@
             "description": "10 jerseys with a player name",
             "howTo": "Own 10 jerseys with a player name."
           }
+        },
+        "trio": {
+          "title": "Hat-trick",
+          "description": "A club's home, away and third shirts from the same season",
+          "howTo": "Gather the home, away and third jerseys of one club from the same season."
+        },
+        "seasons": {
+          "5": {
+            "title": "Season ticket",
+            "description": "5 seasons in a row from the same club",
+            "howTo": "Gather jerseys from the same club across 5 consecutive seasons."
+          }
+        },
+        "numbers": {
+          "11": {
+            "title": "Starting eleven",
+            "description": "Jerseys numbered 1 to 11",
+            "howTo": "Gather jerseys printed with every number from 1 to 11."
+          }
+        },
+        "christmas_gift": {
+          "title": "Under the tree",
+          "description": "A jersey received for Christmas",
+          "howTo": "Add a jersey received as a gift between 20 December and 6 January."
         }
       },
       "diversity": {
@@ -3084,6 +3108,13 @@
             "title": "Brand hunter",
             "description": "Jerseys from 10 different brands",
             "howTo": "Add jerseys from 10 different brands."
+          }
+        },
+        "decades": {
+          "5": {
+            "title": "Time traveller",
+            "description": "Jerseys from 5 different decades",
+            "howTo": "Add jerseys from 5 different decades."
           }
         }
       },
@@ -3719,6 +3750,29 @@
             "icon": {
               "title": "A Christmas icon",
               "text": "In burgundy, to pick in Settings. Switch back to the classic icon whenever you like."
+            }
+          }
+        }
+      }
+    },
+    "2026-12-succes": {
+      "cta": "View my collection",
+      "cards": {
+        "main": {
+          "title": "New achievements",
+          "text": "Here are three. The others are waiting among your achievements.",
+          "items": {
+            "trio": {
+              "title": "Hat-trick",
+              "text": "Home, away and third, same season."
+            },
+            "eleven": {
+              "title": "Starting eleven",
+              "text": "Jerseys numbered 1 to 11."
+            },
+            "gift": {
+              "title": "Under the tree",
+              "text": "A gift received 20 December to 6 January."
             }
           }
         }

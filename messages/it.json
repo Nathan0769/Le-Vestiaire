@@ -3015,6 +3015,30 @@
             "description": "10 maglie con nome del giocatore",
             "howTo": "Possiedi 10 maglie con il nome del giocatore."
           }
+        },
+        "trio": {
+          "title": "La tripletta",
+          "description": "Prima, seconda e terza maglia di un club, stessa stagione",
+          "howTo": "Riunisci la prima, la seconda e la terza maglia dello stesso club nella stessa stagione."
+        },
+        "seasons": {
+          "5": {
+            "title": "Abbonato",
+            "description": "5 stagioni di fila dello stesso club",
+            "howTo": "Riunisci maglie dello stesso club di 5 stagioni consecutive."
+          }
+        },
+        "numbers": {
+          "11": {
+            "title": "Undici titolare",
+            "description": "Maglie con i numeri dall'1 all'11",
+            "howTo": "Riunisci maglie con tutti i numeri, dall'1 all'11."
+          }
+        },
+        "christmas_gift": {
+          "title": "Sotto l'albero",
+          "description": "Una maglia ricevuta per Natale",
+          "howTo": "Aggiungi una maglia ricevuta in regalo tra il 20 dicembre e il 6 gennaio."
         }
       },
       "diversity": {
@@ -3084,6 +3108,13 @@
             "title": "Cacciatore di marchi",
             "description": "Maglie di 10 marchi diversi",
             "howTo": "Aggiungi maglie di 10 marchi diversi."
+          }
+        },
+        "decades": {
+          "5": {
+            "title": "Viaggio nel tempo",
+            "description": "Maglie di 5 decenni diversi",
+            "howTo": "Aggiungi maglie di 5 decenni diversi."
           }
         }
       },
@@ -3719,6 +3750,29 @@
             "icon": {
               "title": "Un'icona di Natale",
               "text": "In bordeaux, da scegliere nelle Impostazioni. Torni all'icona classica quando vuoi."
+            }
+          }
+        }
+      }
+    },
+    "2026-12-succes": {
+      "cta": "Vedi la mia collezione",
+      "cards": {
+        "main": {
+          "title": "Nuovi obiettivi",
+          "text": "Eccone tre. Gli altri ti aspettano tra i tuoi obiettivi.",
+          "items": {
+            "trio": {
+              "title": "La tripletta",
+              "text": "Prima, seconda e terza, stessa stagione."
+            },
+            "eleven": {
+              "title": "Undici titolare",
+              "text": "Maglie con i numeri dall'1 all'11."
+            },
+            "gift": {
+              "title": "Sotto l'albero",
+              "text": "Un regalo dal 20 dicembre al 6 gennaio."
             }
           }
         }

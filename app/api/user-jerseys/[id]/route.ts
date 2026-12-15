@@ -5,6 +5,7 @@ import {
   normalizePatchInputs,
   type PatchInput,
 } from "@/lib/collection-item-rules";
+import { checkAchievements } from "@/lib/achievements/check";
 import { currencyForCountry } from "@/lib/currency";
 import { getCurrentUser } from "@/lib/get-current-user";
 import { Prisma } from "@prisma/client";
@@ -355,6 +356,13 @@ export async function PATCH(
       });
     }
 
+    let newAchievements: Awaited<ReturnType<typeof checkAchievements>> = [];
+    try {
+      newAchievements = await checkAchievements(user.id, "collection.update");
+    } catch (achievementError) {
+      console.error("checkAchievements failed on collection.update:", achievementError);
+    }
+
     const signedPhotoUrls = await Promise.all(
       updated.userPhotoUrls.map((path) =>
         getR2PresignedUrl(USER_JERSEY_PHOTOS_BUCKET, path, 60 * 60)
@@ -364,6 +372,7 @@ export async function PATCH(
     return NextResponse.json({
       success: true,
       message: "Maillot mis à jour avec succès",
+      newAchievements,
       userJersey: {
         ...updated,
         patches: scopePatchVersionsToClub(updated.patches, updated.jersey.clubId),

@@ -3015,6 +3015,30 @@
             "description": "10 Trikots mit Spielernamen",
             "howTo": "Besitze 10 Trikots mit Spielernamen."
           }
+        },
+        "trio": {
+          "title": "Dreierpack",
+          "description": "Heim, Auswärts und Ausweich eines Vereins, gleiche Saison",
+          "howTo": "Sammle Heim-, Auswärts- und Ausweichtrikot eines Vereins aus derselben Saison."
+        },
+        "seasons": {
+          "5": {
+            "title": "Dauerkarte",
+            "description": "5 Saisons in Folge vom selben Verein",
+            "howTo": "Sammle Trikots desselben Vereins aus 5 aufeinanderfolgenden Saisons."
+          }
+        },
+        "numbers": {
+          "11": {
+            "title": "Startelf",
+            "description": "Trikots mit den Nummern 1 bis 11",
+            "howTo": "Sammle beflockte Trikots mit allen Nummern von 1 bis 11."
+          }
+        },
+        "christmas_gift": {
+          "title": "Unterm Baum",
+          "description": "Ein Trikot zu Weihnachten",
+          "howTo": "Füge ein Trikot hinzu, das du zwischen dem 20. Dezember und dem 6. Januar geschenkt bekommen hast."
         }
       },
       "diversity": {
@@ -3084,6 +3108,13 @@
             "title": "Markenjäger",
             "description": "Trikots von 10 verschiedenen Marken",
             "howTo": "Füge Trikots von 10 verschiedenen Marken hinzu."
+          }
+        },
+        "decades": {
+          "5": {
+            "title": "Zeitreise",
+            "description": "Trikots aus 5 verschiedenen Jahrzehnten",
+            "howTo": "Füge Trikots aus 5 verschiedenen Jahrzehnten hinzu."
           }
         }
       },
@@ -3742,6 +3773,29 @@
             "icon": {
               "title": "Ein Weihnachtssymbol",
               "text": "In Bordeaux, in den Einstellungen wählbar. Du kannst jederzeit zum klassischen Symbol zurück."
+            }
+          }
+        }
+      }
+    },
+    "2026-12-succes": {
+      "cta": "Meine Sammlung ansehen",
+      "cards": {
+        "main": {
+          "title": "Neue Erfolge",
+          "text": "Hier sind drei davon. Die anderen warten bei deinen Erfolgen.",
+          "items": {
+            "trio": {
+              "title": "Dreierpack",
+              "text": "Heim, Auswärts und Ausweich, gleiche Saison."
+            },
+            "eleven": {
+              "title": "Startelf",
+              "text": "Trikots mit den Nummern 1 bis 11."
+            },
+            "gift": {
+              "title": "Unterm Baum",
+              "text": "Ein Geschenk vom 20. Dezember bis 6. Januar."
             }
           }
         }

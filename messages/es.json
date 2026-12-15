@@ -3015,6 +3015,30 @@
             "description": "10 camisetas con nombre de jugador",
             "howTo": "Ten 10 camisetas con nombre de jugador."
           }
+        },
+        "trio": {
+          "title": "El triplete",
+          "description": "Local, visitante y tercera de un club, misma temporada",
+          "howTo": "Reúne la primera, la segunda y la tercera camiseta de un mismo club en la misma temporada."
+        },
+        "seasons": {
+          "5": {
+            "title": "Abonado",
+            "description": "5 temporadas seguidas del mismo club",
+            "howTo": "Reúne camisetas del mismo club de 5 temporadas seguidas."
+          }
+        },
+        "numbers": {
+          "11": {
+            "title": "Once inicial",
+            "description": "Camisetas con los dorsales del 1 al 11",
+            "howTo": "Reúne camisetas con todos los dorsales, del 1 al 11."
+          }
+        },
+        "christmas_gift": {
+          "title": "Bajo el árbol",
+          "description": "Una camiseta recibida por Navidad",
+          "howTo": "Añade una camiseta recibida como regalo entre el 20 de diciembre y el 6 de enero."
         }
       },
       "diversity": {
@@ -3084,6 +3108,13 @@
             "title": "Cazamarcas",
             "description": "Camisetas de 10 marcas diferentes",
             "howTo": "Añade camisetas de 10 marcas diferentes."
+          }
+        },
+        "decades": {
+          "5": {
+            "title": "Viaje en el tiempo",
+            "description": "Camisetas de 5 décadas diferentes",
+            "howTo": "Añade camisetas de 5 décadas diferentes."
           }
         }
       },
@@ -3719,6 +3750,29 @@
             "icon": {
               "title": "Un icono de Navidad",
               "text": "En burdeos, a elegir en Ajustes. Vuelve al icono clásico cuando quieras."
+            }
+          }
+        }
+      }
+    },
+    "2026-12-succes": {
+      "cta": "Ver mi colección",
+      "cards": {
+        "main": {
+          "title": "Nuevos logros",
+          "text": "Aquí tienes tres. Los demás te esperan en tus logros.",
+          "items": {
+            "trio": {
+              "title": "El triplete",
+              "text": "Primera, segunda y tercera, misma temporada."
+            },
+            "eleven": {
+              "title": "Once inicial",
+              "text": "Camisetas con dorsales del 1 al 11."
+            },
+            "gift": {
+              "title": "Bajo el árbol",
+              "text": "Un regalo del 20 de diciembre al 6 de enero."
             }
           }
         }

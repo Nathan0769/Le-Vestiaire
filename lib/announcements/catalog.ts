@@ -99,4 +99,21 @@ export const ANNOUNCEMENTS: Announcement[] = [
       },
     ],
   },
+  {
+    id: "2026-12-succes",
+    // Cinq nouveaux succès, trois présentés (spec docs/specs/2026-12-14-nouveaux-succes.md). Textes et
+    // badges viennent du serveur : aucune version iOS minimale.
+    publishedAt: "2026-12-16",
+    ctaTarget: "collection",
+    cards: [
+      {
+        key: "main",
+        items: [
+          { key: "trio", icon: "shirt" },
+          { key: "eleven", icon: "users" },
+          { key: "gift", icon: "gift" },
+        ],
+      },
+    ],
+  },
 ];

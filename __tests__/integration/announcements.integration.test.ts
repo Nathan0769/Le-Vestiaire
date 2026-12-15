@@ -10,19 +10,19 @@ vi.mock("@/lib/r2-storage", async (importOriginal) => {
 });
 
 describe("annonces de nouveautés", () => {
-  // Admin, la veille de la sortie : voit l'annonce de Noël quel que soit le jour où
-  // tourne le test (seule la date est simulée, pas les minuteurs de la base).
-  const admin = () => createTestUser({ role: "admin" });
+  // Membre inscrit avant la sortie, le jour même : les annonces suivantes du catalogue
+  // restent invisibles (un admin les verrait). Seule la date est simulée, pas les minuteurs.
+  const member = () => createTestUser({ createdAt: new Date("2026-11-01T12:00:00Z") });
   beforeAll(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-11-10T12:00:00Z"));
+    vi.setSystemTime(new Date("2026-11-16T12:00:00Z"));
   });
   afterAll(() => {
     vi.useRealTimers();
   });
 
   it("montre l'annonce traduite sur une page, en lignes icône, titre, phrase, sans image", async () => {
-    const user = await admin();
+    const user = await member();
     const current = await getCurrentAnnouncement(user, { kind: "web" }, "en");
     expect([current?.cards.length, current?.cards[0].title, current?.cards[0].items.map((i) => i.icon), current?.cards[0].imageUrl, current?.cta.target]).toEqual([
       1,
@@ -34,19 +34,19 @@ describe("annonces de nouveautés", () => {
   });
 
   it("traduit les lignes pour l'iOS", async () => {
-    const user = await admin();
+    const user = await member();
     const current = await getCurrentAnnouncement(user, { kind: "ios", version: "1.7" }, "fr");
     expect(current?.cards[0].items[1].title).toBe("Un lien pour tes proches");
   });
 
   it("vue sur iPhone, elle ne revient pas sur le web", async () => {
-    const user = await admin();
+    const user = await member();
     await markAnnouncementSeen(user.id, "2026-12-wishlist-noel");
     expect(await getCurrentAnnouncement(user, { kind: "web" }, "fr")).toBeNull();
   });
 
   it("refuse un id inconnu", async () => {
-    const user = await admin();
+    const user = await member();
     expect(await markAnnouncementSeen(user.id, "inconnue")).toBe(false);
   });
 });

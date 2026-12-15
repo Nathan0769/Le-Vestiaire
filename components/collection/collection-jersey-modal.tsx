@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { handleNewAchievements } from "@/lib/achievements/handle-response";
 import {
   Dialog,
   DialogContent,
@@ -94,6 +95,7 @@ export function CollectionJerseyModal({
   onDelete,
 }: CollectionJerseyModalProps) {
   const t = useTranslations("Collection.modal.view");
+  const tRoot = useTranslations();
   const currentUser = useCurrentUser();
   const maxPhotos = maxUserJerseyPhotos(currentUser?.isSupporter ?? false);
   const tDelete = useTranslations("Collection.modal.delete");
@@ -223,6 +225,7 @@ export function CollectionJerseyModal({
       if (response.ok && result.success) {
         setIsEditing(false);
         toast.success(t("toast.updated"));
+        handleNewAchievements(result, tRoot);
         if (onUpdate && result.userJersey) {
           onUpdate(result.userJersey);
         }
