@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { prismaTest } from "@/__tests__/helpers/db";
 import { createTestClub, createTestJersey, createTestLeague, createTestUser } from "@/__tests__/helpers/fixtures";
-import { cronRecapCampaign, cronRecapWatch, emailDaysKey, emailLockKey, sendRecapEmailsNow, type CampaignStore } from "@/lib/recap/messages-cron";
+import { campaignTotalsKey, cronRecapCampaign, cronRecapWatch, emailDaysKey, emailLockKey, releaseUnsentEmails, sendRecapEmailsNow, type CampaignStore } from "@/lib/recap/messages-cron";
 import { AddressRefusedError, CampaignStop, type CampaignDeps } from "@/lib/recap/reminder";
 import { reportError } from "@/lib/report-error";
 import "@/__tests__/setup.integration";
@@ -46,6 +46,8 @@ function memoryBackend() {
       return true;
     },
     unlock: async (key) => void keys.delete(key),
+    listKeys: async (prefix) => [...keys.keys()].filter((k) => k.startsWith(prefix)),
+    deleteKeys: async (list) => list.forEach((k) => keys.delete(k)),
   };
   return { deps, store, keys };
 }
@@ -388,5 +390,53 @@ describe("sendRecapEmailsNow : bouton « Envoyer les e-mails du jour maintenant 
     await sendRecapEmailsNow({ now: at(DAY, "15:00"), ...backend });
     // Verrou rendu après le passage.
     expect(backend.keys.has(emailLockKey)).toBe(false);
+  });
+});
+
+describe("releaseUnsentEmails : bilan et remise à servir après l'incident du 16/12", () => {
+  const DAY = "2026-12-29";
+  /** Passage du cron où Resend refuse tout sans que l'envoi s'arrête (code d'avant le correctif). */
+  async function brokenPass(backend: ReturnType<typeof memoryBackend>, n: number) {
+    for (let i = 0; i < n; i++) {
+      const key = `recap:2026:reminder:email:compte-${i}`;
+      await backend.deps.claim(key);
+    }
+    await backend.store.addTotals(emailDaysKey, { [DAY]: n });
+    await backend.store.addTotals(campaignTotalsKey("reminder", "email"), { sent: 0, failed: n });
+  }
+
+  it("bilan et simulation : rien n'est écrit", async () => {
+    await arm();
+    const backend = memoryBackend();
+    await brokenPass(backend, 70);
+    const report = await releaseUnsentEmails({ apply: false, now: at(DAY, "15:00"), store: backend.store });
+    expect(report).toEqual({ day: DAY, sent: 0, failed: 70, dayCount: 70, claimed: 70, allowed: true, released: 0 });
+    expect(await backend.store.listKeys("recap:2026:reminder:email:compte-")).toHaveLength(70);
+  });
+
+  it("remise à servir : clés retirées, compteur du jour à zéro ; le bouton envoie ensuite le plafond du jour", async () => {
+    await arm();
+    await accounts("vide", 90);
+    const backend = memoryBackend();
+    await brokenPass(backend, 70);
+    const report = await releaseUnsentEmails({ apply: true, now: at(DAY, "15:00"), store: backend.store });
+    expect(report).toMatchObject({ claimed: 70, released: 70 });
+    expect((await backend.store.readTotals(emailDaysKey))[DAY]).toBe(0);
+    expect((await backend.store.readTotals(campaignTotalsKey("reminder", "email"))).failed).toBe(0);
+    expect(await sendRecapEmailsNow({ now: at(DAY, "15:05"), ...backend })).toEqual({ result: expect.objectContaining({ sent: 80 }) });
+  });
+
+  it("refusée si Resend a accepté un seul e-mail du rappel, ou pendant un passage", async () => {
+    await arm();
+    const backend = memoryBackend();
+    await brokenPass(backend, 5);
+    await backend.store.addTotals(campaignTotalsKey("reminder", "email"), { sent: 1 });
+    expect(await releaseUnsentEmails({ apply: true, now: at(DAY, "15:00"), store: backend.store })).toMatchObject({ allowed: false, released: 0 });
+    expect(await backend.store.listKeys("recap:2026:reminder:email:compte-")).toHaveLength(5);
+
+    const busy = memoryBackend();
+    await brokenPass(busy, 5);
+    await busy.store.lock(emailLockKey, 300);
+    expect(await releaseUnsentEmails({ apply: true, now: at(DAY, "15:00"), store: busy.store })).toEqual({ refused: "BUSY" });
   });
 });

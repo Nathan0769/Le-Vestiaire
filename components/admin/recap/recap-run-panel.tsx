@@ -150,6 +150,7 @@ function Lines({ rows }: { rows: [string, string | number | undefined][] }) {
 }
 
 type TestResult = { label: string; sent: boolean; detail: string };
+type UnsentReport = { day: string; sent: number; failed: number; dayCount: number; claimed: number; allowed: boolean; released: number };
 
 export function RecapRunPanel(props: RecapRunPanelProps) {
   const { rehearsal, result, messages, disabled, approvedAt, startedAt, saved } = props;
@@ -158,6 +159,32 @@ export function RecapRunPanel(props: RecapRunPanelProps) {
   const [running, setRunning] = useState<Action | null>(null);
   const [testing, setTesting] = useState(false);
   const [testResults, setTestResults] = useState<TestResult[] | null>(null);
+  const [unsent, setUnsent] = useState<UnsentReport | null>(null);
+  const [unsentBusy, setUnsentBusy] = useState(false);
+  const [releaseAsked, setReleaseAsked] = useState(false);
+
+  async function checkUnsent(apply: boolean) {
+    setUnsentBusy(true);
+    try {
+      const response = await fetch("/api/admin/recap/unsent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ apply }),
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        toast.error(data?.error ?? "Erreur serveur");
+        return;
+      }
+      setUnsent(data);
+      if (apply) toast.success(`${data.released} comptes remis à servir`);
+    } catch {
+      toast.error("Connexion perdue : relancer le bilan pour voir l'état réel.");
+    } finally {
+      setUnsentBusy(false);
+      if (apply) refresh();
+    }
+  }
   const [isRefreshing, startTransition] = useTransition();
   const refresh = () => startTransition(() => router.refresh());
 
@@ -290,6 +317,67 @@ export function RecapRunPanel(props: RecapRunPanelProps) {
           </Button>
         </CardContent>
       </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Comptes marqués sans e-mail</CardTitle>
+          <CardDescription>
+            Incident du 16/12. Lecture seule, puis remise à servir si Resend n&apos;a accepté aucun e-mail du rappel (total « envoyés » du
+            cron à 0).
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {unsent && (
+            <Lines
+              rows={[
+                ["Acceptés par Resend (totaux du cron)", unsent.sent],
+                ["Échecs comptés par le cron", unsent.failed],
+                [`Compteur du ${shortDay(unsent.day)}`, unsent.dayCount],
+                ["Comptes marqués", unsent.claimed],
+                [
+                  "Simulation",
+                  unsent.released > 0
+                    ? `${unsent.released} comptes remis à servir`
+                    : unsent.allowed
+                      ? `${unsent.claimed} clés retirées, compteur du ${shortDay(unsent.day)} remis à 0`
+                      : "refusée : Resend a accepté des e-mails",
+                ],
+              ]}
+            />
+          )}
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button className="cursor-pointer" variant="outline" disabled={unsentBusy} onClick={() => void checkUnsent(false)}>
+              Faire le bilan
+            </Button>
+            <Button
+              className="cursor-pointer"
+              variant="destructive"
+              disabled={unsentBusy || !unsent || !unsent.allowed || unsent.claimed === 0 || unsent.released > 0}
+              onClick={() => setReleaseAsked(true)}
+            >
+              Remettre à servir
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      <AlertDialog open={releaseAsked} onOpenChange={setReleaseAsked}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remettre {unsent?.claimed ?? 0} comptes à servir ?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Leurs clés anti-doublon sont retirées et le compteur du jour remis à 0 : ils recevront l&apos;e-mail au prochain envoi. Refusé
+              si Resend a accepté un seul e-mail du rappel.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="cursor-pointer">Annuler</AlertDialogCancel>
+            <AlertDialogAction className="cursor-pointer" onClick={() => void checkUnsent(true)}>
+              Remettre à servir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <Card>
         <CardHeader>

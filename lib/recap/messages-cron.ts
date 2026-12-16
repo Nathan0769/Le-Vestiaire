@@ -51,6 +51,9 @@ export interface CampaignStore {
   /** Pose le verrou s'il est libre (expire seul après `seconds`). `true` = pris. */
   lock(key: string, seconds: number): Promise<boolean>;
   unlock(key: string): Promise<void>;
+  /** Clés qui commencent par `prefix`. */
+  listKeys(prefix: string): Promise<string[]>;
+  deleteKeys(keys: string[]): Promise<void>;
 }
 
 export const campaignTotalsKey = (campaign: RecapCampaign, channel: RecapChannel) => `recap:${RECAP_YEAR}:${campaign}:${channel}:totals`;
@@ -101,6 +104,21 @@ export function campaignStore(): CampaignStore {
     },
     lock: async (key, seconds) => (await (await redis()).set(key, 1, { nx: true, ex: seconds })) === "OK",
     unlock: async (key) => void (await (await redis()).del(key)),
+    async listKeys(prefix) {
+      const client = await redis();
+      const found: string[] = [];
+      let cursor: string | number = 0;
+      do {
+        const [next, keys]: [string | number, string[]] = await client.scan(cursor, { match: `${prefix}*`, count: 1000 });
+        found.push(...keys);
+        cursor = next;
+      } while (String(cursor) !== "0");
+      return found;
+    },
+    async deleteKeys(keys) {
+      const client = await redis();
+      for (let i = 0; i < keys.length; i += 200) await client.del(...keys.slice(i, i + 200));
+    },
   };
 }
 
@@ -301,6 +319,56 @@ function sendClock(budgetMs: number) {
     return !switchedOff;
   };
   return { outOfTime, keepGoing };
+}
+
+export interface UnsentReport {
+  /** Jour de Resend (UTC) dont le compteur est remis à zéro. */
+  day: string;
+  /** Totaux du cron : e-mails acceptés par Resend et échecs, tous passages confondus. */
+  sent: number;
+  failed: number;
+  dayCount: number;
+  /** Comptes dont la clé anti-doublon est posée. */
+  claimed: number;
+  /** Remise à servir permise : Resend n'a accepté aucun e-mail du rappel. */
+  allowed: boolean;
+  released: number;
+}
+
+/**
+ * Incident du 16/12 : un refus de Resend (domaine perdu) a marqué des comptes sans e-mail. Bilan, et
+ * avec `apply` remise à servir : clés retirées, compteur du jour et échecs remis à zéro. Permise
+ * seulement si le total `sent` du cron vaut 0 : aucun de ces comptes n'a pu recevoir l'e-mail.
+ */
+export async function releaseUnsentEmails(
+  options: { apply: boolean; now?: Date; store?: CampaignStore }
+): Promise<UnsentReport | { refused: "BUSY" }> {
+  const store = options.store ?? campaignStore();
+  const day = sendDay(options.now ?? new Date());
+  if (options.apply && !(await store.lock(emailLockKey, LOCK_SECONDS))) return { refused: "BUSY" };
+  try {
+    const totals = await store.readTotals(campaignTotalsKey("reminder", "email"));
+    const days = await store.readTotals(emailDaysKey);
+    const prefix = `recap:${RECAP_YEAR}:reminder:email:`;
+    const claims = (await store.listKeys(prefix)).filter((key) => !/:(days|totals|done|lock)$/.test(key) && !key.slice(prefix.length).includes(":"));
+    const sent = totals.sent ?? 0;
+    const report: UnsentReport = {
+      day,
+      sent,
+      failed: totals.failed ?? 0,
+      dayCount: days[day] ?? 0,
+      claimed: claims.length,
+      allowed: sent === 0,
+      released: 0,
+    };
+    if (!options.apply || !report.allowed || claims.length === 0) return report;
+    await store.deleteKeys(claims);
+    await store.addTotals(emailDaysKey, { [day]: -report.dayCount });
+    await store.addTotals(campaignTotalsKey("reminder", "email"), { failed: -report.failed });
+    return { ...report, released: claims.length };
+  } finally {
+    if (options.apply) await store.unlock(emailLockKey);
+  }
 }
 
 async function reportChannel(campaign: RecapCampaign, channel: RecapChannel, totals: CampaignTotals, store: CampaignStore, today: string) {

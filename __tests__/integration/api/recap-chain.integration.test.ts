@@ -3,6 +3,7 @@ import { prismaTest } from "@/__tests__/helpers/db";
 import { createTestClub, createTestJersey, createTestLeague, createTestUser } from "@/__tests__/helpers/fixtures";
 import { POST as arm } from "@/app/api/admin/recap/arm/route";
 import { POST as sendEmailsNow } from "@/app/api/admin/recap/send-emails/route";
+import { POST as unsent } from "@/app/api/admin/recap/unsent/route";
 import { POST as testSend } from "@/app/api/admin/recap/test-send/route";
 import { GET as readyCron } from "@/app/api/cron/recap-ready/route";
 import { GET as reminderCron } from "@/app/api/cron/recap-reminder/route";
@@ -38,7 +39,8 @@ vi.mock("@/lib/redis", () => {
         keys.set(key, value);
         return "OK";
       },
-      del: async (key: string) => Number(keys.delete(key)),
+      del: async (...list: string[]) => list.filter((key) => keys.delete(key)).length,
+      scan: async (_cursor: number, options: { match: string }) => [0, [...keys.keys()].filter((k) => k.startsWith(options.match.replace(/\*$/, "")))],
       incr: async (key: string) => {
         const next = Number(keys.get(key) ?? 0) + 1;
         keys.set(key, next);
@@ -305,5 +307,26 @@ describe("incident du 16/12 : domaine Resend perdu, puis bouton « Envoyer les e
     at("2026-12-29T15:00:00+01:00");
     expect((await sendEmailsNow()).status).toBe(403);
     expect(sentMails()).toHaveLength(0);
+  });
+});
+
+describe("route du bilan des comptes marqués sans e-mail", () => {
+  const call = (body: object) => unsent(new Request("http://localhost/api/admin/recap/unsent", { method: "POST", body: JSON.stringify(body) }));
+
+  it("bilan puis remise à servir, sur les vraies clés et compteurs ; superadmin seulement", async () => {
+    at("2026-12-16T15:00:00+01:00");
+    memory.keys.set("recap:2026:reminder:email:u1", 1);
+    memory.keys.set("recap:2026:reminder:email:u2", 1);
+    memory.hashes.set("recap:2026:reminder:email:days", new Map([["2026-12-16", 2]]));
+    memory.hashes.set("recap:2026:reminder:email:totals", new Map([["sent", 0], ["failed", 2]]));
+
+    expect(await (await call({})).json()).toEqual({ day: "2026-12-16", sent: 0, failed: 2, dayCount: 2, claimed: 2, allowed: true, released: 0 });
+    expect(memory.keys.size).toBe(2);
+    expect(await (await call({ apply: true })).json()).toMatchObject({ released: 2 });
+    expect(memory.keys.size).toBe(0);
+    expect(memory.hashes.get("recap:2026:reminder:email:days")?.get("2026-12-16")).toBe(0);
+
+    vi.mocked(requireRole).mockResolvedValue({ error: new Response(null, { status: 403 }), session: null } as never);
+    expect((await call({ apply: true })).status).toBe(403);
   });
 });
