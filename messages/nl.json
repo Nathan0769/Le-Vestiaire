@@ -3901,11 +3901,11 @@
         "caption": "tussen je oudste en je nieuwste."
       },
       "gem": {
-        "setup": "Welke is jouw parel?",
+        "setup": "Welk shirt is het meest waard?",
         "word": "Parel",
         "caption": "{jersey}. Het waardevolste stuk van je kleedkamer.",
         "right": "Goed gezien.",
-        "wrong": "Mis, het was deze."
+        "wrong": "Mis, het was dit shirt."
       },
       "profile": {
         "setup": "Eén detail verraadt je.",

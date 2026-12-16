@@ -3906,11 +3906,11 @@
         "caption": "entre ton plus ancien et ton plus récent."
       },
       "gem": {
-        "setup": "Laquelle est ta pépite ?",
+        "setup": "Lequel vaut le plus cher ?",
         "word": "Pépite",
         "caption": "{jersey}. La pièce la plus cotée de ton vestiaire.",
         "right": "Bien vu.",
-        "wrong": "Raté, c’était celle-là."
+        "wrong": "Raté, c’était celui-là."
       },
       "profile": {
         "setup": "Un détail te trahit.",
@@ -4065,7 +4065,7 @@
         "newest": "Le plus récent"
       },
       "gem": {
-        "best": "ta mieux cotée"
+        "best": "ton mieux coté"
       },
       "profile": {
         "position": "Ton poste : {position}",

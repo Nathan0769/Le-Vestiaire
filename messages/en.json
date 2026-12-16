@@ -3901,7 +3901,7 @@
         "caption": "between your oldest and your newest."
       },
       "gem": {
-        "setup": "Which one is your gem?",
+        "setup": "Which one is worth the most?",
         "word": "Gem",
         "caption": "{jersey}. The most valuable piece in your locker.",
         "right": "Well spotted.",
