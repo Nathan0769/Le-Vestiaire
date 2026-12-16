@@ -6,7 +6,7 @@ import { ageInDays } from "@/lib/reminders";
 import {
   CampaignStop,
   CLAIM_TTL_SECONDS,
-  TransientSendError,
+  AddressRefusedError,
   emptyReminderToday,
   reminderMessageFor,
   runRecapCampaign,
@@ -154,17 +154,19 @@ export async function sendRecapTestMessages(input: {
   return results;
 }
 
-/** Rien n'est parti, et les envois suivants échoueraient aussi : arrêt de la campagne. */
-const RESEND_STOP_CODES = new Set([
-  "daily_quota_exceeded",
-  "monthly_quota_exceeded",
-  "missing_api_key",
-  "invalid_api_key",
-  "restricted_api_key",
-  "invalid_from_address",
-  "invalid_access",
-  "security_error",
-]);
+const QUOTA_CODES = new Set(["daily_quota_exceeded", "monthly_quota_exceeded"]);
+
+/**
+ * Refus propre à l'adresse : 422 de validation sur le destinataire. Resend ne refuse pas un
+ * destinataire à l'envoi (rebonds après coup) : c'est le seul cas.
+ */
+function isAddressRefusal(error: { name?: string; message?: string; statusCode?: number | null }): boolean {
+  return (
+    error.statusCode === 422 &&
+    (error.name === "validation_error" || error.name === "invalid_parameter") &&
+    /`to`|\bto\b field|recipient/i.test(error.message ?? "")
+  );
+}
 /** Resend limite le débit par seconde : une requête refusée n'est pas partie, on la retente. */
 const RATE_LIMIT_RETRIES = 3;
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -193,20 +195,20 @@ export function campaignDeps(): CampaignDeps {
           idempotencyKey ? { idempotencyKey } : undefined
         );
         if (!error) return;
-        const code = error.name ?? "erreur";
-        if (code === "rate_limit_exceeded") {
+        const name = error.name || "sans-name";
+        if (name === "rate_limit_exceeded") {
           if (attempt < RATE_LIMIT_RETRIES) {
             await sleep(1000 * (attempt + 1));
             continue;
           }
           throw new CampaignStop("resend:rate_limit_exceeded");
         }
-        if (RESEND_STOP_CODES.has(code)) throw new CampaignStop(`resend:${code}`);
-        // Clé ou compte refusés : Resend peut renvoyer `validation_error` avec un 401 (constaté le 15/12).
-        if (error.statusCode === 401 || error.statusCode === 403) throw new CampaignStop(`resend:${code} ${error.statusCode}`);
-        // 5xx ou réseau (sans statut) : l'adresse n'y est pour rien.
-        if (error.statusCode === null || error.statusCode === undefined || error.statusCode >= 500) throw new TransientSendError(`resend:${code}`);
-        throw new Error(`resend:${code}`);
+        // Quota : code sans statut, reconnu par le cron pour reprendre le lendemain.
+        if (QUOTA_CODES.has(name)) throw new CampaignStop(`resend:${name}`);
+        const code = `resend:${name} ${error.statusCode ?? "sans-statut"}`;
+        if (isAddressRefusal(error)) throw new AddressRefusedError(code);
+        // Tout le reste (clé, domaine, name vide, autre 4xx, 5xx, réseau) : arrêt sans marquer.
+        throw new CampaignStop(code);
       }
     },
     async sendPush(token, message, environment) {

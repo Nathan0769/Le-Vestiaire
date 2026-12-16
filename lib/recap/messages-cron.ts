@@ -7,6 +7,7 @@ import {
   campaignDecision,
   campaignDoneKey,
   emailAllowanceToday,
+  manualSendRefusal,
   openChannels,
   plannedEmailStart,
   reminderKey,
@@ -47,11 +48,18 @@ export interface CampaignStore {
   markDone(key: string, value: { at: string }): Promise<void>;
   addTotals(key: string, add: Record<string, number>): Promise<void>;
   readTotals(key: string): Promise<Record<string, number>>;
+  /** Pose le verrou s'il est libre (expire seul après `seconds`). `true` = pris. */
+  lock(key: string, seconds: number): Promise<boolean>;
+  unlock(key: string): Promise<void>;
 }
 
 export const campaignTotalsKey = (campaign: RecapCampaign, channel: RecapChannel) => `recap:${RECAP_YEAR}:${campaign}:${channel}:totals`;
 /** E-mails du rappel par jour de Resend (UTC), et `<jour>:quota` quand Resend a refusé ce jour-là. */
 export const emailDaysKey = `recap:${RECAP_YEAR}:reminder:email:days`;
+/** Un seul passage des e-mails à la fois, cron ou bouton de /admin/recap. */
+export const emailLockKey = `recap:${RECAP_YEAR}:reminder:email:lock`;
+/** Au-delà de la durée maximale d'une fonction : un passage coupé ne bloque pas le suivant. */
+const LOCK_SECONDS = 330;
 
 const CAMPAIGN_LABELS: Record<RecapCampaign, string> = { reminder: "Rappel du récap", ready: "Push du 4/01" };
 const CHANNEL_LABELS: Record<`${RecapCampaign}:${RecapChannel}`, string> = {
@@ -91,6 +99,8 @@ export function campaignStore(): CampaignStore {
       const values = await (await redis()).hgetall<Record<string, number | string>>(key);
       return Object.fromEntries(Object.entries(values ?? {}).map(([field, n]) => [field, Number(n)]));
     },
+    lock: async (key, seconds) => (await (await redis()).set(key, 1, { nx: true, ex: seconds })) === "OK",
+    unlock: async (key) => void (await (await redis()).del(key)),
   };
 }
 
@@ -125,6 +135,8 @@ export interface ChannelResult {
   stopped?: string;
   /** E-mails : rien à envoyer aujourd'hui (départ plus tard, plafond atteint ou quota Resend). */
   waiting?: boolean;
+  /** E-mails : un autre passage (cron ou bouton) est en cours. */
+  busy?: boolean;
 }
 
 /** Un créneau du cron. Redis en panne : l'erreur remonte, la route la signale, rien ne part. */
@@ -159,7 +171,125 @@ export async function cronRecapCampaign(
   }
 
   const deps = options.deps ?? campaignDeps();
-  const budgetMs = options.budgetMs ?? SEND_BUDGET_MS;
+  const { outOfTime, keepGoing } = sendClock(options.budgetMs ?? SEND_BUDGET_MS);
+
+  const channels: ChannelResult[] = [];
+  for (const channel of open) {
+    const label = CHANNEL_LABELS[`${campaign}:${channel}`];
+    if (channel === "push" && !apnsConfigured()) {
+      await reportError(context(campaign), new Error(`${label} : APNs non configuré, aucun push`));
+      continue;
+    }
+    const result =
+      channel === "email"
+        ? await emailPass(now, store, deps, keepGoing)
+        : await channelPass(campaign, channel, now, store, deps, keepGoing);
+    channels.push(result);
+    // Temps écoulé ou interrupteur : le créneau suivant reprend. Un push arrêté (APNs) n'empêche pas les e-mails.
+    if (outOfTime()) break;
+  }
+  return { decision, channels };
+}
+
+/** Un passage d'un canal sans plafond (push). */
+async function channelPass(
+  campaign: RecapCampaign,
+  channel: RecapChannel,
+  now: Date,
+  store: CampaignStore,
+  deps: CampaignDeps,
+  keepGoing: () => Promise<boolean>
+): Promise<ChannelResult> {
+  // Recalculé à chaque créneau : un compte inscrit depuis est servi s'il reste des jours.
+  const pending = await pendingRecipients(campaign, channel, now, store);
+  return finishPass(campaign, channel, now, store, await runRecapCampaign({ campaign, channel, mode: "apply", recipients: pending, deps, keepGoing, now }), "");
+}
+
+/**
+ * Un passage des e-mails du rappel, par le cron ou par le bouton : plafond du jour (tous passages
+ * confondus), clés anti-doublon, un seul passage à la fois.
+ */
+async function emailPass(now: Date, store: CampaignStore, deps: CampaignDeps, keepGoing: () => Promise<boolean>): Promise<ChannelResult> {
+  if (!(await store.lock(emailLockKey, LOCK_SECONDS))) {
+    return { channel: "email", done: false, sent: 0, failed: 0, remaining: 0, busy: true };
+  }
+  try {
+    const pending = await pendingRecipients("reminder", "email", now, store);
+    const plan = await emailPlanToday(now, store, pending.length);
+    if (plan.quotaHit || plan.allowance === 0) {
+      return { channel: "email", done: pending.length === 0, sent: 0, failed: 0, remaining: pending.length, waiting: true };
+    }
+    const today = plan.today;
+    // Compté à la pose de la clé, avant l'envoi : une fonction coupée ne fait pas dépasser le plafond.
+    const counted: CampaignDeps = {
+      ...deps,
+      claim: async (key) => {
+        const claimed = await deps.claim(key);
+        if (claimed) await store.addTotals(emailDaysKey, { [today]: 1 });
+        return claimed;
+      },
+      release: async (key) => {
+        await deps.release(key);
+        await store.addTotals(emailDaysKey, { [today]: -1 });
+      },
+    };
+    const totals = await runRecapCampaign({
+      campaign: "reminder",
+      channel: "email",
+      mode: "apply",
+      recipients: pending,
+      deps: counted,
+      keepGoing,
+      limit: plan.allowance,
+      now,
+    });
+    return await finishPass("reminder", "email", now, store, totals, today);
+  } finally {
+    await store.unlock(emailLockKey);
+  }
+}
+
+async function finishPass(
+  campaign: RecapCampaign,
+  channel: RecapChannel,
+  now: Date,
+  store: CampaignStore,
+  totals: CampaignTotals,
+  today: string
+): Promise<ChannelResult> {
+  await store.addTotals(campaignTotalsKey(campaign, channel), {
+    sent: totals.sent,
+    failed: totals.failed,
+    removed: totals.devices?.removed ?? 0,
+  });
+  await reportChannel(campaign, channel, totals, store, today);
+  const done = !totals.stopped && totals.remaining === 0;
+  if (done) await store.markDone(campaignDoneKey(campaign, channel), { at: now.toISOString() });
+  return { channel, done, sent: totals.sent, failed: totals.failed, remaining: totals.remaining, stopped: totals.stopped };
+}
+
+export type ManualSendRefusal = "NOT_ARMED" | "DISABLED" | "OUTSIDE_HOURS" | "BUSY";
+
+/**
+ * Bouton « Envoyer les e-mails du jour maintenant » (/admin/recap) : même passage que le cron, même
+ * plafond du jour, mêmes clés. Refusé si l'automatique est coupé ou non armé, hors de 9h-21h (Paris),
+ * ou pendant un autre passage.
+ */
+export async function sendRecapEmailsNow(
+  options: { now?: Date; deps?: CampaignDeps; store?: CampaignStore; budgetMs?: number } = {}
+): Promise<{ refused: ManualSendRefusal } | { result: ChannelResult }> {
+  const now = options.now ?? new Date();
+  const run = await runRow();
+  const refusal = manualSendRefusal({ approvedAt: run?.approvedAt ?? null, disabled: run?.disabled ?? false }, now);
+  if (refusal) return { refused: refusal };
+  const store = options.store ?? campaignStore();
+  const { keepGoing } = sendClock(options.budgetMs ?? SEND_BUDGET_MS);
+  const result = await emailPass(now, store, options.deps ?? campaignDeps(), keepGoing);
+  return result.busy ? { refused: "BUSY" } : { result };
+}
+
+/** Temps d'envoi et interrupteur, relu tous les 20 comptes. */
+function sendClock(budgetMs: number) {
   // Horloge monotone : `Date` est simulée dans les tests.
   const start = performance.now();
   let checks = 0;
@@ -170,58 +300,7 @@ export async function cronRecapCampaign(
     if (++checks % SWITCH_EVERY === 0) switchedOff = (await runRow())?.disabled ?? false;
     return !switchedOff;
   };
-
-  const channels: ChannelResult[] = [];
-  for (const channel of open) {
-    const label = CHANNEL_LABELS[`${campaign}:${channel}`];
-    if (channel === "push" && !apnsConfigured()) {
-      await reportError(context(campaign), new Error(`${label} : APNs non configuré, aucun push`));
-      continue;
-    }
-    // Recalculé à chaque créneau : un compte inscrit depuis est servi s'il reste des jours.
-    const pending = await pendingRecipients(campaign, channel, now, store);
-
-    let limit: number | undefined;
-    let channelDeps = deps;
-    let today = "";
-    if (channel === "email") {
-      const plan = await emailPlanToday(now, store, pending.length);
-      if (plan.quotaHit || plan.allowance === 0) {
-        channels.push({ channel, done: pending.length === 0, sent: 0, failed: 0, remaining: pending.length, waiting: true });
-        continue;
-      }
-      today = plan.today;
-      limit = plan.allowance;
-      // Compté à la pose de la clé, avant l'envoi : une fonction coupée ne fait pas dépasser 70.
-      channelDeps = {
-        ...deps,
-        claim: async (key) => {
-          const claimed = await deps.claim(key);
-          if (claimed) await store.addTotals(emailDaysKey, { [today]: 1 });
-          return claimed;
-        },
-        release: async (key) => {
-          await deps.release(key);
-          await store.addTotals(emailDaysKey, { [today]: -1 });
-        },
-      };
-    }
-
-    const totals = await runRecapCampaign({ campaign, channel, mode: "apply", recipients: pending, deps: channelDeps, keepGoing, limit, now });
-    await store.addTotals(campaignTotalsKey(campaign, channel), {
-      sent: totals.sent,
-      failed: totals.failed,
-      removed: totals.devices?.removed ?? 0,
-    });
-    await reportChannel(campaign, channel, totals, store, today);
-
-    const done = !totals.stopped && totals.remaining === 0;
-    if (done) await store.markDone(campaignDoneKey(campaign, channel), { at: now.toISOString() });
-    channels.push({ channel, done, sent: totals.sent, failed: totals.failed, remaining: totals.remaining, stopped: totals.stopped });
-    // Temps écoulé ou interrupteur : le créneau suivant reprend. Un push arrêté (APNs) n'empêche pas les e-mails.
-    if (outOfTime()) break;
-  }
-  return { decision, channels };
+  return { outOfTime, keepGoing };
 }
 
 async function reportChannel(campaign: RecapCampaign, channel: RecapChannel, totals: CampaignTotals, store: CampaignStore, today: string) {

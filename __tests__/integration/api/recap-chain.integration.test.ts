@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { prismaTest } from "@/__tests__/helpers/db";
 import { createTestClub, createTestJersey, createTestLeague, createTestUser } from "@/__tests__/helpers/fixtures";
 import { POST as arm } from "@/app/api/admin/recap/arm/route";
+import { POST as sendEmailsNow } from "@/app/api/admin/recap/send-emails/route";
 import { POST as testSend } from "@/app/api/admin/recap/test-send/route";
 import { GET as readyCron } from "@/app/api/cron/recap-ready/route";
 import { GET as reminderCron } from "@/app/api/cron/recap-reminder/route";
@@ -266,5 +267,43 @@ describe("bouton « Envoyer un essai sur mon compte »", () => {
     expect(requireRole).toHaveBeenLastCalledWith(["superadmin"]);
     expect(sentMails()).toHaveLength(0);
     expect(sentPushes()).toHaveLength(0);
+  });
+});
+
+describe("incident du 16/12 : domaine Resend perdu, puis bouton « Envoyer les e-mails du jour maintenant »", () => {
+  it("refus sans name au créneau du cron : personne n'est marqué ; domaine rétabli : le bouton envoie, sans doublon", async () => {
+    const people = await members();
+    await armOn15th();
+    vi.mocked(resend.emails.send).mockResolvedValue({ data: null, error: { message: "The domain is not verified", statusCode: 422 } } as never);
+    await tick(reminderCron, "2026-12-29T10:00:00+01:00");
+    expect(vi.mocked(reportError).mock.calls.map(([, error]) => (error as Error).message)).toEqual([
+      "Rappel par e-mail arrêté : resend:sans-name 422",
+    ]);
+    expect([...memory.keys.keys()].filter((key) => /^recap:2026:reminder:email:[^:]+$/.test(key) && !key.endsWith(":lock"))).toEqual([]);
+
+    vi.mocked(resend.emails.send).mockResolvedValue({ data: { id: "e" }, error: null } as never);
+    vi.mocked(resend.emails.send).mockClear();
+    at("2026-12-29T15:00:00+01:00");
+    const response = await sendEmailsNow();
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ sent: 3, message: "3 e-mails envoyés, 0 adresses refusées, 0 en attente" });
+    expect(sentMails().map(([mail]) => mail.to).sort()).toEqual([people.saison.email, people.vestiaire.email, people.vide.email].sort());
+
+    // Second clic : déjà servis, rien ne repart.
+    expect(await (await sendEmailsNow()).json()).toMatchObject({ sent: 0 });
+    expect(sentMails()).toHaveLength(3);
+  });
+
+  it("refusé hors de 9h-21h, non armé, ou sans être superadmin", async () => {
+    await members();
+    at("2026-12-29T15:00:00+01:00");
+    expect(await (await sendEmailsNow()).json()).toEqual({ error: "Envois non armés" });
+    await armOn15th();
+    at("2026-12-29T22:00:00+01:00");
+    expect((await sendEmailsNow()).status).toBe(409);
+    vi.mocked(requireRole).mockResolvedValue({ error: new Response(null, { status: 403 }), session: null } as never);
+    at("2026-12-29T15:00:00+01:00");
+    expect((await sendEmailsNow()).status).toBe(403);
+    expect(sentMails()).toHaveLength(0);
   });
 });

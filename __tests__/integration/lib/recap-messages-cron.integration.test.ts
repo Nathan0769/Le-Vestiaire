@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { prismaTest } from "@/__tests__/helpers/db";
 import { createTestClub, createTestJersey, createTestLeague, createTestUser } from "@/__tests__/helpers/fixtures";
-import { cronRecapCampaign, cronRecapWatch, type CampaignStore } from "@/lib/recap/messages-cron";
-import { CampaignStop, type CampaignDeps } from "@/lib/recap/reminder";
+import { cronRecapCampaign, cronRecapWatch, emailDaysKey, emailLockKey, sendRecapEmailsNow, type CampaignStore } from "@/lib/recap/messages-cron";
+import { AddressRefusedError, CampaignStop, type CampaignDeps } from "@/lib/recap/reminder";
 import { reportError } from "@/lib/report-error";
 import "@/__tests__/setup.integration";
 
@@ -40,6 +40,12 @@ function memoryBackend() {
       totals.set(key, current);
     },
     readTotals: async (key) => totals.get(key) ?? {},
+    lock: async (key) => {
+      if (keys.has(key)) return false;
+      keys.set(key, 1);
+      return true;
+    },
+    unlock: async (key) => void keys.delete(key),
   };
   return { deps, store, keys };
 }
@@ -246,17 +252,17 @@ describe("cronRecapCampaign, rappel", () => {
     expect(result.channels.find((c) => c.channel === "email")).toMatchObject({ done: false });
   });
 
-  it("échecs d'envoi : signalés avec leur code seulement, jamais relancés", async () => {
+  it("adresses refusées : signalées avec leur code seulement, jamais relancées", async () => {
     await arm();
     await members();
     const backend = memoryBackend();
     backend.deps.sendEmail = vi.fn(async () => {
-      throw new Error("resend:validation_error");
+      throw new AddressRefusedError("resend:validation_error 422");
     });
     await cronRecapCampaign("reminder", { now: at("2026-12-29"), ...backend });
     await cronRecapCampaign("reminder", { now: at("2026-12-29", "10:20"), ...backend });
     expect(backend.deps.sendEmail).toHaveBeenCalledTimes(2);
-    expect(reported()).toEqual(["recap-auto/reminder | Rappel par e-mail : 2 échecs (resend:validation_error 2)"]);
+    expect(reported()).toEqual(["recap-auto/reminder | Rappel par e-mail : 2 échecs (resend:validation_error 422 2)"]);
   });
 
   it("Redis en panne : l'erreur remonte avant tout envoi", async () => {
@@ -321,5 +327,66 @@ describe("cronRecapCampaign, 4/01", () => {
     expect((await cronRecapCampaign("ready", { now: JAN4, ...backend })).decision).toBe(decision);
     expect(backend.deps.sendPush).not.toHaveBeenCalled();
     expect(reported()).toEqual([`recap-auto/ready | Push du 4/01 bloqué : ${decision}`]);
+  });
+});
+
+describe("sendRecapEmailsNow : bouton « Envoyer les e-mails du jour maintenant »", () => {
+  const DAY = "2026-12-29";
+
+  it("cas du 16/12 : le cron s'arrête sur un refus général sans marquer ; le bouton envoie le reste du plafond, sans doublon", async () => {
+    await arm();
+    await accounts("vide", 90);
+    const backend = memoryBackend();
+    let calls = 0;
+    backend.deps.sendEmail = vi.fn(async () => {
+      if (++calls === 31) throw new CampaignStop("resend:sans-name 422");
+    });
+    const cron = await cronRecapCampaign("reminder", { now: at(DAY, "10:40"), ...backend });
+    expect(cron.channels).toEqual([expect.objectContaining({ channel: "email", sent: 30, stopped: "resend:sans-name 422" })]);
+    expect(reported()).toEqual(["recap-auto/reminder | Rappel par e-mail arrêté : resend:sans-name 422"]);
+    // Le compte refusé n'est pas marqué : 30 clés seulement, compteur du jour à 30.
+    expect([...backend.keys.keys()].filter((k) => k.startsWith("recap:2026:reminder:email:") && !k.endsWith(":lock"))).toHaveLength(30);
+    expect((await backend.store.readTotals(emailDaysKey))["2026-12-29"]).toBe(30);
+
+    const now = await sendRecapEmailsNow({ now: at(DAY, "15:00"), ...backend });
+    expect(now).toEqual({ result: expect.objectContaining({ channel: "email", sent: 50 }) });
+    const mailed = mailedTo(backend.deps);
+    expect(mailed).toHaveLength(81);
+    // Le 31e appel (refusé) repart, aucune adresse servie deux fois.
+    expect(new Set(mailed.filter((_, i) => i !== 30)).size).toBe(80);
+    expect((await backend.store.readTotals(emailDaysKey))["2026-12-29"]).toBe(80);
+
+    // Plafond du jour atteint : un second clic n'envoie rien.
+    expect(await sendRecapEmailsNow({ now: at(DAY, "16:00"), ...backend })).toEqual({ result: expect.objectContaining({ sent: 0, waiting: true }) });
+    expect(backend.deps.sendEmail).toHaveBeenCalledTimes(81);
+  });
+
+  it("refusé si non armé, coupé, ou hors de 9h-21h (heure de Paris)", async () => {
+    await accounts("vide", 90);
+    const backend = memoryBackend();
+    expect(await sendRecapEmailsNow({ now: at(DAY, "15:00"), ...backend })).toEqual({ refused: "NOT_ARMED" });
+    await arm({ disabled: true });
+    expect(await sendRecapEmailsNow({ now: at(DAY, "15:00"), ...backend })).toEqual({ refused: "DISABLED" });
+    await prismaTest.yearRecapRun.update({ where: { year: 2026 }, data: { disabled: false } });
+    expect(await sendRecapEmailsNow({ now: at(DAY, "08:59"), ...backend })).toEqual({ refused: "OUTSIDE_HOURS" });
+    expect(await sendRecapEmailsNow({ now: at(DAY, "21:00"), ...backend })).toEqual({ refused: "OUTSIDE_HOURS" });
+    expect(backend.deps.sendEmail).not.toHaveBeenCalled();
+    expect(await sendRecapEmailsNow({ now: at(DAY, "20:59"), ...backend })).toEqual({ result: expect.objectContaining({ sent: 80 }) });
+  });
+
+  it("une seule exécution à la fois : bouton refusé pendant un passage, et le cron attend le bouton", async () => {
+    await arm();
+    await accounts("vide", 90);
+    const backend = memoryBackend();
+    await backend.store.lock(emailLockKey, 300);
+    expect(await sendRecapEmailsNow({ now: at(DAY, "15:00"), ...backend })).toEqual({ refused: "BUSY" });
+    const cron = await cronRecapCampaign("reminder", { now: at(DAY, "10:20"), ...backend });
+    expect(cron.channels).toEqual([expect.objectContaining({ channel: "email", sent: 0, busy: true })]);
+    expect(backend.deps.sendEmail).not.toHaveBeenCalled();
+
+    await backend.store.unlock(emailLockKey);
+    await sendRecapEmailsNow({ now: at(DAY, "15:00"), ...backend });
+    // Verrou rendu après le passage.
+    expect(backend.keys.has(emailLockKey)).toBe(false);
   });
 });

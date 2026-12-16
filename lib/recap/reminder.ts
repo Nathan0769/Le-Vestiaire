@@ -45,13 +45,13 @@ export class CampaignStop extends Error {
 }
 
 /**
- * Échec sans rapport avec l'adresse (Resend en erreur 5xx, réseau) : peut-être passager. Trois de suite
- * arrêtent l'envoi et ces comptes ne sont pas marqués (`FAILURE_STREAK_STOP`).
+ * Refus propre à l'adresse (adresse invalide, destinataire refusé) : seul échec qui laisse le compte
+ * marqué. Toute autre erreur arrête l'envoi sans marquer (incident du 16/12 : domaine Resend perdu).
  */
-export class TransientSendError extends Error {
+export class AddressRefusedError extends Error {
   constructor(code: string) {
     super(code);
-    this.name = "TransientSendError";
+    this.name = "AddressRefusedError";
   }
 }
 
@@ -61,8 +61,8 @@ export interface CampaignDeps {
   /** Retire la clé d'un envoi qui n'est sûrement pas parti. */
   release(key: string): Promise<void>;
   /**
-   * Lève `CampaignStop` si rien n'est parti et que la suite échouerait aussi, une autre erreur
-   * (`resend:<code>`) sinon, `TransientSendError` si l'adresse n'y est pour rien. La clé d'idempotence
+   * Lève `AddressRefusedError` pour un refus propre à l'adresse, `CampaignStop` pour tout le reste
+   * (code `resend:<name> <statut HTTP>`, sans adresse). La clé d'idempotence
    * empêche Resend d'envoyer deux fois en 24 h ; absente pour un essai.
    */
   sendEmail(to: string, mail: { subject: string; html: string; unsubscribeUrl: string }, idempotencyKey: string | undefined): Promise<void>;
@@ -232,8 +232,9 @@ export const CAMPAIGN_CHANNELS: Record<RecapCampaign, RecapChannel[]> = { remind
 /** En journée, heure de Paris : de 9 h à 21 h. */
 const SEND_HOURS = { from: 9, until: 21 };
 /**
- * E-mails : échecs passagers de suite (`TransientSendError`) sans un succès, signe d'une panne de
- * Resend. Arrêt, et ces comptes sont libérés : rien ne les marque comme servis.
+ * E-mails : les 3 premiers envois d'un passage tous refusés (même pour l'adresse) : arrêt, filet si un
+ * refus général passait pour un refus d'adresse. Ces comptes restent marqués : les libérer bloquerait
+ * chaque passage sur les mêmes adresses.
  */
 export const FAILURE_STREAK_STOP = 3;
 /** Une clé par compte et par canal, gardée 30 jours (spec §13). */
@@ -264,6 +265,17 @@ function parisDayAndHour(now: Date): { day: string; hour: number } {
   }).formatToParts(now);
   const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
   return { day: `${part("year")}-${part("month")}-${part("day")}`, hour: Number(part("hour")) };
+}
+
+/** Envoi des e-mails du jour à la main (/admin/recap) : de 9h à 21h, heure de Paris. */
+const MANUAL_HOURS = { from: 9, until: 21 };
+
+/** Raison de refuser le bouton « Envoyer les e-mails du jour maintenant », ou null. */
+export function manualSendRefusal(state: { approvedAt: Date | null; disabled: boolean }, now: Date): "DISABLED" | "NOT_ARMED" | "OUTSIDE_HOURS" | null {
+  if (state.disabled) return "DISABLED";
+  if (!state.approvedAt) return "NOT_ARMED";
+  const { hour } = parisDayAndHour(now);
+  return hour >= MANUAL_HOURS.from && hour < MANUAL_HOURS.until ? null : "OUTSIDE_HOURS";
 }
 
 /** Raison de refuser un push de secours maintenant, ou null. L'essai sur un compte n'y est pas soumis. */
@@ -339,7 +351,7 @@ export async function runRecapCampaign(input: {
     record[key] = (record[key] ?? 0) + 1;
   };
 
-  type Outcome = "sent" | "failed" | "transient";
+  type Outcome = "sent" | "failed";
   const sendEmail = async (recipient: RecapRecipient): Promise<Outcome> => {
     if (!recipient.email) {
       bump(totals.errors, "sans adresse");
@@ -353,8 +365,13 @@ export async function runRecapCampaign(input: {
       return "sent";
     } catch (error) {
       if (error instanceof CampaignStop) throw error;
-      bump(totals.errors, errorCode(error));
-      return error instanceof TransientSendError ? "transient" : "failed";
+      if (error instanceof AddressRefusedError) {
+        bump(totals.errors, errorCode(error));
+        return "failed";
+      }
+      // Domaine, code inconnu, e-mail impossible à construire… : rien ne prouve que l'adresse soit en cause.
+      const code = errorCode(error);
+      throw new CampaignStop(code === "erreur" ? "erreur avant l'envoi" : code);
     }
   };
 
@@ -387,8 +404,8 @@ export async function runRecapCampaign(input: {
   };
 
   let served = 0;
-  /** Clés des échecs passagers depuis le dernier succès. */
-  let streak: string[] = [];
+  let attempted = 0;
+  let failedAtStart = 0;
   for (const [index, recipient] of recipients.entries()) {
     const limitReached = limit !== undefined && served >= limit;
     if (mode !== "simulation" && (limitReached || (keepGoing && !(await keepGoing())))) {
@@ -408,19 +425,15 @@ export async function runRecapCampaign(input: {
     served++;
     try {
       const outcome: Outcome = channel === "email" ? await sendEmail(recipient) : (await sendPush(recipient)) ? "sent" : "failed";
-      if (outcome === "sent") {
-        totals.sent++;
-        streak = [];
-      } else {
+      attempted++;
+      if (outcome === "sent") totals.sent++;
+      else {
         totals.failed++;
+        if (attempted === failedAtStart + 1) failedAtStart++;
         // Push : un compte aux appareils périmés n'est pas une panne, d'où les e-mails seulement.
-        if (outcome === "transient") streak.push(key);
-        if (streak.length >= FAILURE_STREAK_STOP) {
-          // Panne probable : ces comptes n'ont sans doute rien reçu, ils restent à servir.
-          if (mode === "apply") for (const failedKey of streak) await deps.release(failedKey);
-          totals.failed -= streak.length;
-          totals.stopped = `resend:${FAILURE_STREAK_STOP} échecs de suite`;
-          totals.remaining = recipients.length - index - 1 + streak.length;
+        if (channel === "email" && failedAtStart >= FAILURE_STREAK_STOP) {
+          totals.stopped = `resend:${FAILURE_STREAK_STOP} premiers e-mails refusés`;
+          totals.remaining = recipients.length - index - 1;
           break;
         }
       }

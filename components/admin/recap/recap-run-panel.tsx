@@ -61,7 +61,7 @@ const STATUS: Record<string, string> = {
   STOPPED: "Arrêté par l'interrupteur",
 };
 
-type Action = "rehearse" | "arm" | "cut" | "restore";
+type Action = "rehearse" | "arm" | "sendEmails" | "cut" | "restore";
 
 const ACTIONS: Record<Action, { path: string; body?: object; title: string; text: string; confirm: string; done: string }> = {
   rehearse: {
@@ -77,6 +77,13 @@ const ACTIONS: Record<Action, { path: string; body?: object; title: string; text
     text: "Une seule fois. Les e-mails du rappel (70 par jour, 80 au plus, jusqu'au 29/12), le push du rappel le 26/12, le 31/12 la répétition puis le calcul de 0h05, les reprises si besoin, et le 4/01 le push « prête » partiront seuls. Toute anomalie arrive dans l'e-mail quotidien des erreurs. « Couper » arrête tout à tout moment.",
     confirm: "Armer",
     done: "Envois automatiques armés",
+  },
+  sendEmails: {
+    path: "send-emails",
+    title: "Envoyer les e-mails du jour maintenant ?",
+    text: "Même envoi que le cron de 10h : plafond du jour (les envois déjà faits aujourd'hui comptent dedans), comptes déjà servis exclus. De 9h à 21h, heure de Paris.",
+    confirm: "Envoyer",
+    done: "Envoi terminé",
   },
   cut: {
     path: "disable",
@@ -163,8 +170,9 @@ export function RecapRunPanel(props: RecapRunPanelProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body ?? {}),
       });
-      if (response.ok) toast.success(done);
-      else toast.error((await response.json().catch(() => null))?.error ?? "Erreur serveur");
+      const data = await response.json().catch(() => null);
+      if (response.ok) toast.success(data?.message ?? done);
+      else toast.error(data?.error ?? "Erreur serveur");
     } catch {
       toast.error("Connexion perdue : actualiser pour voir l'état réel.");
     } finally {
@@ -271,6 +279,14 @@ export function RecapRunPanel(props: RecapRunPanelProps) {
             onClick={() => setAsked("arm")}
           >
             {approvedAt ? `Armé le ${date(approvedAt)}` : "Armer les envois automatiques"}
+          </Button>
+          <Button
+            className="w-full cursor-pointer"
+            variant="outline"
+            disabled={running !== null || approvedAt === null || disabled}
+            onClick={() => setAsked("sendEmails")}
+          >
+            {running === "sendEmails" ? "Envoi des e-mails…" : "Envoyer les e-mails du jour maintenant"}
           </Button>
         </CardContent>
       </Card>

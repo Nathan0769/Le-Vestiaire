@@ -7,8 +7,8 @@ import {
   reminderMessageFor,
   EMAIL_DAILY_CAP,
   EMAIL_DAILY_MAX,
+  AddressRefusedError,
   FAILURE_STREAK_STOP,
-  TransientSendError,
   emailAllowanceToday,
   openChannels,
   plannedEmailStart,
@@ -269,10 +269,10 @@ describe("runRecapCampaign", () => {
     expect(deps.sendEmail).toHaveBeenCalledTimes(2);
   });
 
-  it("la clé est posée avant l'envoi : un échec n'est pas relancé", async () => {
-    const deps = fakeDeps({ sendEmail: vi.fn(async () => { throw new Error("resend:application_error"); }) });
+  it("adresse refusée : le compte reste marqué, il n'est pas relancé", async () => {
+    const deps = fakeDeps({ sendEmail: vi.fn(async () => { throw new AddressRefusedError("resend:validation_error 422"); }) });
     const input = { campaign: "reminder" as const, channel: "email" as const, mode: "apply" as const, recipients: [mailRecipient("a")], deps };
-    expect(await runRecapCampaign(input)).toMatchObject({ sent: 0, failed: 1, errors: { "resend:application_error": 1 } });
+    expect(await runRecapCampaign(input)).toMatchObject({ sent: 0, failed: 1, errors: { "resend:validation_error 422": 1 } });
     expect(await runRecapCampaign(input)).toMatchObject({ failed: 0, alreadySent: 1 });
     expect(deps.sendEmail).toHaveBeenCalledTimes(1);
   });
@@ -431,37 +431,41 @@ describe("runRecapCampaign", () => {
   });
 
   const fiveMails = () => ["a", "b", "c", "d", "e"].map((id) => mailRecipient(id));
-  const passing = () => new TransientSendError("resend:application_error");
+  const refused = () => new AddressRefusedError("resend:validation_error 422");
+  const run = (deps: CampaignDeps) => runRecapCampaign({ campaign: "reminder", channel: "email", mode: "apply", recipients: fiveMails(), deps });
 
-  it("e-mails : trois échecs passagers de suite (Resend en panne) : arrêt, les trois comptes ne sont pas marqués", async () => {
-    const deps = fakeDeps({ sendEmail: vi.fn(async () => { throw passing(); }) });
-    const totals = await runRecapCampaign({ campaign: "reminder", channel: "email", mode: "apply", recipients: fiveMails(), deps });
-    expect(totals).toMatchObject({ sent: 0, failed: 0, remaining: 5, stopped: "resend:3 échecs de suite" });
-    expect(totals.errors).toEqual({ "resend:application_error": 3 });
-    expect(deps.sendEmail).toHaveBeenCalledTimes(3);
-    for (const id of ["a", "b", "c"]) expect(deps.release).toHaveBeenCalledWith(reminderKey("reminder", "email", id));
-    // Libérés : un créneau suivant les reprend.
+  it("cas du 16/12 : erreur qui n'est pas un refus d'adresse : arrêt au premier compte, personne n'est marqué", async () => {
+    const deps = fakeDeps({ sendEmail: vi.fn(async () => { throw new Error("resend:sans-name 422"); }) });
+    const totals = await run(deps);
+    expect(totals).toMatchObject({ sent: 0, failed: 0, remaining: 5, stopped: "resend:sans-name 422" });
+    expect(deps.sendEmail).toHaveBeenCalledTimes(1);
+    expect(deps.release).toHaveBeenCalledWith(reminderKey("reminder", "email", "a"));
     expect(await deps.claim(reminderKey("reminder", "email", "a"))).toBe(true);
+  });
+
+  it("erreur avant l'envoi (e-mail impossible à construire) : arrêt sans marquer", async () => {
+    const deps = fakeDeps({ sendEmail: vi.fn(async () => { throw new TypeError("x is undefined"); }) });
+    expect(await run(deps)).toMatchObject({ sent: 0, failed: 0, remaining: 5, stopped: "erreur avant l'envoi" });
+    expect(deps.release).toHaveBeenCalledTimes(1);
+  });
+
+  it("les 3 premiers e-mails du passage refusés : arrêt (comptes gardés : ce sont des refus d'adresse)", async () => {
+    const deps = fakeDeps({ sendEmail: vi.fn(async () => { throw refused(); }) });
+    const totals = await run(deps);
+    expect(totals).toMatchObject({ sent: 0, failed: 3, remaining: 2, stopped: "resend:3 premiers e-mails refusés" });
+    expect(deps.sendEmail).toHaveBeenCalledTimes(3);
     expect(FAILURE_STREAK_STOP).toBe(3);
   });
 
-  it("e-mails : un succès remet le compte des échecs passagers à zéro", async () => {
+  it("refus d'adresse après un premier envoi réussi : échecs du compte, sans arrêt", async () => {
     let calls = 0;
     const deps = fakeDeps({
       sendEmail: vi.fn(async () => {
-        if (++calls !== 3) throw passing();
+        if (++calls !== 1) throw refused();
       }),
     });
-    const totals = await runRecapCampaign({ campaign: "reminder", channel: "email", mode: "apply", recipients: fiveMails(), deps });
+    const totals = await run(deps);
     expect(totals).toMatchObject({ sent: 1, failed: 4, remaining: 0 });
-    expect(totals.stopped).toBeUndefined();
-    expect(deps.release).not.toHaveBeenCalled();
-  });
-
-  it("e-mails : adresses refusées une à une (4xx) : échecs du compte, gardés, sans arrêt", async () => {
-    const deps = fakeDeps({ sendEmail: vi.fn(async () => { throw new Error("resend:validation_error"); }) });
-    const totals = await runRecapCampaign({ campaign: "reminder", channel: "email", mode: "apply", recipients: fiveMails(), deps });
-    expect(totals).toMatchObject({ sent: 0, failed: 5, remaining: 0 });
     expect(totals.stopped).toBeUndefined();
     expect(deps.release).not.toHaveBeenCalled();
   });
