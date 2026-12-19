@@ -17,6 +17,7 @@ const TARGET_HREF: Record<AnnouncementTarget, string> = {
   collection: "/collection",
   feed: "/feed",
   profile: "/settings",
+  recap: "/bilan/2026/moi",
 };
 
 const ICONS: Record<AnnouncementIcon, LucideIcon> = {

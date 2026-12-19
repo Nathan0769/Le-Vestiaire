@@ -3782,6 +3782,29 @@
           }
         }
       }
+    },
+    "2027-01-saison-2026": {
+      "cta": "Voir ma saison",
+      "cards": {
+        "main": {
+          "title": "Ta saison 2026 est prête",
+          "text": "Ton année de collection, écran par écran.",
+          "items": {
+            "numbers": {
+              "title": "Ton année en chiffres",
+              "text": "Tes maillots, ton club, ta pépite."
+            },
+            "locker": {
+              "title": "Ton vestiaire",
+              "text": "Rien ajouté en 2026 ? Toute ta collection a son récap."
+            },
+            "share": {
+              "title": "À partager",
+              "text": "Chaque écran se partage en image."
+            }
+          }
+        }
+      }
     }
   },
   "Emails": {

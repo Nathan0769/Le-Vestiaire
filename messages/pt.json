@@ -3777,6 +3777,29 @@
           }
         }
       }
+    },
+    "2027-01-saison-2026": {
+      "cta": "Ver a minha temporada",
+      "cards": {
+        "main": {
+          "title": "A tua temporada 2026 está pronta",
+          "text": "O teu ano de colecionador, ecrã a ecrã.",
+          "items": {
+            "numbers": {
+              "title": "O teu ano em números",
+              "text": "As tuas camisolas, o teu clube, a tua pérola."
+            },
+            "locker": {
+              "title": "O teu balneário",
+              "text": "Não adicionaste nada em 2026? Toda a tua coleção tem o seu resumo."
+            },
+            "share": {
+              "title": "Para partilhar",
+              "text": "Cada ecrã partilha-se como imagem."
+            }
+          }
+        }
+      }
     }
   },
   "Emails": {

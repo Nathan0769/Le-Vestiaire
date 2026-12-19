@@ -7,7 +7,7 @@ import type { Locale } from "@/i18n/locales";
  */
 
 /** Écran ouvert par le bouton de la dernière carte, traduit en lien par chaque app. */
-export type AnnouncementTarget = "wishlist" | "collection" | "feed" | "profile";
+export type AnnouncementTarget = "wishlist" | "collection" | "feed" | "profile" | "recap";
 
 /** Icône d'une ligne, traduite par chaque app (lucide sur le web, SF Symbols sur iOS). */
 export type AnnouncementIcon = "gift" | "link" | "bell" | "tag" | "star" | "chart" | "users" | "shirt";

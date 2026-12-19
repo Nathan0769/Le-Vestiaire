@@ -3777,6 +3777,29 @@
           }
         }
       }
+    },
+    "2027-01-saison-2026": {
+      "cta": "Vedi la mia stagione",
+      "cards": {
+        "main": {
+          "title": "La tua stagione 2026 è pronta",
+          "text": "Il tuo anno da collezionista, schermata dopo schermata.",
+          "items": {
+            "numbers": {
+              "title": "Il tuo anno in numeri",
+              "text": "Le tue maglie, la tua squadra, la tua perla."
+            },
+            "locker": {
+              "title": "Il tuo spogliatoio",
+              "text": "Niente di nuovo nel 2026? Tutta la tua collezione ha il suo riepilogo."
+            },
+            "share": {
+              "title": "Da condividere",
+              "text": "Ogni schermata si condivide come immagine."
+            }
+          }
+        }
+      }
     }
   },
   "Emails": {

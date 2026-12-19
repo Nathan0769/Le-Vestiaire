@@ -3777,6 +3777,29 @@
           }
         }
       }
+    },
+    "2027-01-saison-2026": {
+      "cta": "See my season",
+      "cards": {
+        "main": {
+          "title": "Your 2026 season is ready",
+          "text": "Your year of collecting, screen by screen.",
+          "items": {
+            "numbers": {
+              "title": "Your year in numbers",
+              "text": "Your shirts, your club, your gem."
+            },
+            "locker": {
+              "title": "Your locker",
+              "text": "Nothing added in 2026? Your whole collection gets a recap."
+            },
+            "share": {
+              "title": "Made to share",
+              "text": "Every screen can be shared as an image."
+            }
+          }
+        }
+      }
     }
   },
   "Emails": {

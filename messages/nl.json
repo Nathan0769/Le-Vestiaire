@@ -3777,6 +3777,29 @@
           }
         }
       }
+    },
+    "2027-01-saison-2026": {
+      "cta": "Bekijk mijn seizoen",
+      "cards": {
+        "main": {
+          "title": "Jouw seizoen 2026 staat klaar",
+          "text": "Jouw verzameljaar, scherm voor scherm.",
+          "items": {
+            "numbers": {
+              "title": "Jouw jaar in cijfers",
+              "text": "Je shirts, je club, je pareltje."
+            },
+            "locker": {
+              "title": "Jouw kleedkamer",
+              "text": "Niets toegevoegd in 2026? Je hele collectie krijgt een overzicht."
+            },
+            "share": {
+              "title": "Om te delen",
+              "text": "Elk scherm deel je als afbeelding."
+            }
+          }
+        }
+      }
     }
   },
   "Emails": {

@@ -116,4 +116,23 @@ export const ANNOUNCEMENTS: Announcement[] = [
       },
     ],
   },
+  {
+    id: "2027-01-saison-2026",
+    // Ouverture du récap « Ta saison 2026 » (spec docs/specs/2026-11-30-recap-saison-2026.md, § 13).
+    // Le récap ouvre le 4/01 à 0h, heure de Paris (RECAP_OPENS_AT) : l'annonce, à 0h UTC, arrive après.
+    // Le bouton ouvre le récap ; l'iOS ne sait le faire qu'à partir de la 1.8.
+    publishedAt: "2027-01-04",
+    minIosVersion: "1.8",
+    ctaTarget: "recap",
+    cards: [
+      {
+        key: "main",
+        items: [
+          { key: "numbers", icon: "chart" },
+          { key: "locker", icon: "shirt" },
+          { key: "share", icon: "link" },
+        ],
+      },
+    ],
+  },
 ];

@@ -3800,6 +3800,29 @@
           }
         }
       }
+    },
+    "2027-01-saison-2026": {
+      "cta": "Meine Saison ansehen",
+      "cards": {
+        "main": {
+          "title": "Deine Saison 2026 ist da",
+          "text": "Dein Sammlerjahr, Bild für Bild.",
+          "items": {
+            "numbers": {
+              "title": "Dein Jahr in Zahlen",
+              "text": "Deine Trikots, dein Verein, dein Juwel."
+            },
+            "locker": {
+              "title": "Deine Kabine",
+              "text": "2026 nichts hinzugefügt? Deine ganze Sammlung bekommt einen Rückblick."
+            },
+            "share": {
+              "title": "Zum Teilen",
+              "text": "Jeder Bildschirm lässt sich als Bild teilen."
+            }
+          }
+        }
+      }
     }
   },
   "Emails": {
