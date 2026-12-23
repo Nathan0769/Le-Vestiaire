@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { goalsKeys } from "@/hooks/useGoals";
 import { useTranslations } from "next-intl";
 import { handleNewAchievements } from "@/lib/achievements/handle-response";
 import {
@@ -97,6 +99,7 @@ export function CollectionJerseyModal({
   const t = useTranslations("Collection.modal.view");
   const tRoot = useTranslations();
   const currentUser = useCurrentUser();
+  const queryClient = useQueryClient();
   const maxPhotos = maxUserJerseyPhotos(currentUser?.isSupporter ?? false);
   const tDelete = useTranslations("Collection.modal.delete");
 
@@ -252,6 +255,7 @@ export function CollectionJerseyModal({
       const result = await response.json();
 
       if (response.ok && result.success) {
+        queryClient.invalidateQueries({ queryKey: goalsKeys.all });
         toast.success(t("toast.deleted"));
         setShowDeleteDialog(false);
         onClose();

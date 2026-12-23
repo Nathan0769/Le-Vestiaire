@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { BarChart3, Bell, Gift, Link2, Shirt, Star, Tag, Users, X, type LucideIcon } from "lucide-react";
+import { BarChart3, Bell, Gift, Globe, Link2, Shirt, Star, Tag, Trophy, Users, X, type LucideIcon } from "lucide-react";
 import { useCurrentAnnouncement } from "@/hooks/useCurrentAnnouncement";
 import { useChristmasSeason } from "@/hooks/useChristmasSeason";
 import { cn } from "@/lib/utils";
@@ -18,6 +18,7 @@ const TARGET_HREF: Record<AnnouncementTarget, string> = {
   feed: "/feed",
   profile: "/settings",
   recap: "/bilan/2026/moi",
+  goals: "/collection/goals",
 };
 
 const ICONS: Record<AnnouncementIcon, LucideIcon> = {
@@ -29,6 +30,8 @@ const ICONS: Record<AnnouncementIcon, LucideIcon> = {
   chart: BarChart3,
   users: Users,
   shirt: Shirt,
+  trophy: Trophy,
+  globe: Globe,
 };
 
 /**

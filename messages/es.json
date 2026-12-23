@@ -3325,6 +3325,22 @@
           "description": "50 camisetas en tu lista de deseos",
           "howTo": "Añade 50 camisetas a tu lista de deseos."
         }
+      },
+      "goals": {
+        "champions_big5": {
+          "title": "Campeones de las 5 grandes ligas",
+          "description": "Una camiseta de cada campeón de las 5 grandes ligas desde 2000-01",
+          "howTo": "Sigue el objetivo «Campeones de las 5 grandes ligas» y completa todas las casillas."
+        },
+        "fifa_nations": {
+          "title": "Vuelta al mundo FIFA",
+          "description": "Una camiseta de cada una de las 211 selecciones de la FIFA"
+        },
+        "club_since_2000": {
+          "title": "Fiel desde 2000",
+          "description": "Todas las temporadas de un club desde 2000",
+          "howTo": "Sigue un objetivo «desde 2000» y completa todas las temporadas del catálogo."
+        }
       }
     },
     "empty": {
@@ -3822,6 +3838,29 @@
           }
         }
       }
+    },
+    "2027-01-objectifs": {
+      "cta": "Ver mis objetivos",
+      "cards": {
+        "main": {
+          "title": "Tus objetivos de colección",
+          "text": "Elige qué quieres completar: cada camiseta que añades hace avanzar la barra.",
+          "items": {
+            "champions": {
+              "title": "Campeones de las 5 grandes ligas",
+              "text": "Una camiseta de cada campeón de las cinco grandes ligas desde 2000-01."
+            },
+            "world": {
+              "title": "Vuelta al mundo FIFA",
+              "text": "Las 211 selecciones, una casilla para cada una."
+            },
+            "club": {
+              "title": "Tu club, o tu idea",
+              "text": "Una casilla por temporada desde 2000, o tus propias casillas: viajes, regalos, jugadores."
+            }
+          }
+        }
+      }
     }
   },
   "Emails": {
@@ -4200,6 +4239,94 @@
       "text": "Crea tu cuenta gratis, añade tus camisetas y descubre tu vestuario.",
       "signUp": "Crear mi cuenta",
       "login": "Ya tengo una cuenta"
+    }
+  },
+  "Goals": {
+    "titles": {
+      "CHAMPIONS_BIG5": "Campeones de las 5 grandes ligas",
+      "FIFA_NATIONS": "Vuelta al mundo FIFA",
+      "CLUB_SINCE_2000": "{club} desde 2000"
+    },
+    "nav": {
+      "button": "Objetivos",
+      "tab": "Objetivos"
+    },
+    "page": {
+      "title": "Mis objetivos",
+      "subtitle": "Elige las colecciones que quieres completar: el progreso se actualiza con cada camiseta.",
+      "follow": "Seguir un objetivo",
+      "back": "Colección",
+      "emptyTitle": "Ningún objetivo",
+      "emptyText": "Los campeones de las 5 grandes ligas, la vuelta al mundo FIFA, tu club desde 2000 o un objetivo propio."
+    },
+    "card": {
+      "private": "Privado",
+      "readOnly": "Solo lectura",
+      "comingSoon": "{count, plural, one {# casilla pronto en el catálogo} other {# casillas pronto en el catálogo}}"
+    },
+    "slot": {
+      "goodSeason": "Temporada del título",
+      "others": "{count, plural, one {+ # más} other {+ # más}}",
+      "comingSoon": "Pronto en el catálogo",
+      "toFind": "Por encontrar",
+      "seeClub": "Ver camisetas",
+      "edit": "Editar",
+      "seeJersey": "Ver la camiseta"
+    },
+    "detail": {
+      "public": "Visible en mi perfil",
+      "unfollow": "Dejar de seguir",
+      "unfollowConfirm": "¿Dejar de seguir este objetivo? Tus camisetas siguen en tu colección.",
+      "cancel": "Cancelar",
+      "rename": "Renombrar",
+      "addSlot": "Añadir una casilla",
+      "noSlot": "Aún no hay casillas. Añade la primera: una ciudad, un jugador, un regalo...",
+      "readOnly": "Solo lectura desde el fin de tu suscripción Supporter: tu objetivo libre más antiguo sigue editable.",
+      "becomeSupporter": "Volver a ser Supporter",
+      "back": "Mis objetivos"
+    },
+    "follow": {
+      "title": "Seguir un objetivo",
+      "followed": "Seguido",
+      "submit": "Seguir",
+      "championsText": "Una camiseta de cada campeón de Inglaterra, España, Alemania, Italia y Francia desde 2000-01.",
+      "fifaText": "Una camiseta de cada una de las 211 selecciones de la FIFA.",
+      "clubTitle": "Un club desde 2000",
+      "clubText": "Una camiseta por temporada de tu club, de 2000 a hoy.",
+      "clubSearch": "Buscar un club",
+      "favorite": "Tu club favorito",
+      "customTitle": "Objetivo libre",
+      "customText": "Tus propias casillas: viajes, regalos, jugadores...",
+      "customName": "Nombre del objetivo",
+      "create": "Crear",
+      "supporterTitle": "Más objetivos libres con Supporter",
+      "supporterText": "Sin suscripción puedes crear un objetivo libre. Con Supporter, ilimitados.",
+      "supporterCta": "Hacerse Supporter"
+    },
+    "slotEditor": {
+      "newTitle": "Nueva casilla",
+      "editTitle": "Editar la casilla",
+      "label": "Nombre de la casilla",
+      "labelPlaceholder": "Lisboa, regalo de papá...",
+      "target": "Camiseta buscada (opcional)",
+      "targetPlaceholder": "Buscar en el catálogo",
+      "placed": "Camiseta de mi colección (opcional)",
+      "none": "Ninguna",
+      "save": "Guardar",
+      "delete": "Quitar la casilla"
+    },
+    "errors": {
+      "GOAL_ALREADY_FOLLOWED": "Ya sigues este objetivo.",
+      "GOAL_LIMIT_REACHED": "Ya sigues 20 objetivos, el máximo.",
+      "GOAL_SLOT_LIMIT": "100 casillas como máximo por objetivo.",
+      "GOAL_SLOT_DUPLICATE": "Esta camiseta ya está en una casilla de este objetivo.",
+      "GOAL_READ_ONLY": "Este objetivo es de solo lectura.",
+      "invalid": "Texto no válido (60 caracteres como máximo, sin < ni >).",
+      "generic": "Se ha producido un error."
+    },
+    "public": {
+      "title": "Objetivos de {name}",
+      "empty": "Ningún objetivo visible."
     }
   }
 }

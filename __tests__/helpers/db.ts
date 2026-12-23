@@ -39,6 +39,9 @@ export async function cleanDatabase() {
   await prismaTest.block.deleteMany();
   await prismaTest.followRequest.deleteMany();
   await prismaTest.follow.deleteMany();
+  // goals.clubId est en RESTRICT : les objectifs partent avant les clubs.
+  await prismaTest.goalSlot.deleteMany();
+  await prismaTest.goal.deleteMany();
   await prismaTest.rating.deleteMany();
   await prismaTest.wishlist.deleteMany();
   await prismaTest.userJersey.deleteMany();

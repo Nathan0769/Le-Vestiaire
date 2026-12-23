@@ -3325,6 +3325,22 @@
           "description": "50 jerseys in your wishlist",
           "howTo": "Add 50 jerseys to your wishlist."
         }
+      },
+      "goals": {
+        "champions_big5": {
+          "title": "Big Five champions",
+          "description": "A shirt from every Big Five league champion since 2000-01",
+          "howTo": "Follow the \"Big Five champions\" goal and fill every slot."
+        },
+        "fifa_nations": {
+          "title": "FIFA world tour",
+          "description": "A shirt from each of FIFA's 211 national teams"
+        },
+        "club_since_2000": {
+          "title": "Loyal since 2000",
+          "description": "Every season of one club since 2000",
+          "howTo": "Follow a \"since 2000\" goal and fill every season in the catalogue."
+        }
       }
     },
     "empty": {
@@ -3822,6 +3838,29 @@
           }
         }
       }
+    },
+    "2027-01-objectifs": {
+      "cta": "See my goals",
+      "cards": {
+        "main": {
+          "title": "Your collection goals",
+          "text": "Pick what you want to complete: every jersey you add moves the bar.",
+          "items": {
+            "champions": {
+              "title": "Big Five champions",
+              "text": "A shirt from every champion of Europe's five big leagues since 2000-01."
+            },
+            "world": {
+              "title": "FIFA world tour",
+              "text": "All 211 national teams, one slot each."
+            },
+            "club": {
+              "title": "Your club, or your idea",
+              "text": "One slot per season since 2000, or slots of your own: trips, gifts, players."
+            }
+          }
+        }
+      }
     }
   },
   "Emails": {
@@ -4200,6 +4239,94 @@
       "text": "Create your free account, add your shirts and discover your locker.",
       "signUp": "Create my account",
       "login": "I already have an account"
+    }
+  },
+  "Goals": {
+    "titles": {
+      "CHAMPIONS_BIG5": "Big Five champions",
+      "FIFA_NATIONS": "FIFA world tour",
+      "CLUB_SINCE_2000": "{club} since 2000"
+    },
+    "nav": {
+      "button": "Goals",
+      "tab": "Goals"
+    },
+    "page": {
+      "title": "My goals",
+      "subtitle": "Pick the collections to complete: progress updates with every shirt you add.",
+      "follow": "Follow a goal",
+      "back": "Collection",
+      "emptyTitle": "No goals followed",
+      "emptyText": "Big Five champions, the FIFA world tour, your club since 2000, or a goal of your own."
+    },
+    "card": {
+      "private": "Private",
+      "readOnly": "Read only",
+      "comingSoon": "{count, plural, one {# slot coming to the catalogue} other {# slots coming to the catalogue}}"
+    },
+    "slot": {
+      "goodSeason": "Title season",
+      "others": "{count, plural, one {+ # other} other {+ # others}}",
+      "comingSoon": "Coming to the catalogue",
+      "toFind": "To find",
+      "seeClub": "See shirts",
+      "edit": "Edit",
+      "seeJersey": "See the shirt"
+    },
+    "detail": {
+      "public": "Visible on my profile",
+      "unfollow": "Unfollow",
+      "unfollowConfirm": "Unfollow this goal? Your shirts stay in your collection.",
+      "cancel": "Cancel",
+      "rename": "Rename",
+      "addSlot": "Add a slot",
+      "noSlot": "No slots yet. Add the first one: a city, a player, a gift...",
+      "readOnly": "Read only since your Supporter subscription ended: your oldest custom goal stays editable.",
+      "becomeSupporter": "Become a Supporter again",
+      "back": "My goals"
+    },
+    "follow": {
+      "title": "Follow a goal",
+      "followed": "Following",
+      "submit": "Follow",
+      "championsText": "A shirt from every champion of England, Spain, Germany, Italy and France since 2000-01.",
+      "fifaText": "A shirt from each of FIFA's 211 national teams.",
+      "clubTitle": "A club since 2000",
+      "clubText": "One shirt per season of your club, from 2000 to today.",
+      "clubSearch": "Search for a club",
+      "favorite": "Your favourite club",
+      "customTitle": "Custom goal",
+      "customText": "Your own slots: trips, gifts, players...",
+      "customName": "Goal name",
+      "create": "Create",
+      "supporterTitle": "More custom goals with Supporter",
+      "supporterText": "Without a subscription you can create one custom goal. Supporter makes them unlimited.",
+      "supporterCta": "Become a Supporter"
+    },
+    "slotEditor": {
+      "newTitle": "New slot",
+      "editTitle": "Edit slot",
+      "label": "Slot name",
+      "labelPlaceholder": "Lisbon, gift from dad...",
+      "target": "Target shirt (optional)",
+      "targetPlaceholder": "Search the catalogue",
+      "placed": "Shirt from my collection (optional)",
+      "none": "None",
+      "save": "Save",
+      "delete": "Remove slot"
+    },
+    "errors": {
+      "GOAL_ALREADY_FOLLOWED": "You already follow this goal.",
+      "GOAL_LIMIT_REACHED": "You already follow 20 goals, the maximum.",
+      "GOAL_SLOT_LIMIT": "100 slots at most per goal.",
+      "GOAL_SLOT_DUPLICATE": "This shirt is already in a slot of this goal.",
+      "GOAL_READ_ONLY": "This goal is read only.",
+      "invalid": "Invalid text (60 characters at most, no < or >).",
+      "generic": "Something went wrong."
+    },
+    "public": {
+      "title": "{name}'s goals",
+      "empty": "No visible goals."
     }
   }
 }

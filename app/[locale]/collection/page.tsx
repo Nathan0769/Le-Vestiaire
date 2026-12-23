@@ -4,7 +4,7 @@ import { CollectionStats } from "@/components/collection/collection-stats";
 import { CollectionGrid } from "@/components/collection/collection-grid";
 import CollectionLanding from "@/components/collection/collection-landing";
 import { ShareCollectionButton } from "@/components/collection/share-collection-button";
-import { Package, AlertCircle, RefreshCw, BarChart3 } from "lucide-react";
+import { Package, AlertCircle, RefreshCw, BarChart3, Target } from "lucide-react";
 import type { CollectionItemWithJersey } from "@/types/collection-page";
 import { getR2PresignedUrl, USER_JERSEY_PHOTOS_BUCKET } from "@/lib/r2-storage";
 import { scopePatchVersionsToClub } from "@/lib/patches/find-active-version";
@@ -48,6 +48,7 @@ export const revalidate = 3600;
 
 export default async function CollectionPage() {
   const t = await getTranslations("Collection.page");
+  const tGoals = await getTranslations("Goals.nav");
   const user = await getCurrentUser();
 
   if (!user) {
@@ -183,6 +184,12 @@ export default async function CollectionPage() {
               >
                 <BarChart3 className="w-4 h-4" />
                 Statistiques détaillées
+              </Button>
+            </Link>
+            <Link href="/collection/goals" className="w-full sm:w-auto">
+              <Button variant="outline" className="flex items-center gap-2 cursor-pointer w-full">
+                <Target className="w-4 h-4" />
+                {tGoals("button")}
               </Button>
             </Link>
           </div>

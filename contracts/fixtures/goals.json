@@ -1,0 +1,121 @@
+{
+  "goals": [
+    {
+      "id": "cmy0irh2p00bnmsqkh3vcqd5k",
+      "kind": "CLUB_SINCE_2000",
+      "title": "Olympique Lyonnais depuis 2000",
+      "club": {
+        "id": "lyon",
+        "name": "Olympique Lyonnais",
+        "logoUrl": "https://example.com/club.png",
+        "leagueId": "ligue-1"
+      },
+      "isPublic": true,
+      "readOnly": false,
+      "createdAt": "2026-12-23T19:22:04.466Z",
+      "filled": 2,
+      "total": 27,
+      "lastAdvancedAt": "2026-12-23T19:22:04.465Z",
+      "recent": [
+        {
+          "userJerseyId": "cmy0irh2o00bhmsqko8kvg7ho",
+          "jerseyId": "cmy0irh2n00b9msqkstfyjcgk",
+          "name": "Test Jersey 1798053724463",
+          "slug": null,
+          "imageUrl": "https://example.com/jersey.png",
+          "season": "2010-11",
+          "type": "AWAY",
+          "clubId": "lyon",
+          "leagueId": "ligue-1"
+        },
+        {
+          "userJerseyId": "cmy0irh2o00bfmsqkpd5ioieu",
+          "jerseyId": "cmy0irh2m00b7msqk7k7emevr",
+          "name": "Test Jersey 1798053724462",
+          "slug": "maillot-lyon-domicile-2001-02-cmy0irh2m00b7msqk7k7emevr",
+          "imageUrl": "https://example.com/jersey.png",
+          "season": "2001-02",
+          "type": "HOME",
+          "clubId": "lyon",
+          "leagueId": "ligue-1"
+        }
+      ]
+    },
+    {
+      "id": "cmy0irh2o00bjmsqk4uqz842m",
+      "kind": "CHAMPIONS_BIG5",
+      "title": "Champions des 5 grands",
+      "club": null,
+      "isPublic": true,
+      "readOnly": false,
+      "createdAt": "2026-12-23T19:22:04.465Z",
+      "filled": 7,
+      "total": 129,
+      "lastAdvancedAt": "2026-12-23T19:22:04.464Z",
+      "recent": [
+        {
+          "userJerseyId": "cmy0irh2o00bfmsqkpd5ioieu",
+          "jerseyId": "cmy0irh2m00b7msqk7k7emevr",
+          "name": "Test Jersey 1798053724462",
+          "slug": "maillot-lyon-domicile-2001-02-cmy0irh2m00b7msqk7k7emevr",
+          "imageUrl": "https://example.com/jersey.png",
+          "season": "2001-02",
+          "type": "HOME",
+          "clubId": "lyon",
+          "leagueId": "ligue-1"
+        }
+      ]
+    },
+    {
+      "id": "cmy0irh2p00bpmsqk6e7l9ex0",
+      "kind": "CUSTOM",
+      "title": "Mes voyages",
+      "club": null,
+      "isPublic": true,
+      "readOnly": false,
+      "createdAt": "2026-12-23T19:22:04.466Z",
+      "filled": 1,
+      "total": 3,
+      "lastAdvancedAt": "2026-12-23T19:22:04.464Z",
+      "recent": [
+        {
+          "userJerseyId": "cmy0irh2o00bfmsqkpd5ioieu",
+          "jerseyId": "cmy0irh2m00b7msqk7k7emevr",
+          "name": "Test Jersey 1798053724462",
+          "slug": "maillot-lyon-domicile-2001-02-cmy0irh2m00b7msqk7k7emevr",
+          "imageUrl": "https://example.com/jersey.png",
+          "season": "2001-02",
+          "type": "HOME",
+          "clubId": "lyon",
+          "leagueId": "ligue-1"
+        }
+      ]
+    },
+    {
+      "id": "cmy0irh2p00blmsqka53p6t2f",
+      "kind": "FIFA_NATIONS",
+      "title": "Tour du monde FIFA",
+      "club": null,
+      "isPublic": true,
+      "readOnly": false,
+      "createdAt": "2026-12-23T19:22:04.465Z",
+      "filled": 0,
+      "total": 211,
+      "lastAdvancedAt": null,
+      "recent": []
+    },
+    {
+      "id": "cmy0irh2q00bumsqkgjzhkb22",
+      "kind": "CUSTOM",
+      "title": "Caché",
+      "club": null,
+      "isPublic": false,
+      "readOnly": true,
+      "createdAt": "2026-12-23T19:22:04.467Z",
+      "filled": 0,
+      "total": 0,
+      "lastAdvancedAt": null,
+      "recent": []
+    }
+  ]
+}

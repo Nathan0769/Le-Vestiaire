@@ -3325,6 +3325,22 @@
           "description": "50 shirts op je verlanglijst",
           "howTo": "Voeg 50 shirts toe aan je verlanglijst."
         }
+      },
+      "goals": {
+        "champions_big5": {
+          "title": "Kampioenen van de top 5",
+          "description": "Een shirt van elke kampioen van de vijf grote competities sinds 2000-01",
+          "howTo": "Volg het doel 'Kampioenen van de top 5' en vul alle vakjes."
+        },
+        "fifa_nations": {
+          "title": "FIFA-wereldreis",
+          "description": "Een shirt van elk van de 211 FIFA-landenteams"
+        },
+        "club_since_2000": {
+          "title": "Trouw sinds 2000",
+          "description": "Elk seizoen van één club sinds 2000",
+          "howTo": "Volg een doel 'sinds 2000' en vul alle seizoenen uit de catalogus."
+        }
       }
     },
     "empty": {
@@ -3822,6 +3838,29 @@
           }
         }
       }
+    },
+    "2027-01-objectifs": {
+      "cta": "Bekijk mijn doelen",
+      "cards": {
+        "main": {
+          "title": "Je verzameldoelen",
+          "text": "Kies wat je wilt voltooien: elk shirt dat je toevoegt brengt de balk verder.",
+          "items": {
+            "champions": {
+              "title": "Kampioenen van de top 5",
+              "text": "Een shirt van elke kampioen van de vijf grote competities sinds 2000-01."
+            },
+            "world": {
+              "title": "FIFA-wereldreis",
+              "text": "Alle 211 nationale teams, één vak per land."
+            },
+            "club": {
+              "title": "Je club, of je eigen idee",
+              "text": "Eén vak per seizoen sinds 2000, of je eigen vakken: reizen, cadeaus, spelers."
+            }
+          }
+        }
+      }
     }
   },
   "Emails": {
@@ -4200,6 +4239,94 @@
       "text": "Maak een gratis account, voeg je shirts toe en ontdek je kleedkamer.",
       "signUp": "Account maken",
       "login": "Ik heb al een account"
+    }
+  },
+  "Goals": {
+    "titles": {
+      "CHAMPIONS_BIG5": "Kampioenen van de top 5",
+      "FIFA_NATIONS": "FIFA-wereldreis",
+      "CLUB_SINCE_2000": "{club} sinds 2000"
+    },
+    "nav": {
+      "button": "Doelen",
+      "tab": "Doelen"
+    },
+    "page": {
+      "title": "Mijn doelen",
+      "subtitle": "Kies de collecties die je wilt voltooien: de voortgang wordt bij elk shirt bijgewerkt.",
+      "follow": "Een doel volgen",
+      "back": "Collectie",
+      "emptyTitle": "Nog geen doelen",
+      "emptyText": "De kampioenen van de top 5, de FIFA-wereldreis, je club sinds 2000 of een eigen doel."
+    },
+    "card": {
+      "private": "Privé",
+      "readOnly": "Alleen lezen",
+      "comingSoon": "{count, plural, one {# vakje binnenkort in de catalogus} other {# vakjes binnenkort in de catalogus}}"
+    },
+    "slot": {
+      "goodSeason": "Kampioensseizoen",
+      "others": "{count, plural, one {+ # ander} other {+ # andere}}",
+      "comingSoon": "Binnenkort in de catalogus",
+      "toFind": "Nog te vinden",
+      "seeClub": "Shirts bekijken",
+      "edit": "Bewerken",
+      "seeJersey": "Shirt bekijken"
+    },
+    "detail": {
+      "public": "Zichtbaar op mijn profiel",
+      "unfollow": "Niet meer volgen",
+      "unfollowConfirm": "Dit doel niet meer volgen? Je shirts blijven in je collectie.",
+      "cancel": "Annuleren",
+      "rename": "Hernoemen",
+      "addSlot": "Vakje toevoegen",
+      "noSlot": "Nog geen vakjes. Voeg het eerste toe: een stad, een speler, een cadeau...",
+      "readOnly": "Alleen lezen sinds je Supporter-abonnement is gestopt: je oudste eigen doel blijft bewerkbaar.",
+      "becomeSupporter": "Weer Supporter worden",
+      "back": "Mijn doelen"
+    },
+    "follow": {
+      "title": "Een doel volgen",
+      "followed": "Gevolgd",
+      "submit": "Volgen",
+      "championsText": "Een shirt van elke kampioen van Engeland, Spanje, Duitsland, Italië en Frankrijk sinds 2000-01.",
+      "fifaText": "Een shirt van elk van de 211 FIFA-landenteams.",
+      "clubTitle": "Een club sinds 2000",
+      "clubText": "Eén shirt per seizoen van je club, van 2000 tot nu.",
+      "clubSearch": "Club zoeken",
+      "favorite": "Je favoriete club",
+      "customTitle": "Eigen doel",
+      "customText": "Je eigen vakjes: reizen, cadeaus, spelers...",
+      "customName": "Naam van het doel",
+      "create": "Aanmaken",
+      "supporterTitle": "Meer eigen doelen met Supporter",
+      "supporterText": "Zonder abonnement kun je één eigen doel maken. Met Supporter onbeperkt.",
+      "supporterCta": "Supporter worden"
+    },
+    "slotEditor": {
+      "newTitle": "Nieuw vakje",
+      "editTitle": "Vakje bewerken",
+      "label": "Naam van het vakje",
+      "labelPlaceholder": "Lissabon, cadeau van papa...",
+      "target": "Gezocht shirt (optioneel)",
+      "targetPlaceholder": "Zoeken in de catalogus",
+      "placed": "Shirt uit mijn collectie (optioneel)",
+      "none": "Geen",
+      "save": "Opslaan",
+      "delete": "Vakje verwijderen"
+    },
+    "errors": {
+      "GOAL_ALREADY_FOLLOWED": "Je volgt dit doel al.",
+      "GOAL_LIMIT_REACHED": "Je volgt al 20 doelen, het maximum.",
+      "GOAL_SLOT_LIMIT": "Maximaal 100 vakjes per doel.",
+      "GOAL_SLOT_DUPLICATE": "Dit shirt staat al in een vakje van dit doel.",
+      "GOAL_READ_ONLY": "Dit doel is alleen-lezen.",
+      "invalid": "Ongeldige tekst (maximaal 60 tekens, zonder < of >).",
+      "generic": "Er is iets misgegaan."
+    },
+    "public": {
+      "title": "Doelen van {name}",
+      "empty": "Geen zichtbare doelen."
     }
   }
 }

@@ -1,4 +1,6 @@
 import * as compute from "./compute";
+import { CHAMPIONS_BIG5 } from "@/lib/goals/champions-big5";
+import { FIFA_MEMBER_COUNT } from "@/lib/goals/fifa-members";
 
 export const ACHIEVEMENT_TRIGGERS = [
   "collection.add",
@@ -26,7 +28,8 @@ export type AchievementCategoryValue =
   | "RARITY"
   | "CONTRIBUTION";
 
-// LEGEND : au-dessus de Platine, réservé aux succès de statut (Fondateur, Cercle).
+// LEGEND : au-dessus de Platine, réservé aux succès de statut (Fondateur, Cercle)
+// et à l'objectif « Tour du monde FIFA » (211 sélections, caché tant que le catalogue ne les a pas toutes).
 export type AchievementTier =
   | "BRONZE"
   | "SILVER"
@@ -531,6 +534,35 @@ export const ACHIEVEMENTS: Record<string, AchievementDefinition> = {
     triggers: ["contribution.description_accepted"],
     i18nKey: "achievements.definitions.contribution.description.first",
     computeProgress: compute.getUserAcceptedDescriptionCount,
+  },
+
+  // ---------- OBJECTIFS DE COLLECTION ----------
+  // Comptent seulement si le membre suit l'objectif. Aucun succès pour les objectifs libres.
+  "goals.champions_big5": {
+    category: "DIVERSITY",
+    tier: "PLATINUM",
+    threshold: CHAMPIONS_BIG5.length,
+    triggers: ["collection.add"],
+    i18nKey: "achievements.definitions.goals.champions_big5",
+    computeProgress: compute.getChampionsGoalProgress,
+  },
+  // Caché tant que le catalogue n'a pas les 211 sélections (19 à importer, spec objectifs).
+  "goals.fifa_nations": {
+    category: "DIVERSITY",
+    tier: "LEGEND",
+    threshold: FIFA_MEMBER_COUNT,
+    triggers: ["collection.add"],
+    hidden: true,
+    i18nKey: "achievements.definitions.goals.fifa_nations",
+    computeProgress: compute.getFifaGoalProgress,
+  },
+  "goals.club_since_2000": {
+    category: "LOYALTY",
+    tier: "GOLD",
+    threshold: 1,
+    triggers: ["collection.add"],
+    i18nKey: "achievements.definitions.goals.club_since_2000",
+    computeProgress: compute.getClubGoalComplete,
   },
 
   // ---------- SPECIAL (hidden) ----------

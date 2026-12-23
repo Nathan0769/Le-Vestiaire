@@ -135,4 +135,22 @@ export const ANNOUNCEMENTS: Announcement[] = [
       },
     ],
   },
+  {
+    id: "2027-01-objectifs",
+    // Objectifs de collection (spec docs/specs/2026-12-22-objectifs-collection.md). L'écran
+    // n'existe sur iOS qu'à partir de la 1.9 ; publishedAt = jour de sortie (choix de Nathan).
+    publishedAt: "2027-01-06",
+    minIosVersion: "1.9",
+    ctaTarget: "goals",
+    cards: [
+      {
+        key: "main",
+        items: [
+          { key: "champions", icon: "trophy" },
+          { key: "world", icon: "globe" },
+          { key: "club", icon: "shirt" },
+        ],
+      },
+    ],
+  },
 ];

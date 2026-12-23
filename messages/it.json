@@ -3325,6 +3325,22 @@
           "description": "50 maglie nella tua lista dei desideri",
           "howTo": "Aggiungi 50 maglie alla tua lista dei desideri."
         }
+      },
+      "goals": {
+        "champions_big5": {
+          "title": "Campioni dei 5 grandi campionati",
+          "description": "Una maglia di ogni campione dei 5 grandi campionati dal 2000-01",
+          "howTo": "Segui l'obiettivo «Campioni dei 5 grandi campionati» e riempi tutte le caselle."
+        },
+        "fifa_nations": {
+          "title": "Giro del mondo FIFA",
+          "description": "Una maglia di ciascuna delle 211 nazionali FIFA"
+        },
+        "club_since_2000": {
+          "title": "Fedele dal 2000",
+          "description": "Tutte le stagioni di un club dal 2000",
+          "howTo": "Segui un obiettivo «dal 2000» e riempi tutte le stagioni presenti nel catalogo."
+        }
       }
     },
     "empty": {
@@ -3822,6 +3838,29 @@
           }
         }
       }
+    },
+    "2027-01-objectifs": {
+      "cta": "Vedi i miei obiettivi",
+      "cards": {
+        "main": {
+          "title": "I tuoi obiettivi di collezione",
+          "text": "Scegli cosa completare: ogni maglia aggiunta fa avanzare la barra.",
+          "items": {
+            "champions": {
+              "title": "Campioni dei 5 grandi campionati",
+              "text": "Una maglia di ogni campione dei cinque grandi campionati dal 2000-01."
+            },
+            "world": {
+              "title": "Giro del mondo FIFA",
+              "text": "Tutte le 211 nazionali, una casella ciascuna."
+            },
+            "club": {
+              "title": "Il tuo club, o la tua idea",
+              "text": "Una casella per stagione dal 2000, o caselle tue: viaggi, regali, giocatori."
+            }
+          }
+        }
+      }
     }
   },
   "Emails": {
@@ -4200,6 +4239,94 @@
       "text": "Crea il tuo account gratuito, aggiungi le tue maglie e scopri il tuo spogliatoio.",
       "signUp": "Crea il mio account",
       "login": "Ho già un account"
+    }
+  },
+  "Goals": {
+    "titles": {
+      "CHAMPIONS_BIG5": "Campioni dei 5 grandi campionati",
+      "FIFA_NATIONS": "Giro del mondo FIFA",
+      "CLUB_SINCE_2000": "{club} dal 2000"
+    },
+    "nav": {
+      "button": "Obiettivi",
+      "tab": "Obiettivi"
+    },
+    "page": {
+      "title": "I miei obiettivi",
+      "subtitle": "Scegli le collezioni da completare: i progressi si aggiornano a ogni maglia aggiunta.",
+      "follow": "Segui un obiettivo",
+      "back": "Collezione",
+      "emptyTitle": "Nessun obiettivo",
+      "emptyText": "I campioni dei 5 grandi campionati, il giro del mondo FIFA, il tuo club dal 2000 o un obiettivo tuo."
+    },
+    "card": {
+      "private": "Privato",
+      "readOnly": "Sola lettura",
+      "comingSoon": "{count, plural, one {# casella presto in catalogo} other {# caselle presto in catalogo}}"
+    },
+    "slot": {
+      "goodSeason": "Stagione dello scudetto",
+      "others": "{count, plural, one {+ # altra} other {+ # altre}}",
+      "comingSoon": "Presto in catalogo",
+      "toFind": "Da trovare",
+      "seeClub": "Vedi le maglie",
+      "edit": "Modifica",
+      "seeJersey": "Vedi la maglia"
+    },
+    "detail": {
+      "public": "Visibile sul mio profilo",
+      "unfollow": "Non seguire più",
+      "unfollowConfirm": "Non seguire più questo obiettivo? Le tue maglie restano nella collezione.",
+      "cancel": "Annulla",
+      "rename": "Rinomina",
+      "addSlot": "Aggiungi una casella",
+      "noSlot": "Ancora nessuna casella. Aggiungi la prima: una città, un giocatore, un regalo...",
+      "readOnly": "Sola lettura dalla fine del tuo abbonamento Supporter: il tuo obiettivo libero più vecchio resta modificabile.",
+      "becomeSupporter": "Torna Supporter",
+      "back": "I miei obiettivi"
+    },
+    "follow": {
+      "title": "Segui un obiettivo",
+      "followed": "Seguito",
+      "submit": "Segui",
+      "championsText": "Una maglia di ogni campione di Inghilterra, Spagna, Germania, Italia e Francia dal 2000-01.",
+      "fifaText": "Una maglia di ciascuna delle 211 nazionali FIFA.",
+      "clubTitle": "Un club dal 2000",
+      "clubText": "Una maglia per stagione del tuo club, dal 2000 a oggi.",
+      "clubSearch": "Cerca un club",
+      "favorite": "Il tuo club preferito",
+      "customTitle": "Obiettivo libero",
+      "customText": "Le tue caselle: viaggi, regali, giocatori...",
+      "customName": "Nome dell'obiettivo",
+      "create": "Crea",
+      "supporterTitle": "Più obiettivi liberi con Supporter",
+      "supporterText": "Senza abbonamento puoi creare un obiettivo libero. Con Supporter sono illimitati.",
+      "supporterCta": "Diventa Supporter"
+    },
+    "slotEditor": {
+      "newTitle": "Nuova casella",
+      "editTitle": "Modifica la casella",
+      "label": "Nome della casella",
+      "labelPlaceholder": "Lisbona, regalo di papà...",
+      "target": "Maglia cercata (facoltativa)",
+      "targetPlaceholder": "Cerca nel catalogo",
+      "placed": "Maglia della mia collezione (facoltativa)",
+      "none": "Nessuna",
+      "save": "Salva",
+      "delete": "Rimuovi la casella"
+    },
+    "errors": {
+      "GOAL_ALREADY_FOLLOWED": "Segui già questo obiettivo.",
+      "GOAL_LIMIT_REACHED": "Segui già 20 obiettivi, il massimo.",
+      "GOAL_SLOT_LIMIT": "Al massimo 100 caselle per obiettivo.",
+      "GOAL_SLOT_DUPLICATE": "Questa maglia è già in una casella di questo obiettivo.",
+      "GOAL_READ_ONLY": "Questo obiettivo è in sola lettura.",
+      "invalid": "Testo non valido (al massimo 60 caratteri, senza < o >).",
+      "generic": "Si è verificato un errore."
+    },
+    "public": {
+      "title": "Obiettivi di {name}",
+      "empty": "Nessun obiettivo visibile."
     }
   }
 }

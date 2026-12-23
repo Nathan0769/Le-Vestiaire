@@ -23,6 +23,9 @@ import { GET as getAnnouncement } from "@/app/api/announcements/current/route";
 import { GET as getRecap } from "@/app/api/recap/2026/route";
 import { POST as shareRecap } from "@/app/api/recap/2026/share/route";
 import { SCREEN_TYPES } from "@/lib/recap/schema";
+import { GET as getGoals } from "@/app/api/goals/route";
+import { GET as getGoalDetail } from "@/app/api/goals/[id]/route";
+import { GET as getPublicGoals } from "@/app/api/users/[username]/goals/route";
 import "@/__tests__/setup.integration";
 vi.mock("next-intl/server", async () => (await import("@/__tests__/helpers/next-intl-server")).nextIntlServerMock());
 
@@ -37,6 +40,12 @@ vi.mock("next-intl/server", async () => (await import("@/__tests__/helpers/next-
  */
 
 vi.mock("@/lib/get-current-user", () => ({ getCurrentUser: vi.fn() }));
+
+// Jamais le vrai Redis : le cache catalogue des objectifs y écrirait les clubs de test.
+vi.mock("@/lib/redis", () => {
+  const pipe = { incr: vi.fn(), expire: vi.fn(), set: vi.fn(), exec: vi.fn().mockResolvedValue([]) };
+  return { redis: { mget: vi.fn().mockResolvedValue([]), pipeline: vi.fn(() => pipe), get: vi.fn(), set: vi.fn() } };
+});
 
 // Taux fixes : pas de lecture Redis ni d'appel réseau.
 vi.mock("@/lib/fx", () => ({ getRatesToEur: vi.fn().mockResolvedValue({ EUR: 1 }) }));
@@ -266,6 +275,37 @@ async function seedRecap() {
   return user;
 }
 
+/**
+ * Objectifs couvrant les champs remplis ET vides : case remplie (slug ou non), vide avec
+ * maillot proposé, « bientôt au catalogue » (club absent), case libre visée, placée et vide.
+ */
+async function seedGoals() {
+  const league = await createTestLeague({ id: "ligue-1", name: "Ligue 1" });
+  const lyon = await createTestClub(league.id, { id: "lyon", name: "Olympique Lyonnais" });
+  const nantes = await createTestClub(league.id, { id: "nantes", name: "FC Nantes" });
+  const lyon2002 = await createTestJersey(lyon.id, { season: "2001-02" });
+  await prismaTest.jersey.update({ where: { id: lyon2002.id }, data: { slug: `maillot-lyon-domicile-2001-02-${lyon2002.id}` } });
+  const lyon2011 = await createTestJersey(lyon.id, { season: "2010-11", type: "AWAY" });
+  const nantes2001 = await createTestJersey(nantes.id, { season: "2000-01" });
+  const owner = await createTestUser();
+  const placed = await prismaTest.userJersey.create({ data: { userId: owner.id, jerseyId: lyon2002.id, condition: "GOOD" } });
+  await prismaTest.userJersey.create({ data: { userId: owner.id, jerseyId: lyon2011.id, condition: "GOOD" } });
+
+  const champions = await prismaTest.goal.create({ data: { userId: owner.id, kind: "CHAMPIONS_BIG5" } });
+  await prismaTest.goal.create({ data: { userId: owner.id, kind: "FIFA_NATIONS" } });
+  await prismaTest.goal.create({ data: { userId: owner.id, kind: "CLUB_SINCE_2000", clubId: lyon.id } });
+  const custom = await prismaTest.goal.create({ data: { userId: owner.id, kind: "CUSTOM", title: "Mes voyages" } });
+  await prismaTest.goalSlot.createMany({
+    data: [
+      { goalId: custom.id, label: "Lyon", position: 0, userJerseyId: placed.id },
+      { goalId: custom.id, label: "Nantes", position: 1, jerseyId: nantes2001.id },
+      { goalId: custom.id, label: "Lisbonne", position: 2 },
+    ],
+  });
+  await prismaTest.goal.create({ data: { userId: owner.id, kind: "CUSTOM", title: "Caché", isPublic: false } });
+  return { owner, champions, custom };
+}
+
 describe("Contrats API web ↔ iOS", () => {
   beforeEach(() => vi.clearAllMocks());
 
@@ -431,6 +471,33 @@ describe("Contrats API web ↔ iOS", () => {
       await signIn(user);
       await expectContract("recap.reduced", await getRecap(request()));
     });
+  });
+
+  it("mes objectifs", async () => {
+    const { owner } = await seedGoals();
+    await signIn(owner);
+    await expectContract("goals", await getGoals(new Request("http://localhost/api/goals", { headers: { "Accept-Language": "fr" } })));
+  });
+
+  it("détail d'un objectif Champions", async () => {
+    const { owner, champions } = await seedGoals();
+    await signIn(owner);
+    const response = await getGoalDetail(new Request("http://localhost"), { params: Promise.resolve({ id: champions.id }) });
+    await expectContract("goal-detail.champions", response);
+  });
+
+  it("détail d'un objectif libre", async () => {
+    const { owner, custom } = await seedGoals();
+    await signIn(owner);
+    const response = await getGoalDetail(new Request("http://localhost"), { params: Promise.resolve({ id: custom.id }) });
+    await expectContract("goal-detail.custom", response);
+  });
+
+  it("objectifs publics d'un membre", async () => {
+    const { owner } = await seedGoals();
+    await signIn(await createTestUser());
+    const response = await getPublicGoals(new Request("http://localhost"), { params: Promise.resolve({ username: owner.username }) });
+    await expectContract("public-goals", response);
   });
 
   it("config de l'app", async () => {

@@ -3325,6 +3325,22 @@
           "description": "50 Trikots auf deiner Wunschliste",
           "howTo": "Füge 50 Trikots zu deiner Wunschliste hinzu."
         }
+      },
+      "goals": {
+        "champions_big5": {
+          "title": "Meister der Top-5-Ligen",
+          "description": "Ein Trikot jedes Meisters der fünf großen Ligen seit 2000-01",
+          "howTo": "Folge dem Ziel „Meister der Top-5-Ligen“ und fülle alle Felder."
+        },
+        "fifa_nations": {
+          "title": "FIFA-Weltreise",
+          "description": "Ein Trikot jeder der 211 FIFA-Nationalmannschaften"
+        },
+        "club_since_2000": {
+          "title": "Treu seit 2000",
+          "description": "Jede Saison eines Vereins seit 2000",
+          "howTo": "Folge einem Ziel „seit 2000“ und fülle alle Saisons aus dem Katalog."
+        }
       }
     },
     "empty": {
@@ -3845,6 +3861,29 @@
           }
         }
       }
+    },
+    "2027-01-objectifs": {
+      "cta": "Meine Ziele ansehen",
+      "cards": {
+        "main": {
+          "title": "Deine Sammelziele",
+          "text": "Wähle, was du vervollständigen willst: Jedes neue Trikot bringt dich weiter.",
+          "items": {
+            "champions": {
+              "title": "Meister der Top-5-Ligen",
+              "text": "Ein Trikot jedes Meisters der fünf großen Ligen seit 2000-01."
+            },
+            "world": {
+              "title": "FIFA-Weltreise",
+              "text": "Alle 211 Nationalmannschaften, ein Feld pro Team."
+            },
+            "club": {
+              "title": "Dein Verein oder deine Idee",
+              "text": "Ein Feld pro Saison seit 2000 oder eigene Felder: Reisen, Geschenke, Spieler."
+            }
+          }
+        }
+      }
     }
   },
   "Emails": {
@@ -4223,6 +4262,94 @@
       "text": "Erstelle dein kostenloses Konto, füge deine Trikots hinzu und entdecke deine Kabine.",
       "signUp": "Konto erstellen",
       "login": "Ich habe schon ein Konto"
+    }
+  },
+  "Goals": {
+    "titles": {
+      "CHAMPIONS_BIG5": "Meister der Top-5-Ligen",
+      "FIFA_NATIONS": "FIFA-Weltreise",
+      "CLUB_SINCE_2000": "{club} seit 2000"
+    },
+    "nav": {
+      "button": "Ziele",
+      "tab": "Ziele"
+    },
+    "page": {
+      "title": "Meine Ziele",
+      "subtitle": "Wähle die Sammlungen, die du vervollständigen willst: Der Fortschritt aktualisiert sich mit jedem Trikot.",
+      "follow": "Einem Ziel folgen",
+      "back": "Sammlung",
+      "emptyTitle": "Noch kein Ziel",
+      "emptyText": "Die Meister der Top-5-Ligen, die FIFA-Weltreise, dein Verein seit 2000 oder ein eigenes Ziel."
+    },
+    "card": {
+      "private": "Privat",
+      "readOnly": "Nur lesen",
+      "comingSoon": "{count, plural, one {# Feld bald im Katalog} other {# Felder bald im Katalog}}"
+    },
+    "slot": {
+      "goodSeason": "Meistersaison",
+      "others": "{count, plural, one {+ # weiteres} other {+ # weitere}}",
+      "comingSoon": "Bald im Katalog",
+      "toFind": "Noch offen",
+      "seeClub": "Trikots ansehen",
+      "edit": "Bearbeiten",
+      "seeJersey": "Trikot ansehen"
+    },
+    "detail": {
+      "public": "Auf meinem Profil sichtbar",
+      "unfollow": "Nicht mehr folgen",
+      "unfollowConfirm": "Diesem Ziel nicht mehr folgen? Deine Trikots bleiben in deiner Sammlung.",
+      "cancel": "Abbrechen",
+      "rename": "Umbenennen",
+      "addSlot": "Feld hinzufügen",
+      "noSlot": "Noch keine Felder. Füge das erste hinzu: eine Stadt, ein Spieler, ein Geschenk...",
+      "readOnly": "Nur lesen seit dem Ende deines Supporter-Abos: Dein ältestes eigenes Ziel bleibt bearbeitbar.",
+      "becomeSupporter": "Wieder Supporter werden",
+      "back": "Meine Ziele"
+    },
+    "follow": {
+      "title": "Einem Ziel folgen",
+      "followed": "Gefolgt",
+      "submit": "Folgen",
+      "championsText": "Ein Trikot jedes Meisters aus England, Spanien, Deutschland, Italien und Frankreich seit 2000-01.",
+      "fifaText": "Ein Trikot jeder der 211 FIFA-Nationalmannschaften.",
+      "clubTitle": "Ein Verein seit 2000",
+      "clubText": "Ein Trikot pro Saison deines Vereins, von 2000 bis heute.",
+      "clubSearch": "Verein suchen",
+      "favorite": "Dein Lieblingsverein",
+      "customTitle": "Eigenes Ziel",
+      "customText": "Deine eigenen Felder: Reisen, Geschenke, Spieler...",
+      "customName": "Name des Ziels",
+      "create": "Erstellen",
+      "supporterTitle": "Mehr eigene Ziele mit Supporter",
+      "supporterText": "Ohne Abo kannst du ein eigenes Ziel erstellen. Mit Supporter unbegrenzt.",
+      "supporterCta": "Supporter werden"
+    },
+    "slotEditor": {
+      "newTitle": "Neues Feld",
+      "editTitle": "Feld bearbeiten",
+      "label": "Name des Felds",
+      "labelPlaceholder": "Lissabon, Geschenk von Papa...",
+      "target": "Gesuchtes Trikot (optional)",
+      "targetPlaceholder": "Im Katalog suchen",
+      "placed": "Trikot aus meiner Sammlung (optional)",
+      "none": "Keins",
+      "save": "Speichern",
+      "delete": "Feld entfernen"
+    },
+    "errors": {
+      "GOAL_ALREADY_FOLLOWED": "Du folgst diesem Ziel bereits.",
+      "GOAL_LIMIT_REACHED": "Du folgst bereits 20 Zielen, dem Maximum.",
+      "GOAL_SLOT_LIMIT": "Höchstens 100 Felder pro Ziel.",
+      "GOAL_SLOT_DUPLICATE": "Dieses Trikot ist schon in einem Feld dieses Ziels.",
+      "GOAL_READ_ONLY": "Dieses Ziel ist schreibgeschützt.",
+      "invalid": "Ungültiger Text (höchstens 60 Zeichen, ohne < oder >).",
+      "generic": "Ein Fehler ist aufgetreten."
+    },
+    "public": {
+      "title": "Ziele von {name}",
+      "empty": "Keine sichtbaren Ziele."
     }
   }
 }

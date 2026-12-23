@@ -94,5 +94,15 @@
       "free": 2,
       "supporter": 4
     }
+  },
+  "goals": {
+    "maxFollowed": 20,
+    "maxCustom": {
+      "free": 1,
+      "supporter": null
+    },
+    "maxSlotsPerCustom": 100,
+    "titleMaxLength": 60,
+    "slotLabelMaxLength": 40
   }
 }

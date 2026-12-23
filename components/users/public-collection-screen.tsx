@@ -6,6 +6,7 @@ import { UserCollectionGrid } from "@/components/users/public-collection/user-co
 import { UserAvatar } from "@/components/profiles/user-avatar";
 import { SocialLinksRow } from "@/components/profiles/social-links-row";
 import { PublicUserTabs } from "@/components/users/public-user-tabs";
+import { hasVisibleGoals } from "@/lib/goals/service";
 import { FollowButton } from "@/components/follow/follow-button";
 import { AuthGateBanner } from "@/components/auth/auth-gate-banner";
 import { TopAchievementsBadges } from "@/components/achievements/top-achievements-badges";
@@ -327,7 +328,7 @@ export async function PublicCollectionScreen({
         </div>
       </div>
 
-      <PublicUserTabs basePath={basePath} />
+      <PublicUserTabs basePath={basePath} showGoals={await hasVisibleGoals(targetUser.id)} />
 
       <div className="bg-card border border-border rounded-lg p-6 overflow-hidden">
         {bannerClass && (

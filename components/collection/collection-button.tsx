@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { goalsKeys } from "@/hooks/useGoals";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
@@ -43,6 +45,7 @@ export function CollectionButton({
   const [askAcquisition, setAskAcquisition] = useState<AcquisitionPromptItem | null>(null);
   const { user } = useAuth();
   const pathname = usePathname();
+  const queryClient = useQueryClient();
 
   usePendingIntent({
     intent: "add_collection",
@@ -85,6 +88,8 @@ export function CollectionButton({
       const result = await response.json();
 
       if (response.ok && result.success) {
+        // Un maillot ajouté peut remplir une case d'objectif.
+        queryClient.invalidateQueries({ queryKey: goalsKeys.all });
         setCount((prev) => prev + 1);
         setShowModal(false);
         if (result.userJersey && shouldAskAcquisition(result.userJersey)) {

@@ -5,6 +5,7 @@ import { parsePeriod, parsePlatform } from "@/lib/admin/kpi-math";
 import { Badge } from "@/components/ui/badge";
 import { KpiFilters } from "@/components/admin/kpi/kpi-filters";
 import { KpiDashboard } from "@/components/admin/kpi/kpi-dashboard";
+import { GoalsCounters } from "@/components/admin/kpi/goals-counters";
 
 export default async function AdminKpiPage({
   searchParams,
@@ -44,6 +45,7 @@ export default async function AdminKpiPage({
       </div>
 
       <KpiDashboard kpis={kpis} />
+      <GoalsCounters />
     </div>
   );
 }

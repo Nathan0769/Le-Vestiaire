@@ -61,6 +61,7 @@ model User {
   pushTokens                  PushToken[]
   announcementViews           AnnouncementView[]
   yearRecaps                  YearRecap[]
+  goals                       Goal[]
   ratings                     Rating[]
   sessions                    Session[]
   favoriteClub                Club?                 @relation(fields: [favoriteClubId], references: [id])
@@ -188,6 +189,7 @@ model Jersey {
   ebayMarketData          EbayMarketData?
   marketValue             JerseyMarketValue?
   marketValueSnapshots    JerseyMarketValueSnapshot[]
+  goalSlots               GoalSlot[]
 
   @@unique([clubId, season, type, variant])
   @@index([clubId], map: "idx_jerseys_club_id")
@@ -343,6 +345,7 @@ model UserJersey {
   jersey               Jersey            @relation(fields: [jerseyId], references: [id], onDelete: Cascade)
   user                 User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   patches              UserJerseyPatch[]
+  goalSlots            GoalSlot[]
 
   @@index([userId])
   @@index([jerseyId])
@@ -418,6 +421,7 @@ model Club {
   favoriteBy        User[]
   cfsAliases        CfsClubAlias[]
   partnerAliases    PartnerClubAlias[]
+  goals             Goal[]
 
   @@index([leagueId], map: "idx_clubs_league_id")
   @@map("clubs")
@@ -1288,4 +1292,61 @@ model YearRecapRun {
   result          Json?
 
   @@map("year_recap_runs")
+}
+
+/// Objectif de collection suivi par un membre. Progression calculée à la lecture
+/// (lib/goals/progress.ts), jamais stockée. Spec : docs/specs/2026-12-22-objectifs-collection.md
+model Goal {
+  id        String     @id @default(cuid())
+  userId    String
+  kind      GoalKind
+  /// CLUB_SINCE_2000 seulement
+  clubId    String?
+  /// CUSTOM seulement, 1 à 60 caractères (lib/goals/rules.ts)
+  title     String?
+  isPublic  Boolean    @default(true)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Restrict : une fusion de clubs doit déplacer les objectifs avant de supprimer le club.
+  club      Club?      @relation(fields: [clubId], references: [id], onDelete: Restrict)
+  slots     GoalSlot[]
+
+  /// Bloque deux fois le même club (CLUB_SINCE_2000). Champions et FIFA (clubId NULL) :
+  /// index partiel goals_userId_kind_predefined_key, écrit à la main dans la migration
+  /// 20261223100000_collection_goals (Prisma ne sait pas décrire un index partiel).
+  @@unique([userId, kind, clubId])
+  @@index([userId])
+  @@map("goals")
+}
+
+/// Case d'un objectif libre (CUSTOM). Les cases des objectifs prédéfinis ne sont pas en base.
+model GoalSlot {
+  id           String      @id @default(cuid())
+  goalId       String
+  /// 1 à 40 caractères, texte seul (lib/goals/rules.ts)
+  label        String
+  position     Int
+  /// Maillot visé du catalogue
+  jerseyId     String?
+  /// Maillot de la collection placé à la main
+  userJerseyId String?
+  createdAt    DateTime    @default(now())
+  goal         Goal        @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  jersey       Jersey?     @relation(fields: [jerseyId], references: [id], onDelete: SetNull)
+  userJersey   UserJersey? @relation(fields: [userJerseyId], references: [id], onDelete: SetNull)
+
+  @@unique([goalId, jerseyId])
+  @@unique([goalId, userJerseyId])
+  @@index([goalId, position])
+  @@index([jerseyId])
+  @@index([userJerseyId])
+  @@map("goal_slots")
+}
+
+enum GoalKind {
+  CHAMPIONS_BIG5
+  FIFA_NATIONS
+  CLUB_SINCE_2000
+  CUSTOM
 }

@@ -2,16 +2,19 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Package, Gift, Award } from "lucide-react";
+import { Package, Gift, Award, Target } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 interface PublicUserTabsProps {
   basePath: string;
+  /** Onglet « Objectifs » seulement si le membre a au moins un objectif visible. */
+  showGoals?: boolean;
 }
 
-export function PublicUserTabs({ basePath }: PublicUserTabsProps) {
+export function PublicUserTabs({ basePath, showGoals = false }: PublicUserTabsProps) {
   const pathname = usePathname();
   const t = useTranslations("PublicCollection.tabs");
+  const tGoals = useTranslations("Goals.nav");
 
   const tabs = [
     {
@@ -32,6 +35,9 @@ export function PublicUserTabs({ basePath }: PublicUserTabsProps) {
       icon: Award,
       active: pathname.endsWith("/achievements"),
     },
+    ...(showGoals
+      ? [{ label: tGoals("tab"), href: `${basePath}/goals`, icon: Target, active: pathname.includes("/goals") }]
+      : []),
   ];
 
   return (

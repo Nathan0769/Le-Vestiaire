@@ -1,6 +1,7 @@
 import prisma from "@/lib/prisma";
 import { getRatesToEur } from "@/lib/fx";
 import { sumPurchasesEur } from "@/lib/purchase-totals";
+import { computeGoals, goalInclude } from "@/lib/goals/load";
 import {
   bestKitTrio,
   countDecades,
@@ -247,4 +248,45 @@ export async function getUserChristmasGift(userId: string): Promise<number> {
     select: { purchaseDate: true, createdAt: true },
   });
   return hasChristmasGift(gifts) ? 1 : 0;
+}
+
+// ---------- Objectifs de collection ----------
+
+type GoalSnapshot = { kind: string; filled: number; achievementTotal: number }[];
+const goalSnapshots = new Map<string, Promise<GoalSnapshot>>();
+
+/**
+ * État des objectifs suivis, lu une fois pour les 3 succès d'objectifs : `check.ts` les
+ * calcule en parallèle, les appels simultanés partagent la même lecture (oubliée à la fin).
+ * Sans objectif suivi : une seule requête.
+ */
+function goalSnapshot(userId: string): Promise<GoalSnapshot> {
+  let pending = goalSnapshots.get(userId);
+  if (!pending) {
+    pending = (async () => {
+      const goals = await prisma.goal.findMany({
+        where: { userId, kind: { not: "CUSTOM" } },
+        include: goalInclude,
+      });
+      if (goals.length === 0) return [];
+      const { computed } = await computeGoals(userId, goals, { today: new Date() });
+      return computed.map((c) => ({ kind: c.goal.kind, filled: c.summary.filled, achievementTotal: c.summary.achievementTotal }));
+    })().finally(() => goalSnapshots.delete(userId));
+    goalSnapshots.set(userId, pending);
+  }
+  return pending;
+}
+
+export async function getChampionsGoalProgress(userId: string): Promise<number> {
+  return (await goalSnapshot(userId)).find((g) => g.kind === "CHAMPIONS_BIG5")?.filled ?? 0;
+}
+
+export async function getFifaGoalProgress(userId: string): Promise<number> {
+  return (await goalSnapshot(userId)).find((g) => g.kind === "FIFA_NATIONS")?.filled ?? 0;
+}
+
+/** 1 dès qu'un club suivi a toutes ses cases présentes au catalogue (« bientôt » exclues). */
+export async function getClubGoalComplete(userId: string): Promise<number> {
+  const clubs = (await goalSnapshot(userId)).filter((g) => g.kind === "CLUB_SINCE_2000");
+  return clubs.some((g) => g.achievementTotal > 0 && g.filled >= g.achievementTotal) ? 1 : 0;
 }

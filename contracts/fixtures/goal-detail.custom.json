@@ -1,0 +1,89 @@
+{
+  "goal": {
+    "id": "cmy0irh3u00d3msqkoir7jpux",
+    "kind": "CUSTOM",
+    "title": "Mes voyages",
+    "club": null,
+    "isPublic": true,
+    "readOnly": false,
+    "createdAt": "2026-12-23T19:22:04.506Z",
+    "filled": 1,
+    "total": 3,
+    "lastAdvancedAt": "2026-12-23T19:22:04.497Z",
+    "recent": [
+      {
+        "userJerseyId": "cmy0irh3l00ctmsqkf7w05oz3",
+        "jerseyId": "cmy0irh3j00clmsqkw368ozx5",
+        "name": "Test Jersey 1798053724495",
+        "slug": "maillot-lyon-domicile-2001-02-cmy0irh3j00clmsqkw368ozx5",
+        "imageUrl": "https://example.com/jersey.png",
+        "season": "2001-02",
+        "type": "HOME",
+        "clubId": "lyon",
+        "leagueId": "ligue-1"
+      }
+    ],
+    "groups": [],
+    "slots": [
+      {
+        "key": "cmy0irh3u00d4msqkmx88ekva",
+        "slotId": "cmy0irh3u00d4msqkmx88ekva",
+        "group": null,
+        "label": "Lyon",
+        "season": null,
+        "state": "filled",
+        "badge": false,
+        "others": 0,
+        "club": null,
+        "jersey": {
+          "userJerseyId": "cmy0irh3l00ctmsqkf7w05oz3",
+          "jerseyId": "cmy0irh3j00clmsqkw368ozx5",
+          "name": "Test Jersey 1798053724495",
+          "slug": "maillot-lyon-domicile-2001-02-cmy0irh3j00clmsqkw368ozx5",
+          "imageUrl": "https://example.com/jersey.png",
+          "season": "2001-02",
+          "type": "HOME",
+          "clubId": "lyon",
+          "leagueId": "ligue-1"
+        },
+        "suggestedJersey": null
+      },
+      {
+        "key": "cmy0irh3u00d5msqk98o7hdm0",
+        "slotId": "cmy0irh3u00d5msqk98o7hdm0",
+        "group": null,
+        "label": "Nantes",
+        "season": null,
+        "state": "empty",
+        "badge": false,
+        "others": 0,
+        "club": null,
+        "jersey": null,
+        "suggestedJersey": {
+          "userJerseyId": null,
+          "jerseyId": "cmy0irh3k00cpmsqkinpd4mos",
+          "name": "Test Jersey 1798053724496",
+          "slug": null,
+          "imageUrl": "https://example.com/jersey.png",
+          "season": "2000-01",
+          "type": "HOME",
+          "clubId": "nantes",
+          "leagueId": "ligue-1"
+        }
+      },
+      {
+        "key": "cmy0irh3u00d6msqk23r3nutz",
+        "slotId": "cmy0irh3u00d6msqk23r3nutz",
+        "group": null,
+        "label": "Lisbonne",
+        "season": null,
+        "state": "empty",
+        "badge": false,
+        "others": 0,
+        "club": null,
+        "jersey": null,
+        "suggestedJersey": null
+      }
+    ]
+  }
+}

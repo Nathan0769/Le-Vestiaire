@@ -3325,6 +3325,22 @@
           "description": "50 camisolas na tua lista de desejos",
           "howTo": "Adiciona 50 camisolas à tua lista de desejos."
         }
+      },
+      "goals": {
+        "champions_big5": {
+          "title": "Campeões das 5 grandes ligas",
+          "description": "Uma camisola de cada campeão das 5 grandes ligas desde 2000-01",
+          "howTo": "Segue o objetivo «Campeões das 5 grandes ligas» e preenche todas as casas."
+        },
+        "fifa_nations": {
+          "title": "Volta ao mundo FIFA",
+          "description": "Uma camisola de cada uma das 211 seleções da FIFA"
+        },
+        "club_since_2000": {
+          "title": "Fiel desde 2000",
+          "description": "Todas as épocas de um clube desde 2000",
+          "howTo": "Segue um objetivo «desde 2000» e preenche todas as épocas do catálogo."
+        }
       }
     },
     "empty": {
@@ -3822,6 +3838,29 @@
           }
         }
       }
+    },
+    "2027-01-objectifs": {
+      "cta": "Ver os meus objetivos",
+      "cards": {
+        "main": {
+          "title": "Os teus objetivos de coleção",
+          "text": "Escolhe o que queres completar: cada camisola adicionada faz avançar a barra.",
+          "items": {
+            "champions": {
+              "title": "Campeões das 5 grandes ligas",
+              "text": "Uma camisola de cada campeão das cinco grandes ligas desde 2000-01."
+            },
+            "world": {
+              "title": "Volta ao mundo FIFA",
+              "text": "As 211 seleções, uma casa para cada uma."
+            },
+            "club": {
+              "title": "O teu clube, ou a tua ideia",
+              "text": "Uma casa por época desde 2000, ou as tuas próprias casas: viagens, presentes, jogadores."
+            }
+          }
+        }
+      }
     }
   },
   "Emails": {
@@ -4200,6 +4239,94 @@
       "text": "Cria a tua conta gratuita, adiciona as tuas camisolas e descobre o teu balneário.",
       "signUp": "Criar a minha conta",
       "login": "Já tenho uma conta"
+    }
+  },
+  "Goals": {
+    "titles": {
+      "CHAMPIONS_BIG5": "Campeões das 5 grandes ligas",
+      "FIFA_NATIONS": "Volta ao mundo FIFA",
+      "CLUB_SINCE_2000": "{club} desde 2000"
+    },
+    "nav": {
+      "button": "Objetivos",
+      "tab": "Objetivos"
+    },
+    "page": {
+      "title": "Os meus objetivos",
+      "subtitle": "Escolhe as coleções a completar: o progresso atualiza-se a cada camisola adicionada.",
+      "follow": "Seguir um objetivo",
+      "back": "Coleção",
+      "emptyTitle": "Nenhum objetivo",
+      "emptyText": "Os campeões das 5 grandes ligas, a volta ao mundo FIFA, o teu clube desde 2000 ou um objetivo teu."
+    },
+    "card": {
+      "private": "Privado",
+      "readOnly": "Só leitura",
+      "comingSoon": "{count, plural, one {# casa em breve no catálogo} other {# casas em breve no catálogo}}"
+    },
+    "slot": {
+      "goodSeason": "Época do título",
+      "others": "{count, plural, one {+ # outra} other {+ # outras}}",
+      "comingSoon": "Em breve no catálogo",
+      "toFind": "Por encontrar",
+      "seeClub": "Ver camisolas",
+      "edit": "Editar",
+      "seeJersey": "Ver a camisola"
+    },
+    "detail": {
+      "public": "Visível no meu perfil",
+      "unfollow": "Deixar de seguir",
+      "unfollowConfirm": "Deixar de seguir este objetivo? As tuas camisolas ficam na coleção.",
+      "cancel": "Cancelar",
+      "rename": "Mudar o nome",
+      "addSlot": "Adicionar uma casa",
+      "noSlot": "Ainda sem casas. Adiciona a primeira: uma cidade, um jogador, um presente...",
+      "readOnly": "Só leitura desde o fim da tua assinatura Supporter: o teu objetivo livre mais antigo continua editável.",
+      "becomeSupporter": "Voltar a ser Supporter",
+      "back": "Os meus objetivos"
+    },
+    "follow": {
+      "title": "Seguir um objetivo",
+      "followed": "A seguir",
+      "submit": "Seguir",
+      "championsText": "Uma camisola de cada campeão de Inglaterra, Espanha, Alemanha, Itália e França desde 2000-01.",
+      "fifaText": "Uma camisola de cada uma das 211 seleções da FIFA.",
+      "clubTitle": "Um clube desde 2000",
+      "clubText": "Uma camisola por época do teu clube, de 2000 até hoje.",
+      "clubSearch": "Procurar um clube",
+      "favorite": "O teu clube favorito",
+      "customTitle": "Objetivo livre",
+      "customText": "As tuas próprias casas: viagens, presentes, jogadores...",
+      "customName": "Nome do objetivo",
+      "create": "Criar",
+      "supporterTitle": "Mais objetivos livres com Supporter",
+      "supporterText": "Sem assinatura podes criar um objetivo livre. Com Supporter são ilimitados.",
+      "supporterCta": "Tornar-me Supporter"
+    },
+    "slotEditor": {
+      "newTitle": "Nova casa",
+      "editTitle": "Editar a casa",
+      "label": "Nome da casa",
+      "labelPlaceholder": "Lisboa, presente do pai...",
+      "target": "Camisola procurada (opcional)",
+      "targetPlaceholder": "Procurar no catálogo",
+      "placed": "Camisola da minha coleção (opcional)",
+      "none": "Nenhuma",
+      "save": "Guardar",
+      "delete": "Retirar a casa"
+    },
+    "errors": {
+      "GOAL_ALREADY_FOLLOWED": "Já segues este objetivo.",
+      "GOAL_LIMIT_REACHED": "Já segues 20 objetivos, o máximo.",
+      "GOAL_SLOT_LIMIT": "No máximo 100 casas por objetivo.",
+      "GOAL_SLOT_DUPLICATE": "Esta camisola já está numa casa deste objetivo.",
+      "GOAL_READ_ONLY": "Este objetivo é só de leitura.",
+      "invalid": "Texto inválido (no máximo 60 caracteres, sem < nem >).",
+      "generic": "Ocorreu um erro."
+    },
+    "public": {
+      "title": "Objetivos de {name}",
+      "empty": "Nenhum objetivo visível."
     }
   }
 }

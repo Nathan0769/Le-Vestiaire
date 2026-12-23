@@ -13,6 +13,7 @@ import {
 import { maybeCheckAllAchievements } from "@/lib/achievements/check";
 import { getRarityMap } from "@/lib/achievements/rarity";
 import { PublicUserTabs } from "@/components/users/public-user-tabs";
+import { hasVisibleGoals } from "@/lib/goals/service";
 import { AuthGateBanner } from "@/components/auth/auth-gate-banner";
 import { BackButton } from "@/components/ui/back-button";
 import { PublicAchievementsView } from "@/components/achievements/public-achievements-view";
@@ -102,7 +103,7 @@ export async function PublicAchievementsScreen({
         </div>
       </div>
 
-      <PublicUserTabs basePath={basePath} />
+      <PublicUserTabs basePath={basePath} showGoals={await hasVisibleGoals(targetUser.id)} />
 
       <PublicAchievementsView
         unlocked={unlocked.map((u) => ({
