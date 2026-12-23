@@ -458,6 +458,8 @@
         "purchaseSource": "Comprado em",
         "purchaseSourcePlaceholder": "Escolher",
         "purchaseSourceNone": "Não indicar",
+        "purchaseSourceDetail": "Onde exatamente?",
+        "purchaseSourceDetailPlaceholder": "Ex. uma feira, uma loja online",
         "purchaseSources": {
           "OFFICIAL_STORE": "Loja oficial (clube ou marca)",
           "SPORTS_RETAILER": "Loja ou site de desporto",
@@ -467,6 +469,8 @@
           "EBAY": "eBay",
           "LEBONCOIN": "Leboncoin",
           "VINTAGE_SHOP": "Outra loja vintage",
+          "TRADE": "Troca",
+          "MATCH_WORN_SHIRT": "MatchWornShirt",
           "OTHER": "Outro"
         }
       },
@@ -556,6 +560,24 @@
         "download": "Descarregar",
         "shareNative": "Partilhar",
         "shareUnavailable": "Partilha direta disponível no telemóvel"
+      }
+    },
+    "acquisitionPrompt": {
+      "added": "Adicionada à tua coleção",
+      "title": "Como a conseguiste?",
+      "hint": "Ajuda a calcular o valor desta camisola para toda a comunidade.",
+      "hintWorn": "Para guardar a origem da tua camisola usada em jogo.",
+      "price": "Preço pago",
+      "save": "Guardar",
+      "later": "Mais tarde",
+      "close": "Fechar",
+      "saved": "Obrigado, registado",
+      "error": "Não foi possível guardar, tenta mais tarde",
+      "choices": {
+        "OFFICIAL_STORE": "Loja oficial",
+        "SPORTS_RETAILER": "Loja de desporto",
+        "GIFT": "Oferta",
+        "MYSTERY_BOX": "Caixa mistério"
       }
     }
   },

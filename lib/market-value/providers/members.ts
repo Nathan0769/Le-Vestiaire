@@ -1,6 +1,6 @@
 import prisma from "@/lib/prisma";
 import { toEur, type RatesToEur } from "@/lib/currency";
-import { RETAIL_PURCHASE_SOURCES, type PurchaseSource } from "@/lib/collection-item-rules";
+import { NON_SALE_PURCHASE_SOURCES, RETAIL_PURCHASE_SOURCES, type PurchaseSource } from "@/lib/collection-item-rules";
 import { usesMarketBase, valueForItem } from "../aggregate";
 import type { Condition, PriceSignal } from "../types";
 
@@ -53,6 +53,7 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 
 function retained(p: MemberPurchase, now: Date): boolean {
   if (!p.purchasePrice || p.purchasePrice <= 0 || p.isGift || p.isFromMysteryBox || !p.purchaseSource) return false;
+  if (NON_SALE_PURCHASE_SOURCES.includes(p.purchaseSource as PurchaseSource)) return false;
   if (!usesMarketBase(p.version)) return false;
   const age = (d: Date) => (now.getTime() - d.getTime()) / DAY_MS;
   return p.purchaseDate ? age(p.purchaseDate) <= MAX_PURCHASE_AGE_DAYS : age(p.createdAt) <= MAX_UNDATED_AGE_DAYS;

@@ -458,6 +458,8 @@
         "purchaseSource": "Gekocht bij",
         "purchaseSourcePlaceholder": "Kiezen",
         "purchaseSourceNone": "Niet opgeven",
+        "purchaseSourceDetail": "Waar precies?",
+        "purchaseSourceDetailPlaceholder": "Bijv. een markt, een webshop",
         "purchaseSources": {
           "OFFICIAL_STORE": "Officiële winkel (club of merk)",
           "SPORTS_RETAILER": "Sportwinkel of -website",
@@ -467,6 +469,8 @@
           "EBAY": "eBay",
           "LEBONCOIN": "Leboncoin",
           "VINTAGE_SHOP": "Andere vintagewinkel",
+          "TRADE": "Ruil",
+          "MATCH_WORN_SHIRT": "MatchWornShirt",
           "OTHER": "Overig"
         }
       },
@@ -556,6 +560,24 @@
         "download": "Downloaden",
         "shareNative": "Delen",
         "shareUnavailable": "Direct delen alleen op mobiel"
+      }
+    },
+    "acquisitionPrompt": {
+      "added": "Toegevoegd aan je collectie",
+      "title": "Hoe heb je het gekregen?",
+      "hint": "Zo kunnen we de waarde van dit shirt voor de hele community berekenen.",
+      "hintWorn": "Zo blijft vastgelegd waar je matchworn shirt vandaan komt.",
+      "price": "Betaalde prijs",
+      "save": "Opslaan",
+      "later": "Later",
+      "close": "Sluiten",
+      "saved": "Bedankt, genoteerd",
+      "error": "Opslaan lukt niet, probeer het later opnieuw",
+      "choices": {
+        "OFFICIAL_STORE": "Officiële winkel",
+        "SPORTS_RETAILER": "Sportwinkel",
+        "GIFT": "Cadeau",
+        "MYSTERY_BOX": "Mystery box"
       }
     }
   },

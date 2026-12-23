@@ -66,6 +66,10 @@ describe("toMemberSignals", () => {
     }
   });
 
+  it("écarte un échange : pas un prix de marché", () => {
+    expect(toMemberSignals(three({ purchaseSource: "TRADE" }), rates, now).size).toBe(0);
+  });
+
   it("sans date d'achat mais ajouté récemment : retenu", () => {
     expect(toMemberSignals(three({ purchaseDate: null, createdAt: daysAgo(100) }), rates, now).size).toBe(1);
   });

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import {
   collectionItemFieldError,
   normalizePatchInputs,
+  normalizePurchaseSourceDetail,
   type PatchInput,
 } from "@/lib/collection-item-rules";
 import { checkAchievements } from "@/lib/achievements/check";
@@ -107,8 +108,11 @@ export async function GET(
     )
   );
 
+  // Précision du lieu d'achat : réservée au propriétaire.
+  const { purchaseSourceDetail, ...shared } = item;
   return NextResponse.json({
-    ...item,
+    ...shared,
+    ...(currentUser?.id === owner.id && { purchaseSourceDetail }),
     patches: scopePatchVersionsToClub(item.patches, item.jersey.clubId),
     userPhotoUrl: userPhotoUrls[0] ?? null,
     userPhotoUrls,
@@ -163,6 +167,7 @@ export async function PATCH(
       purchaseCurrency,
       purchaseDate,
       purchaseSource,
+      purchaseSourceDetail,
       notes,
       isGift,
       isFromMysteryBox,
@@ -188,6 +193,7 @@ export async function PATCH(
       purchaseCurrency,
       purchaseDate,
       purchaseSource,
+      purchaseSourceDetail,
       notes,
       signedBy,
       matchDescription,
@@ -300,6 +306,9 @@ export async function PATCH(
       purchaseDate: purchaseDate ? new Date(purchaseDate) : null,
       // Absent (app plus ancienne) : on garde la valeur enregistrée.
       ...(purchaseSource !== undefined && { purchaseSource: purchaseSource || null }),
+      ...(normalizePurchaseSourceDetail(purchaseSource, purchaseSourceDetail) !== undefined && {
+        purchaseSourceDetail: normalizePurchaseSourceDetail(purchaseSource, purchaseSourceDetail),
+      }),
       notes: notes || null,
       isGift: isGift || false,
       isFromMysteryBox: isFromMysteryBox || false,

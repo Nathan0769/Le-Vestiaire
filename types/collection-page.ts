@@ -30,6 +30,7 @@ export type CollectionItemWithJersey = {
   purchasePrice?: number | null;
   purchaseCurrency?: string;
   purchaseSource?: string | null;
+  purchaseSourceDetail?: string | null;
   purchaseDate?: Date | null;
   notes?: string | null;
   isGift: boolean;

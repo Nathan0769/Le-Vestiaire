@@ -309,38 +309,40 @@ model Rating {
 }
 
 model UserJersey {
-  id                 String            @id @default(cuid())
-  userId             String
-  jerseyId           String
-  size               Size?
-  condition          Condition
-  hasTags            Boolean           @default(false)
-  purchasePrice      Decimal?
+  id                   String            @id @default(cuid())
+  userId               String
+  jerseyId             String
+  size                 Size?
+  condition            Condition
+  hasTags              Boolean           @default(false)
+  purchasePrice        Decimal?
   // ISO 4217 du purchasePrice tel que saisi, jamais converti à l'écriture
-  purchaseCurrency   String            @default("EUR")
+  purchaseCurrency     String            @default("EUR")
   // Lieu d'achat (PURCHASE_SOURCES, lib/collection-item-rules.ts), facultatif : source « achats des membres » de la cote
-  purchaseSource     String?
-  purchaseDate       DateTime?
-  notes              String?
-  userPhotoUrls      String[]          @default([])
-  createdAt          DateTime          @default(now())
-  updatedAt          DateTime          @updatedAt
-  isFromMysteryBox   Boolean           @default(false)
-  isGift             Boolean           @default(false)
-  playerName         String?
-  playerNumber       Int?
-  version            JerseyVersion     @default(REPLICA)
-  isSigned           Boolean           @default(false)
-  signedBy           String?
-  hasAuthCertificate Boolean           @default(false)
-  matchDescription   String?
-  matchDate          DateTime?
-  certificateUrl     String?
-  hasLongSleeves     Boolean           @default(false)
-  pinnedAt           DateTime?
-  jersey             Jersey            @relation(fields: [jerseyId], references: [id], onDelete: Cascade)
-  user               User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  patches            UserJerseyPatch[]
+  purchaseSource       String?
+  // Précision libre quand purchaseSource = OTHER (100 car. max), privée : jamais dans le profil public
+  purchaseSourceDetail String?
+  purchaseDate         DateTime?
+  notes                String?
+  userPhotoUrls        String[]          @default([])
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+  isFromMysteryBox     Boolean           @default(false)
+  isGift               Boolean           @default(false)
+  playerName           String?
+  playerNumber         Int?
+  version              JerseyVersion     @default(REPLICA)
+  isSigned             Boolean           @default(false)
+  signedBy             String?
+  hasAuthCertificate   Boolean           @default(false)
+  matchDescription     String?
+  matchDate            DateTime?
+  certificateUrl       String?
+  hasLongSleeves       Boolean           @default(false)
+  pinnedAt             DateTime?
+  jersey               Jersey            @relation(fields: [jerseyId], references: [id], onDelete: Cascade)
+  user                 User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  patches              UserJerseyPatch[]
 
   @@index([userId])
   @@index([jerseyId])

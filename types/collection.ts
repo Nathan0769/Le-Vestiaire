@@ -49,6 +49,7 @@ export interface UserJersey {
   purchaseCurrency?: string;
   purchaseDate?: Date;
   purchaseSource?: string;
+  purchaseSourceDetail?: string | null;
   notes?: string;
   isGift: boolean;
   isFromMysteryBox: boolean;
@@ -76,6 +77,7 @@ export interface AddToCollectionData {
   purchaseCurrency?: string;
   purchaseDate?: Date;
   purchaseSource?: string;
+  purchaseSourceDetail?: string | null;
   notes?: string;
   isGift: boolean;
   isFromMysteryBox: boolean;
@@ -103,6 +105,7 @@ export interface UpdateCollectionData {
   purchaseCurrency?: string;
   purchaseDate?: Date;
   purchaseSource?: string;
+  purchaseSourceDetail?: string | null;
   notes?: string;
   isGift: boolean;
   isFromMysteryBox: boolean;

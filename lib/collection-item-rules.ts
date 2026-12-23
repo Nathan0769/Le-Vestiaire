@@ -33,9 +33,31 @@ export const PURCHASE_SOURCES = [
   "EBAY",
   "LEBONCOIN",
   "VINTAGE_SHOP",
+  "TRADE",
+  "MATCH_WORN_SHIRT",
   "OTHER",
 ] as const;
 export type PurchaseSource = (typeof PURCHASE_SOURCES)[number];
+
+/**
+ * Liste servie sous `purchaseSources` aux apps iOS publiées avant le 2026-12-22 :
+ * elles affichent le code brut d'un lieu inconnu (« TRADE »). Les nouvelles
+ * lisent `purchaseSourcesAll` (spec docs/specs/2026-12-22-achete-chez.md).
+ */
+export const PURCHASE_SOURCES_LEGACY: readonly PurchaseSource[] = [
+  "OFFICIAL_STORE",
+  "SPORTS_RETAILER",
+  "CFS",
+  "LE_PARC",
+  "VINTED",
+  "EBAY",
+  "LEBONCOIN",
+  "VINTAGE_SHOP",
+  "OTHER",
+];
+
+/** Échange : pas de prix, donc pas une vente pour la cote. */
+export const NON_SALE_PURCHASE_SOURCES: readonly PurchaseSource[] = ["TRADE"];
 
 /** Achat au prix public d'un maillot neuf (pas un prix de marché). */
 export const RETAIL_PURCHASE_SOURCES: readonly PurchaseSource[] = ["OFFICIAL_STORE", "SPORTS_RETAILER"];
@@ -49,6 +71,7 @@ export const COLLECTION_ITEM_LIMITS = {
   matchDescriptionMax: 500,
   certificateUrlMax: 2048,
   patchLabelMax: 50,
+  purchaseSourceDetailMax: 100,
 } as const;
 
 export type CollectionItemFieldError = { error: string; code: string };
@@ -63,6 +86,7 @@ export type CollectionItemFields = {
   purchaseCurrency?: unknown;
   purchaseDate?: unknown;
   purchaseSource?: unknown;
+  purchaseSourceDetail?: unknown;
   notes?: unknown;
   signedBy?: unknown;
   matchDescription?: unknown;
@@ -150,6 +174,13 @@ export function collectionItemFieldError(f: CollectionItemFields): CollectionIte
     return { error: "Lieu d'achat invalide", code: "PURCHASE_SOURCE_INVALID" };
   }
 
+  if (tooLong(f.purchaseSourceDetail, L.purchaseSourceDetailMax)) {
+    return {
+      error: `La précision du lieu d'achat ne peut pas dépasser ${L.purchaseSourceDetailMax} caractères`,
+      code: "PURCHASE_SOURCE_DETAIL_TOO_LONG",
+    };
+  }
+
   return null;
 }
 
@@ -187,4 +218,16 @@ export function normalizePatchInputs(
     normalized.push({ patchId, customLabel: customLabel || undefined });
   }
   return { ok: true, patches: normalized };
+}
+
+/**
+ * Précision du lieu d'achat : gardée seulement pour « Autre », nettoyée, vide = null.
+ * `undefined` (client qui ne connaît pas le champ) laisse la valeur enregistrée.
+ */
+export function normalizePurchaseSourceDetail(source: unknown, detail: unknown): string | null | undefined {
+  if (source === undefined) return undefined;
+  if (source !== "OTHER") return null;
+  if (detail === undefined) return undefined;
+  const clean = typeof detail === "string" ? detail.trim() : "";
+  return clean === "" ? null : clean;
 }

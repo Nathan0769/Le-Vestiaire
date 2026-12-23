@@ -8,6 +8,8 @@ import { Gift, PackageCheck } from "lucide-react";
 import type { Size } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 import { AddToCollectionModal, type AddToCollectionJersey } from "@/components/collection/modal-add-collection";
+import { AcquisitionPromptDialog, type AcquisitionPromptItem } from "@/components/collection/acquisition-prompt-dialog";
+import { shouldAskAcquisition } from "@/lib/acquisition-choices";
 import { WishlistGiftDialog, type WishlistGift } from "@/components/wishlist/wishlist-gift-dialog";
 import type { AddToCollectionData } from "@/types/collection";
 
@@ -26,6 +28,7 @@ export function WishlistGiftActions({ wishlistId, jersey, gift, suggestedSize }:
   const [editOpen, setEditOpen] = useState(false);
   const [receivedOpen, setReceivedOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [askAcquisition, setAskAcquisition] = useState<AcquisitionPromptItem | null>(null);
   const size = gift.size ?? suggestedSize;
 
   const addReceived = async (data: AddToCollectionData) => {
@@ -44,7 +47,9 @@ export function WishlistGiftActions({ wishlistId, jersey, gift, suggestedSize }:
       }
       setReceivedOpen(false);
       toast.success(t("receivedDone"));
-      router.refresh();
+      // Décoché « cadeau » dans le formulaire : on demande d'où il vient.
+      if (body.userJersey && shouldAskAcquisition(body.userJersey)) setAskAcquisition(body.userJersey);
+      else router.refresh();
     } catch {
       toast.error(t("error"));
     } finally {
@@ -71,6 +76,16 @@ export function WishlistGiftActions({ wishlistId, jersey, gift, suggestedSize }:
         gift={gift}
         suggestedSize={suggestedSize}
         onSaved={() => router.refresh()}
+      />
+
+      <AcquisitionPromptDialog
+        key={askAcquisition?.id ?? "none"}
+        item={askAcquisition}
+        jerseyName={jersey.name}
+        onClose={() => {
+          setAskAcquisition(null);
+          router.refresh();
+        }}
       />
 
       <AddToCollectionModal

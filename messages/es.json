@@ -458,6 +458,8 @@
         "purchaseSource": "Comprado en",
         "purchaseSourcePlaceholder": "Elegir",
         "purchaseSourceNone": "No indicar",
+        "purchaseSourceDetail": "¿Dónde exactamente?",
+        "purchaseSourceDetailPlaceholder": "P. ej. un mercadillo, una tienda online",
         "purchaseSources": {
           "OFFICIAL_STORE": "Tienda oficial (club o marca)",
           "SPORTS_RETAILER": "Tienda o web de deportes",
@@ -467,6 +469,8 @@
           "EBAY": "eBay",
           "LEBONCOIN": "Leboncoin",
           "VINTAGE_SHOP": "Otra tienda vintage",
+          "TRADE": "Intercambio",
+          "MATCH_WORN_SHIRT": "MatchWornShirt",
           "OTHER": "Otro"
         }
       },
@@ -556,6 +560,24 @@
         "download": "Descargar",
         "shareNative": "Compartir",
         "shareUnavailable": "Compartir directo disponible en móvil"
+      }
+    },
+    "acquisitionPrompt": {
+      "added": "Añadida a tu colección",
+      "title": "¿Cómo la conseguiste?",
+      "hint": "Ayuda a calcular el valor de esta camiseta para toda la comunidad.",
+      "hintWorn": "Para guardar la procedencia de tu camiseta usada en partido.",
+      "price": "Precio pagado",
+      "save": "Guardar",
+      "later": "Más tarde",
+      "close": "Cerrar",
+      "saved": "Gracias, anotado",
+      "error": "No se pudo guardar, inténtalo más tarde",
+      "choices": {
+        "OFFICIAL_STORE": "Tienda oficial",
+        "SPORTS_RETAILER": "Tienda de deportes",
+        "GIFT": "Regalo",
+        "MYSTERY_BOX": "Caja misteriosa"
       }
     }
   },

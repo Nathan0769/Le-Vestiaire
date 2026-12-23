@@ -66,6 +66,19 @@
       "VINTAGE_SHOP",
       "OTHER"
     ],
+    "purchaseSourcesAll": [
+      "OFFICIAL_STORE",
+      "SPORTS_RETAILER",
+      "CFS",
+      "LE_PARC",
+      "VINTED",
+      "EBAY",
+      "LEBONCOIN",
+      "VINTAGE_SHOP",
+      "TRADE",
+      "MATCH_WORN_SHIRT",
+      "OTHER"
+    ],
     "limits": {
       "playerNameMax": 100,
       "playerNumberMin": 1,
@@ -74,7 +87,8 @@
       "signedByMax": 500,
       "matchDescriptionMax": 500,
       "certificateUrlMax": 2048,
-      "patchLabelMax": 50
+      "patchLabelMax": 50,
+      "purchaseSourceDetailMax": 100
     },
     "maxPhotos": {
       "free": 2,

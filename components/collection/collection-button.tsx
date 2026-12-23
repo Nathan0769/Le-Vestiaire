@@ -16,6 +16,8 @@ import { usePendingIntent } from "@/hooks/usePendingIntent";
 import { buildReturnTo } from "@/lib/auth-gate";
 import { trackEvent } from "@/lib/analytics";
 import { handleNewAchievements } from "@/lib/achievements/handle-response";
+import { shouldAskAcquisition } from "@/lib/acquisition-choices";
+import { AcquisitionPromptDialog, type AcquisitionPromptItem } from "./acquisition-prompt-dialog";
 
 interface CollectionButtonProps {
   jerseyId: string;
@@ -38,6 +40,7 @@ export function CollectionButton({
   const [isLoading, setIsLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [showAuthGate, setShowAuthGate] = useState(false);
+  const [askAcquisition, setAskAcquisition] = useState<AcquisitionPromptItem | null>(null);
   const { user } = useAuth();
   const pathname = usePathname();
 
@@ -84,6 +87,9 @@ export function CollectionButton({
       if (response.ok && result.success) {
         setCount((prev) => prev + 1);
         setShowModal(false);
+        if (result.userJersey && shouldAskAcquisition(result.userJersey)) {
+          setAskAcquisition(result.userJersey);
+        }
         handleNewAchievements(result, tRoot);
 
         const isFirst = result.isFirst === true;
@@ -182,6 +188,13 @@ export function CollectionButton({
         onSubmit={handleAddToCollection}
         isLoading={isLoading}
         jersey={jersey}
+      />
+
+      <AcquisitionPromptDialog
+        key={askAcquisition?.id ?? "none"}
+        item={askAcquisition}
+        jerseyName={jersey.name}
+        onClose={() => setAskAcquisition(null)}
       />
 
       <AuthGateModal

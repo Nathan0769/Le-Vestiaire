@@ -458,6 +458,8 @@
         "purchaseSource": "Bought from",
         "purchaseSourcePlaceholder": "Choose",
         "purchaseSourceNone": "Don't say",
+        "purchaseSourceDetail": "Where exactly?",
+        "purchaseSourceDetailPlaceholder": "E.g. a market, an online shop",
         "purchaseSources": {
           "OFFICIAL_STORE": "Official store (club or brand)",
           "SPORTS_RETAILER": "Sports shop or website",
@@ -467,6 +469,8 @@
           "EBAY": "eBay",
           "LEBONCOIN": "Leboncoin",
           "VINTAGE_SHOP": "Other vintage shop",
+          "TRADE": "Trade",
+          "MATCH_WORN_SHIRT": "MatchWornShirt",
           "OTHER": "Other"
         }
       },
@@ -556,6 +560,24 @@
         "download": "Download",
         "shareNative": "Share",
         "shareUnavailable": "Native share only on mobile"
+      }
+    },
+    "acquisitionPrompt": {
+      "added": "Added to your collection",
+      "title": "How did you get it?",
+      "hint": "It helps work out this jersey's value for the whole community.",
+      "hintWorn": "Keeps a record of where your match-worn jersey came from.",
+      "price": "Price paid",
+      "save": "Save",
+      "later": "Later",
+      "close": "Close",
+      "saved": "Thanks, noted",
+      "error": "Couldn't save, try again later",
+      "choices": {
+        "OFFICIAL_STORE": "Official store",
+        "SPORTS_RETAILER": "Sports shop",
+        "GIFT": "Gift",
+        "MYSTERY_BOX": "Mystery box"
       }
     }
   },

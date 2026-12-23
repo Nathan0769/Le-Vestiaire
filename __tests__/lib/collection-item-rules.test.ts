@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import {
   PURCHASE_SOURCES,
+  PURCHASE_SOURCES_LEGACY,
+  normalizePurchaseSourceDetail,
   collectionItemFieldError,
   normalizePatchInputs,
   COLLECTION_ITEM_LIMITS,
@@ -81,8 +83,24 @@ describe("normalizePatchInputs", () => {
 
 // Phase 2 de la cote (2026-11-22) : lieu d'achat, source « achats des membres ».
 describe("lieu d'achat", () => {
-  it("liste les 9 lieux proposés", () => {
+  it("liste les 11 lieux proposés", () => {
     expect(PURCHASE_SOURCES).toEqual([
+      "OFFICIAL_STORE",
+      "SPORTS_RETAILER",
+      "CFS",
+      "LE_PARC",
+      "VINTED",
+      "EBAY",
+      "LEBONCOIN",
+      "VINTAGE_SHOP",
+      "TRADE",
+      "MATCH_WORN_SHIRT",
+      "OTHER",
+    ]);
+  });
+  // Apps iOS publiées avant le 2026-12-22 : elles afficheraient « TRADE » en brut.
+  it("garde la liste d'avant pour les apps publiées", () => {
+    expect(PURCHASE_SOURCES_LEGACY).toEqual([
       "OFFICIAL_STORE",
       "SPORTS_RETAILER",
       "CFS",
@@ -99,5 +117,32 @@ describe("lieu d'achat", () => {
     expect(collectionItemFieldError({ ...valid, purchaseSource: "VINTED" })).toBeNull();
     expect(collectionItemFieldError({ ...valid, purchaseSource: null })).toBeNull();
     expect(collectionItemFieldError(valid)).toBeNull();
+  });
+  it("accepte échange et MatchWornShirt", () => {
+    expect(collectionItemFieldError({ ...valid, purchaseSource: "TRADE" })).toBeNull();
+    expect(collectionItemFieldError({ ...valid, purchaseSource: "MATCH_WORN_SHIRT" })).toBeNull();
+  });
+  it("refuse une précision du lieu trop longue", () => {
+    const max = COLLECTION_ITEM_LIMITS.purchaseSourceDetailMax;
+    expect(collectionItemFieldError({ ...valid, purchaseSource: "OTHER", purchaseSourceDetail: "x".repeat(max) })).toBeNull();
+    expect(
+      collectionItemFieldError({ ...valid, purchaseSource: "OTHER", purchaseSourceDetail: "x".repeat(max + 1) })?.code
+    ).toBe("PURCHASE_SOURCE_DETAIL_TOO_LONG");
+  });
+});
+
+describe("normalizePurchaseSourceDetail", () => {
+  it("gardée et nettoyée pour Autre, vide = null", () => {
+    expect(normalizePurchaseSourceDetail("OTHER", "  unbonmaillot ")).toBe("unbonmaillot");
+    expect(normalizePurchaseSourceDetail("OTHER", " ")).toBeNull();
+  });
+  it("vidée pour un autre lieu ou sans lieu", () => {
+    expect(normalizePurchaseSourceDetail("VINTED", "x")).toBeNull();
+    expect(normalizePurchaseSourceDetail("", "x")).toBeNull();
+    expect(normalizePurchaseSourceDetail(null, "x")).toBeNull();
+  });
+  it("champ absent (app plus ancienne) : valeur enregistrée gardée", () => {
+    expect(normalizePurchaseSourceDetail(undefined, undefined)).toBeUndefined();
+    expect(normalizePurchaseSourceDetail("OTHER", undefined)).toBeUndefined();
   });
 });

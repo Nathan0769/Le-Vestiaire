@@ -6,6 +6,7 @@ import {
   JERSEY_VERSIONS,
   PURCHASE_CURRENCIES,
   PURCHASE_SOURCES,
+  PURCHASE_SOURCES_LEGACY,
 } from "@/lib/collection-item-rules";
 import { MAX_USER_JERSEY_PHOTOS, MAX_USER_JERSEY_PHOTOS_SUPPORTER } from "@/lib/user-jersey-photos";
 
@@ -23,7 +24,9 @@ export async function GET() {
         sizes: JERSEY_SIZES,
         conditions: JERSEY_CONDITIONS,
         currencies: PURCHASE_CURRENCIES,
-        purchaseSources: PURCHASE_SOURCES,
+        // Apps publiées avant le 2026-12-22 : liste d'avant (elles afficheraient « TRADE » en brut).
+        purchaseSources: PURCHASE_SOURCES_LEGACY,
+        purchaseSourcesAll: PURCHASE_SOURCES,
         limits: COLLECTION_ITEM_LIMITS,
         maxPhotos: { free: MAX_USER_JERSEY_PHOTOS, supporter: MAX_USER_JERSEY_PHOTOS_SUPPORTER },
       },

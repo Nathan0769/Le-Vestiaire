@@ -26,6 +26,7 @@ export async function GET() {
         purchaseCurrency: true,
         purchaseDate: true,
         purchaseSource: true,
+        purchaseSourceDetail: true,
         notes: true,
         isGift: true,
         isFromMysteryBox: true,

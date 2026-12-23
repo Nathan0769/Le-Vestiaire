@@ -463,6 +463,8 @@
         "purchaseSource": "Acheté chez",
         "purchaseSourcePlaceholder": "Choisir",
         "purchaseSourceNone": "Ne pas préciser",
+        "purchaseSourceDetail": "Précise où",
+        "purchaseSourceDetailPlaceholder": "Ex. un marché, une boutique en ligne",
         "purchaseSources": {
           "OFFICIAL_STORE": "Boutique officielle (club ou marque)",
           "SPORTS_RETAILER": "Magasin ou site de sport",
@@ -472,6 +474,8 @@
           "EBAY": "eBay",
           "LEBONCOIN": "Leboncoin",
           "VINTAGE_SHOP": "Autre boutique vintage",
+          "TRADE": "Échange",
+          "MATCH_WORN_SHIRT": "MatchWornShirt",
           "OTHER": "Autre"
         }
       },
@@ -561,6 +565,24 @@
         "download": "Télécharger",
         "shareNative": "Partager",
         "shareUnavailable": "Partage direct disponible sur mobile"
+      }
+    },
+    "acquisitionPrompt": {
+      "added": "Ajouté à ta collection",
+      "title": "Comment l'as-tu eu ?",
+      "hint": "Ça aide à calculer la cote de ce maillot pour toute la communauté.",
+      "hintWorn": "Pour garder une trace de la provenance de ton maillot porté.",
+      "price": "Prix payé",
+      "save": "Enregistrer",
+      "later": "Plus tard",
+      "close": "Fermer",
+      "saved": "Merci, c'est noté",
+      "error": "Impossible d'enregistrer, réessaie plus tard",
+      "choices": {
+        "OFFICIAL_STORE": "Boutique officielle",
+        "SPORTS_RETAILER": "Magasin de sport",
+        "GIFT": "Cadeau",
+        "MYSTERY_BOX": "Box mystère"
       }
     }
   },

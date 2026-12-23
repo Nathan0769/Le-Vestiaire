@@ -1,6 +1,7 @@
 import prisma from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import {
+  normalizePurchaseSourceDetail,
   collectionItemFieldError,
   normalizePatchInputs,
   type PatchInput,
@@ -103,6 +104,7 @@ export async function POST(
       purchaseCurrency,
       purchaseDate,
       purchaseSource,
+      purchaseSourceDetail,
       notes,
       isGift,
       isFromMysteryBox,
@@ -128,6 +130,7 @@ export async function POST(
       purchaseCurrency,
       purchaseDate,
       purchaseSource,
+      purchaseSourceDetail,
       notes,
       signedBy,
       matchDescription,
@@ -237,6 +240,7 @@ export async function POST(
           purchaseCurrency: resolvedCurrency,
           purchaseDate: purchaseDate ? new Date(purchaseDate) : null,
           purchaseSource: purchaseSource || null,
+          purchaseSourceDetail: normalizePurchaseSourceDetail(purchaseSource, purchaseSourceDetail) ?? null,
           notes: notes || null,
           isGift: isGift || false,
           isFromMysteryBox: isFromMysteryBox || false,

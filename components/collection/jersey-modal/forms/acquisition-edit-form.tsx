@@ -16,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { PURCHASE_SOURCES } from "@/lib/collection-item-rules";
+import { COLLECTION_ITEM_LIMITS, PURCHASE_SOURCES } from "@/lib/collection-item-rules";
 
 /** Valeur interne du choix « aucun lieu » (Radix Select n'accepte pas une valeur vide). */
 const NO_SOURCE = "__none";
@@ -41,6 +41,11 @@ export function AcquisitionEditForm({
     const pad = (n: number) => String(n).padStart(2, "0");
     return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
   });
+
+  // MatchWornShirt seulement pour un maillot porté (ou déjà choisi).
+  const sources = PURCHASE_SOURCES.filter(
+    (s) => s !== "MATCH_WORN_SHIRT" || formData.version === "MATCH_WORN" || formData.purchaseSource === s
+  );
 
   return (
     <div className="space-y-3">
@@ -107,7 +112,12 @@ export function AcquisitionEditForm({
         <Select
           value={formData.purchaseSource ?? NO_SOURCE}
           onValueChange={(v) =>
-            setFormData({ ...formData, purchaseSource: v === NO_SOURCE ? undefined : v })
+            setFormData({
+              ...formData,
+              purchaseSource: v === NO_SOURCE ? undefined : v,
+              // Précision gardée seulement pour « Autre » (le serveur la vide aussi).
+              purchaseSourceDetail: v === "OTHER" ? formData.purchaseSourceDetail : null,
+            })
           }
         >
           <SelectTrigger id="purchaseSource" className="cursor-pointer">
@@ -117,10 +127,10 @@ export function AcquisitionEditForm({
             <SelectItem value={NO_SOURCE} className="cursor-pointer text-muted-foreground">
               {t("purchaseSourceNone")}
             </SelectItem>
-            {PURCHASE_SOURCES.map((source, i) => (
+            {sources.map((source, i) => (
               <Fragment key={source}>
                 {/* Séparateurs : prix public | revente | autre */}
-                {(i === 2 || i === PURCHASE_SOURCES.length - 1) && <SelectSeparator />}
+                {(i === 2 || i === sources.length - 1) && <SelectSeparator />}
                 <SelectItem value={source} className="cursor-pointer">
                   {t(`purchaseSources.${source}`)}
                 </SelectItem>
@@ -128,6 +138,16 @@ export function AcquisitionEditForm({
             ))}
           </SelectContent>
         </Select>
+        {formData.purchaseSource === "OTHER" && (
+          <Input
+            id="purchaseSourceDetail"
+            aria-label={t("purchaseSourceDetail")}
+            placeholder={`${t("purchaseSourceDetail")} · ${t("purchaseSourceDetailPlaceholder")}`}
+            maxLength={COLLECTION_ITEM_LIMITS.purchaseSourceDetailMax}
+            value={formData.purchaseSourceDetail ?? ""}
+            onChange={(e) => setFormData({ ...formData, purchaseSourceDetail: e.target.value })}
+          />
+        )}
       </div>
 
       <div className="space-y-2 pt-1">

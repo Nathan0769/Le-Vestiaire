@@ -458,6 +458,8 @@
         "purchaseSource": "Gekauft bei",
         "purchaseSourcePlaceholder": "Auswählen",
         "purchaseSourceNone": "Keine Angabe",
+        "purchaseSourceDetail": "Wo genau?",
+        "purchaseSourceDetailPlaceholder": "Z. B. ein Markt, ein Onlineshop",
         "purchaseSources": {
           "OFFICIAL_STORE": "Offizieller Shop (Verein oder Marke)",
           "SPORTS_RETAILER": "Sportgeschäft oder -website",
@@ -467,6 +469,8 @@
           "EBAY": "eBay",
           "LEBONCOIN": "Leboncoin",
           "VINTAGE_SHOP": "Anderer Vintage-Shop",
+          "TRADE": "Tausch",
+          "MATCH_WORN_SHIRT": "MatchWornShirt",
           "OTHER": "Sonstiges"
         }
       },
@@ -556,6 +560,24 @@
         "download": "Herunterladen",
         "shareNative": "Teilen",
         "shareUnavailable": "Direktes Teilen nur auf Mobilgeräten"
+      }
+    },
+    "acquisitionPrompt": {
+      "added": "Zu deiner Sammlung hinzugefügt",
+      "title": "Wie hast du es bekommen?",
+      "hint": "Das hilft, den Wert dieses Trikots für die ganze Community zu berechnen.",
+      "hintWorn": "So bleibt festgehalten, woher dein Matchworn-Trikot stammt.",
+      "price": "Bezahlter Preis",
+      "save": "Speichern",
+      "later": "Später",
+      "close": "Schließen",
+      "saved": "Danke, notiert",
+      "error": "Speichern nicht möglich, versuch es später noch einmal",
+      "choices": {
+        "OFFICIAL_STORE": "Offizieller Shop",
+        "SPORTS_RETAILER": "Sportgeschäft",
+        "GIFT": "Geschenk",
+        "MYSTERY_BOX": "Mystery Box"
       }
     }
   },
