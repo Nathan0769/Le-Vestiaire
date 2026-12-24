@@ -3328,7 +3328,7 @@
       },
       "goals": {
         "champions_big5": {
-          "title": "Kampioenen van de top 5",
+          "title": "Kampioenen van de 5 grote competities",
           "description": "Een shirt van elke kampioen van de vijf grote competities sinds 2000-01",
           "howTo": "Volg het doel 'Kampioenen van de top 5' en vul alle vakjes."
         },
@@ -3847,7 +3847,7 @@
           "text": "Kies wat je wilt voltooien: elk shirt dat je toevoegt brengt de balk verder.",
           "items": {
             "champions": {
-              "title": "Kampioenen van de top 5",
+              "title": "Kampioenen van de 5 grote competities",
               "text": "Een shirt van elke kampioen van de vijf grote competities sinds 2000-01."
             },
             "world": {
@@ -4243,7 +4243,7 @@
   },
   "Goals": {
     "titles": {
-      "CHAMPIONS_BIG5": "Kampioenen van de top 5",
+      "CHAMPIONS_BIG5": "Kampioenen van de 5 grote competities",
       "FIFA_NATIONS": "FIFA-wereldreis",
       "CLUB_SINCE_2000": "{club} sinds 2000"
     },

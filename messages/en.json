@@ -3328,7 +3328,7 @@
       },
       "goals": {
         "champions_big5": {
-          "title": "Big Five champions",
+          "title": "Champions of the Big 5 leagues",
           "description": "A shirt from every Big Five league champion since 2000-01",
           "howTo": "Follow the \"Big Five champions\" goal and fill every slot."
         },
@@ -3847,7 +3847,7 @@
           "text": "Pick what you want to complete: every jersey you add moves the bar.",
           "items": {
             "champions": {
-              "title": "Big Five champions",
+              "title": "Champions of the Big 5 leagues",
               "text": "A shirt from every champion of Europe's five big leagues since 2000-01."
             },
             "world": {
@@ -4243,7 +4243,7 @@
   },
   "Goals": {
     "titles": {
-      "CHAMPIONS_BIG5": "Big Five champions",
+      "CHAMPIONS_BIG5": "Champions of the Big 5 leagues",
       "FIFA_NATIONS": "FIFA world tour",
       "CLUB_SINCE_2000": "{club} since 2000"
     },

@@ -3333,7 +3333,7 @@
       },
       "goals": {
         "champions_big5": {
-          "title": "Champions des 5 grands",
+          "title": "Champions des 5 grands championnats",
           "description": "Un maillot de chaque champion des 5 grands championnats depuis 2000-01",
           "howTo": "Suis l'objectif « Champions des 5 grands » et remplis toutes ses cases."
         },
@@ -3852,7 +3852,7 @@
           "text": "Choisis ce que tu veux compléter : chaque maillot ajouté fait avancer la barre.",
           "items": {
             "champions": {
-              "title": "Champions des 5 grands",
+              "title": "Champions des 5 grands championnats",
               "text": "Un maillot de chaque champion des cinq grands championnats depuis 2000-01."
             },
             "world": {
@@ -4248,7 +4248,7 @@
   },
   "Goals": {
     "titles": {
-      "CHAMPIONS_BIG5": "Champions des 5 grands",
+      "CHAMPIONS_BIG5": "Champions des 5 grands championnats",
       "FIFA_NATIONS": "Tour du monde FIFA",
       "CLUB_SINCE_2000": "{club} depuis 2000"
     },

@@ -3328,7 +3328,7 @@
       },
       "goals": {
         "champions_big5": {
-          "title": "Meister der Top-5-Ligen",
+          "title": "Meister der fünf großen Ligen",
           "description": "Ein Trikot jedes Meisters der fünf großen Ligen seit 2000-01",
           "howTo": "Folge dem Ziel „Meister der Top-5-Ligen“ und fülle alle Felder."
         },
@@ -3870,7 +3870,7 @@
           "text": "Wähle, was du vervollständigen willst: Jedes neue Trikot bringt dich weiter.",
           "items": {
             "champions": {
-              "title": "Meister der Top-5-Ligen",
+              "title": "Meister der fünf großen Ligen",
               "text": "Ein Trikot jedes Meisters der fünf großen Ligen seit 2000-01."
             },
             "world": {
@@ -4266,7 +4266,7 @@
   },
   "Goals": {
     "titles": {
-      "CHAMPIONS_BIG5": "Meister der Top-5-Ligen",
+      "CHAMPIONS_BIG5": "Meister der fünf großen Ligen",
       "FIFA_NATIONS": "FIFA-Weltreise",
       "CLUB_SINCE_2000": "{club} seit 2000"
     },
