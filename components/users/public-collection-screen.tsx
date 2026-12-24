@@ -15,7 +15,7 @@ import { pickTopAchievements } from "@/lib/achievements/top-achievements";
 import { BackButton } from "@/components/ui/back-button";
 import { Package, Heart, EyeOff } from "lucide-react";
 import prisma from "@/lib/prisma";
-import { canViewPrivateContent } from "@/lib/follow";
+import { canViewPrivateContent, isBlocked } from "@/lib/follow";
 import { PrivateProfileScreen } from "@/components/users/private-profile-screen";
 import {
   getR2PresignedUrl,
@@ -69,6 +69,9 @@ export async function PublicCollectionScreen({
   if (currentUser && targetUser.id === currentUser.id) {
     redirect("/collection");
   }
+
+  // Blocage dans un sens ou dans l'autre : même règle que les objectifs (les routes de l'app répondent 403 ACCESS_BLOCKED).
+  if (currentUser && (await isBlocked(currentUser.id, targetUser.id))) notFound();
 
   if (!(await canViewPrivateContent(currentUser?.id, targetUser))) {
     return (

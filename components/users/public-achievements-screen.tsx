@@ -3,7 +3,7 @@ import { getCurrentUser } from "@/lib/get-current-user";
 import { getTranslations } from "next-intl/server";
 import { Award } from "lucide-react";
 import prisma from "@/lib/prisma";
-import { canViewPrivateContent } from "@/lib/follow";
+import { canViewPrivateContent, isBlocked } from "@/lib/follow";
 import { PrivateProfileScreen } from "@/components/users/private-profile-screen";
 import {
   ACHIEVEMENTS,
@@ -49,6 +49,9 @@ export async function PublicAchievementsScreen({
   if (currentUser && targetUser.id === currentUser.id) {
     redirect("/achievements");
   }
+
+  // Blocage dans un sens ou dans l'autre : même règle que les objectifs (les routes de l'app répondent 403 ACCESS_BLOCKED).
+  if (currentUser && (await isBlocked(currentUser.id, targetUser.id))) notFound();
 
   if (!(await canViewPrivateContent(currentUser?.id, targetUser))) {
     return (

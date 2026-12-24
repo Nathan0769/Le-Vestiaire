@@ -14,7 +14,7 @@ import { isSupporter } from "@/lib/subscription";
 import { cn } from "@/lib/utils";
 import { Gift, Heart, EyeOff } from "lucide-react";
 import prisma from "@/lib/prisma";
-import { canViewPrivateContent } from "@/lib/follow";
+import { canViewPrivateContent, isBlocked } from "@/lib/follow";
 import { PrivateProfileScreen } from "@/components/users/private-profile-screen";
 import { getR2PresignedUrl, AVATARS_BUCKET } from "@/lib/r2-storage";
 import { getTranslations } from "next-intl/server";
@@ -58,6 +58,9 @@ export async function PublicWishlistScreen({
   if (currentUser && targetUser.id === currentUser.id) {
     redirect("/wishlist");
   }
+
+  // Blocage dans un sens ou dans l'autre : même règle que les objectifs (les routes de l'app répondent 403 ACCESS_BLOCKED).
+  if (currentUser && (await isBlocked(currentUser.id, targetUser.id))) notFound();
 
   if (!(await canViewPrivateContent(currentUser?.id, targetUser))) {
     return (
