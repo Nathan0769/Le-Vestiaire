@@ -2,7 +2,7 @@ import prisma from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/get-current-user";
 import { standardRateLimit, getRateLimitIdentifier, checkRateLimit } from "@/lib/rate-limit";
-import { collectionItemFieldError } from "@/lib/collection-item-rules";
+import { acquisitionFieldError } from "@/lib/collection-item-rules";
 import { acquisitionWrite } from "@/lib/acquisition-choices";
 import { currencyForCountry } from "@/lib/currency";
 
@@ -33,6 +33,18 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (!body || typeof body !== "object") {
       return NextResponse.json({ error: "Requête invalide" }, { status: 400 });
     }
+    // Propriétaire d'abord : une erreur de validation ne doit rien dire du maillot d'un autre.
+    const existing = await prisma.userJersey.findUnique({
+      where: { id },
+      select: { userId: true, purchasePrice: true },
+    });
+    if (!existing || existing.userId !== user.id) {
+      return NextResponse.json(
+        { error: "Maillot introuvable dans votre collection", code: "COLLECTION_ITEM_NOT_FOUND" },
+        { status: 404 }
+      );
+    }
+
     const { choice, purchasePrice, purchaseCurrency, purchaseSourceDetail } = body as Record<string, unknown>;
 
     const price =
@@ -44,26 +56,11 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       return NextResponse.json({ error: "Lieu d'achat invalide", code: "PURCHASE_SOURCE_INVALID" }, { status: 400 });
     }
 
-    // Même validation que l'ajout et l'édition (prix, devise, longueur de la précision).
-    const fieldError = collectionItemFieldError({
-      condition: "MINT",
-      purchasePrice: price,
-      purchaseCurrency,
-      purchaseSourceDetail,
-    });
+    // Seuls les champs écrits ici sont validés : la taille et l'état ne sont pas
+    // envoyés (les exiger refusait toutes les réponses, 23/12/2026).
+    const fieldError = acquisitionFieldError({ purchasePrice: price, purchaseCurrency, purchaseSourceDetail });
     if (fieldError) {
       return NextResponse.json({ ...fieldError }, { status: 400 });
-    }
-
-    const existing = await prisma.userJersey.findUnique({
-      where: { id },
-      select: { userId: true, purchasePrice: true },
-    });
-    if (!existing || existing.userId !== user.id) {
-      return NextResponse.json(
-        { error: "Maillot introuvable dans votre collection", code: "COLLECTION_ITEM_NOT_FOUND" },
-        { status: 404 }
-      );
     }
 
     // Devise : celle envoyée, sinon préférence du membre, sinon pays de l'IP.

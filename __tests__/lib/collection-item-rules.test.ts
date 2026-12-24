@@ -4,6 +4,7 @@ import {
   PURCHASE_SOURCES_LEGACY,
   normalizePurchaseSourceDetail,
   collectionItemFieldError,
+  acquisitionFieldError,
   normalizePatchInputs,
   COLLECTION_ITEM_LIMITS,
 } from "@/lib/collection-item-rules";
@@ -144,5 +145,20 @@ describe("normalizePurchaseSourceDetail", () => {
   it("champ absent (app plus ancienne) : valeur enregistrée gardée", () => {
     expect(normalizePurchaseSourceDetail(undefined, undefined)).toBeUndefined();
     expect(normalizePurchaseSourceDetail("OTHER", undefined)).toBeUndefined();
+  });
+});
+
+// « Comment l'as-tu eu ? » n'écrit que la provenance : ni taille ni état à valider.
+describe("acquisitionFieldError", () => {
+  it("accepte une réponse sans taille ni état", () => {
+    expect(acquisitionFieldError({ purchasePrice: 35, purchaseCurrency: "EUR", purchaseSourceDetail: "Marché" })).toBeNull();
+  });
+
+  it("refuse un prix négatif, une devise inconnue et une précision trop longue", () => {
+    expect(acquisitionFieldError({ purchasePrice: -1 })?.code).toBe("PURCHASE_PRICE_INVALID");
+    expect(acquisitionFieldError({ purchaseCurrency: "XYZ" })?.code).toBe("PURCHASE_CURRENCY_INVALID");
+    expect(
+      acquisitionFieldError({ purchaseSourceDetail: "x".repeat(COLLECTION_ITEM_LIMITS.purchaseSourceDetailMax + 1) })?.code
+    ).toBe("PURCHASE_SOURCE_DETAIL_TOO_LONG");
   });
 });

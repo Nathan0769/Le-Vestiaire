@@ -154,6 +154,26 @@ export function collectionItemFieldError(f: CollectionItemFields): CollectionIte
     }
   }
 
+  if (
+    f.purchaseSource !== null &&
+    f.purchaseSource !== undefined &&
+    f.purchaseSource !== "" &&
+    !(PURCHASE_SOURCES as readonly unknown[]).includes(f.purchaseSource)
+  ) {
+    return { error: "Lieu d'achat invalide", code: "PURCHASE_SOURCE_INVALID" };
+  }
+
+  return acquisitionFieldError(f);
+}
+
+/**
+ * Champs de la provenance seuls (prix, devise, précision), pour la réponse à
+ * « Comment l'as-tu eu ? » : elle n'écrit ni taille ni état, qui ne sont donc pas
+ * exigés. Le lieu est validé à part (`acquisitionWrite`).
+ */
+export function acquisitionFieldError(
+  f: Pick<CollectionItemFields, "purchasePrice" | "purchaseCurrency" | "purchaseSourceDetail">
+): CollectionItemFieldError | null {
   if (f.purchasePrice !== null && f.purchasePrice !== undefined) {
     const price = parseFloat(String(f.purchasePrice));
     if (isNaN(price) || price < 0) {
@@ -163,15 +183,6 @@ export function collectionItemFieldError(f: CollectionItemFields): CollectionIte
 
   if (f.purchaseCurrency !== null && f.purchaseCurrency !== undefined && !isSupportedCurrency(f.purchaseCurrency)) {
     return { error: CURRENCY_ERROR_MESSAGES.PURCHASE_CURRENCY_INVALID, code: "PURCHASE_CURRENCY_INVALID" };
-  }
-
-  if (
-    f.purchaseSource !== null &&
-    f.purchaseSource !== undefined &&
-    f.purchaseSource !== "" &&
-    !(PURCHASE_SOURCES as readonly unknown[]).includes(f.purchaseSource)
-  ) {
-    return { error: "Lieu d'achat invalide", code: "PURCHASE_SOURCE_INVALID" };
   }
 
   if (tooLong(f.purchaseSourceDetail, L.purchaseSourceDetailMax)) {

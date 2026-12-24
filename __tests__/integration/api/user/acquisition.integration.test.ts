@@ -15,12 +15,12 @@ const req = (body: object) =>
     headers: { "Content-Type": "application/json" },
   });
 
-async function setup() {
+async function setup(size: "M" | null = "M") {
   const { getCurrentUser } = await import("@/lib/get-current-user");
   const user = await createTestUser();
   const { jersey } = await createTestSetup();
   const item = await prismaTest.userJersey.create({
-    data: { userId: user.id, jerseyId: jersey.id, condition: "MINT", notes: "garder", size: "M" },
+    data: { userId: user.id, jerseyId: jersey.id, condition: "MINT", notes: "garder", size },
   });
   vi.mocked(getCurrentUser).mockResolvedValue({ id: user.id } as never);
   return { user, item, getCurrentUser };
@@ -41,6 +41,15 @@ describe("PATCH /api/user-jerseys/[id]/acquisition", () => {
     expect(Number(saved.purchasePrice)).toBe(35);
     expect(saved.notes).toBe("garder");
     expect(saved.size).toBe("M");
+  });
+
+  it("maillot sans taille enregistrée : la réponse passe quand même", async () => {
+    const { item } = await setup(null);
+    const res = await PATCH(req({ choice: "VINTED", purchasePrice: 20, purchaseCurrency: "EUR" }), params(item.id));
+    expect(res.status).toBe(200);
+    const saved = await prismaTest.userJersey.findUniqueOrThrow({ where: { id: item.id } });
+    expect(saved.purchaseSource).toBe("VINTED");
+    expect(saved.size).toBeNull();
   });
 
   it("cadeau : coche la case, sans lieu", async () => {
@@ -71,6 +80,8 @@ describe("PATCH /api/user-jerseys/[id]/acquisition", () => {
     const other = await createTestUser();
     vi.mocked(getCurrentUser).mockResolvedValue({ id: other.id } as never);
     expect((await PATCH(req({ choice: "VINTED" }), params(item.id))).status).toBe(404);
+    // Propriétaire vérifié avant la validation : rien n'est dit du maillot d'un autre.
+    expect((await PATCH(req({ choice: "VINTED", purchasePrice: -5 }), params(item.id))).status).toBe(404);
   });
 
   it("refuse sans session", async () => {
