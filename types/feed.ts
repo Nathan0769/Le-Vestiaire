@@ -37,7 +37,10 @@ export interface JerseyAddPayload {
       primaryColor: string;
     };
   };
+  /** Première photo perso, gardée pour les apps iOS déjà installées. */
   customPhotoUrl: string | null;
+  /** Toutes les photos perso, dans l'ordre de la collection. */
+  photoUrls: string[];
   condition: Condition;
   size: Size | null;
   version: JerseyVersion;

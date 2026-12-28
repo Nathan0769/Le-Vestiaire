@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ComponentType } from "react";
 import Image from "next/image";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
@@ -20,8 +20,16 @@ const UserCollectionJerseyModal = dynamic(
 );
 import { isLightColor } from "@/lib/color-contrast";
 
+export interface JerseyPhotosProps {
+  photos: string[];
+  title: string;
+  onOpen: () => void;
+}
+
 interface Props {
   payload: JerseyAddPayload;
+  /** Carrousel des photos, fourni par le feed seulement. Sans lui : la première photo. */
+  PhotoCarousel?: ComponentType<JerseyPhotosProps>;
 }
 
 const CONDITION_DOT: Record<string, string> = {
@@ -32,12 +40,14 @@ const CONDITION_DOT: Record<string, string> = {
   POOR: "bg-red-500",
 };
 
-export function PostCardJersey({ payload }: Props) {
+export function PostCardJersey({ payload, PhotoCarousel }: Props) {
   const t = useTranslations("Feed.post");
   const locale = useLocale();
   const tType = useTranslations("JerseyType");
   const [modalOpen, setModalOpen] = useState(false);
   const displayImage = payload.customPhotoUrl ?? payload.jersey.imageUrl;
+  // Même ordre que le détail : photos perso, puis photo officielle.
+  const photos = [...(payload.photoUrls ?? []), payload.jersey.imageUrl];
   const conditionDot = CONDITION_DOT[payload.condition] ?? "bg-muted-foreground";
   const conditionLabel = t(`conditions.${payload.condition}` as never);
   const typeLabel = tType(payload.jersey.type as never);
@@ -60,31 +70,37 @@ export function PostCardJersey({ payload }: Props) {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setModalOpen(true)}
-        className="block w-full text-left cursor-pointer group"
-      >
-        <div className="relative bg-muted/40 aspect-square w-full overflow-hidden">
-          <Image
-            src={displayImage}
-            alt={title}
-            fill
-            unoptimized
-            className="object-contain p-3 transition-transform group-hover:scale-105"
-            sizes="(max-width: 768px) 100vw, 512px"
-          />
-          {payload.clubRank && payload.clubRank % 10 === 0 && (
-            <div className="absolute top-3 left-3 bg-black/80 text-white text-xs font-medium rounded-full px-3 py-1.5">
-              {payload.clubRank}
-              <sup>e</sup> · {payload.jersey.club.shortName}
+      <div className="relative">
+        {PhotoCarousel && photos.length > 1 ? (
+          <PhotoCarousel photos={photos} title={title} onOpen={() => setModalOpen(true)} />
+        ) : (
+          <button
+            type="button"
+            onClick={() => setModalOpen(true)}
+            className="block w-full text-left cursor-pointer group"
+          >
+            <div className="relative bg-muted/40 aspect-square w-full overflow-hidden">
+              <Image
+                src={displayImage}
+                alt={title}
+                fill
+                unoptimized
+                className="object-contain p-3 transition-transform group-hover:scale-105"
+                sizes="(max-width: 768px) 100vw, 512px"
+              />
             </div>
-          )}
-          <div className="absolute top-3 right-3 bg-primary text-primary-foreground text-xs font-semibold rounded-full px-3 py-1.5">
-            {versionLabel}
+          </button>
+        )}
+        {payload.clubRank && payload.clubRank % 10 === 0 && (
+          <div className="pointer-events-none absolute top-3 left-3 bg-black/80 text-white text-xs font-medium rounded-full px-3 py-1.5">
+            {payload.clubRank}
+            <sup>e</sup> · {payload.jersey.club.shortName}
           </div>
+        )}
+        <div className="pointer-events-none absolute top-3 right-3 bg-primary text-primary-foreground text-xs font-semibold rounded-full px-3 py-1.5">
+          {versionLabel}
         </div>
-      </button>
+      </div>
 
       <div className="px-3 pt-3 pb-2 space-y-2">
         <button

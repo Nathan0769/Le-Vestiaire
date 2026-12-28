@@ -8,6 +8,7 @@ import {
 } from "@/lib/r2-storage";
 import { getFollowingIds } from "@/lib/follow";
 import { isSupporter } from "@/lib/subscription";
+import { feedJerseyPhotos } from "@/lib/feed/jersey-photos";
 import { computeClubRanks } from "@/lib/feed/club-rank";
 import { computeCapMosaics } from "@/lib/feed/cap-mosaic";
 import { getAchievementTextResolver } from "@/lib/achievements/resolve-text";
@@ -204,13 +205,9 @@ export async function enrichPostsForFeed(
       if (post.type === "JERSEY_ADD" && post.referenceId) {
         const uj = jerseyMap.get(post.referenceId);
         if (uj) {
-          const customPhotoUrl = uj.userPhotoUrls[0]
-            ? await getR2PresignedUrl(
-                USER_JERSEY_PHOTOS_BUCKET,
-                uj.userPhotoUrls[0],
-                60 * 60
-              )
-            : null;
+          const photos = await feedJerseyPhotos(uj.userPhotoUrls, (path) =>
+            getR2PresignedUrl(USER_JERSEY_PHOTOS_BUCKET, path, 60 * 60)
+          );
           payload = {
             userJerseyId: uj.id,
             jersey: {
@@ -223,7 +220,7 @@ export async function enrichPostsForFeed(
               mainColor: uj.jersey.mainColor,
               club: uj.jersey.club,
             },
-            customPhotoUrl,
+            ...photos,
             condition: uj.condition,
             size: uj.size ?? null,
             version: uj.version,

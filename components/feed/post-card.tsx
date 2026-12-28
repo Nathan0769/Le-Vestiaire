@@ -17,6 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { PostCardJersey } from "@/components/feed/post-card-jersey";
+import { PostPhotoCarousel } from "@/components/feed/post-photo-carousel";
 import { PostCardAchievement } from "@/components/feed/post-card-achievement";
 import { PostCardCap } from "@/components/feed/post-card-cap";
 import { PostActions } from "@/components/feed/post-actions";
@@ -145,7 +146,10 @@ export function PostCard({ post, defaultCommentsOpen = false }: PostCardProps) {
       </header>
 
       {post.type === "JERSEY_ADD" && post.payload && (
-        <PostCardJersey payload={post.payload as JerseyAddPayload} />
+        <PostCardJersey
+          payload={post.payload as JerseyAddPayload}
+          PhotoCarousel={PostPhotoCarousel}
+        />
       )}
       {post.type === "ACHIEVEMENT_UNLOCK" && post.payload && (
         <div className="px-4 pb-4">
