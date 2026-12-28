@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localizedUrl, pageAlternates } from "@/lib/site-url";
 import { getCurrentUser } from "@/lib/get-current-user";
 import { HeroSection } from "@/components/home/hero-section";
 import { RecapEntry } from "@/components/recap/recap-entry";
@@ -88,7 +89,7 @@ export async function generateMetadata({
     openGraph: {
       title: titles[locale] || titles.fr,
       description: descriptions[locale] || descriptions.fr,
-      url: `https://le-vestiaire-foot.fr/${locale}`,
+      url: localizedUrl(locale, "/"),
       siteName: "Le Vestiaire Foot",
       images: [
         {
@@ -107,18 +108,7 @@ export async function generateMetadata({
       description: descriptions[locale] || descriptions.fr,
       images: ["https://le-vestiaire-foot.fr/icon.png"],
     },
-    alternates: {
-      canonical: `https://le-vestiaire-foot.fr/${locale}`,
-      languages: {
-        fr: "https://le-vestiaire-foot.fr/fr",
-        en: "https://le-vestiaire-foot.fr/en",
-        es: "https://le-vestiaire-foot.fr/es",
-        de: "https://le-vestiaire-foot.fr/de",
-        pt: "https://le-vestiaire-foot.fr/pt",
-        nl: "https://le-vestiaire-foot.fr/nl",
-        it: "https://le-vestiaire-foot.fr/it",
-      },
-    },
+    alternates: pageAlternates(locale, "/"),
   };
 }
 
@@ -821,7 +811,7 @@ export default async function HomePage({
     await Promise.all([getHomeData(user?.id), getCfsPromos(), getFavoriteClubId(user?.id)]);
 
   const content = schemaContent[locale] ?? schemaContent.fr;
-  const pageUrl = `https://le-vestiaire-foot.fr/${locale}`;
+  const pageUrl = localizedUrl(locale, "/");
 
   const webAppSchema = {
     "@context": "https://schema.org",

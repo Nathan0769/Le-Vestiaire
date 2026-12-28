@@ -1,4 +1,5 @@
 import { notFound, permanentRedirect } from "next/navigation";
+import { languageAlternates, localizedPath, localizedUrl } from "@/lib/site-url";
 import { cache } from "react";
 import { isSlug } from "@/lib/slug-generator";
 import type {
@@ -124,16 +125,6 @@ const OG_LOCALES: Record<string, string> = {
   it: "it_IT",
 };
 
-const SUPPORTED_LOCALES = ["fr", "en", "es", "de", "pt", "nl", "it"];
-
-function buildJerseyLanguageAlternates(slugOrId: string, leagueId: string, clubId: string) {
-  const base = `https://le-vestiaire-foot.fr`;
-  const path = `/jerseys/${leagueId}/clubs/${clubId}/jerseys/${slugOrId}`;
-  return SUPPORTED_LOCALES.reduce<Record<string, string>>((acc, l) => {
-    acc[l] = l === "fr" ? `${base}${path}` : `${base}/${l}${path}`;
-    return acc;
-  }, {});
-}
 
 export async function generateMetadata({
   params,
@@ -231,10 +222,7 @@ export async function generateMetadata({
 
     const slugOrId = jersey.slug || id;
     const canonicalPath = `/jerseys/${leagueId}/clubs/${clubId}/jerseys/${slugOrId}`;
-    const canonicalUrl =
-      locale === "fr"
-        ? `https://le-vestiaire-foot.fr${canonicalPath}`
-        : `https://le-vestiaire-foot.fr/${locale}${canonicalPath}`;
+    const canonicalUrl = localizedUrl(locale, canonicalPath);
 
     const ogDescription = tMeta("ogDescription", {
       typeLower,
@@ -278,7 +266,7 @@ export async function generateMetadata({
 
       alternates: {
         canonical: canonicalUrl,
-        languages: buildJerseyLanguageAlternates(slugOrId, leagueId, clubId),
+        languages: languageAlternates(canonicalPath),
       },
 
       robots: {
@@ -318,7 +306,10 @@ export default async function JerseyPage({ params }: JerseyPageProps) {
     id !== canonicalIdPart
   ) {
     permanentRedirect(
-      `/jerseys/${jersey.club.league.id}/clubs/${jersey.club.id}/jerseys/${canonicalIdPart}`
+      localizedPath(
+        locale,
+        `/jerseys/${jersey.club.league.id}/clubs/${jersey.club.id}/jerseys/${canonicalIdPart}`
+      )
     );
   }
 

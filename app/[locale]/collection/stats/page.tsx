@@ -1,4 +1,5 @@
 import { getCurrentUser } from "@/lib/get-current-user";
+import { pageAlternates } from "@/lib/site-url";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -7,7 +8,7 @@ import { BarChart3 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title:
     "Statistiques de Collection | Le Vestiaire - Analysez votre Collection de Maillots",
   description:
@@ -20,6 +21,15 @@ export const metadata: Metadata = {
     "tendances maillots",
   ],
 };
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  return { ...baseMetadata, alternates: pageAlternates(locale, "/collection/stats") };
+}
 
 export const revalidate = 3600;
 

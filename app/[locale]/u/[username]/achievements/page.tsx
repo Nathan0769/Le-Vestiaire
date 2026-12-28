@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localizedPath, localizedUrl } from "@/lib/site-url";
 import { notFound, redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { PublicAchievementsScreen } from "@/components/users/public-achievements-screen";
@@ -10,7 +11,7 @@ interface PageProps {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { username: raw } = await params;
+  const { locale, username: raw } = await params;
   const username = raw.toLowerCase();
 
   const user = await prisma.user.findUnique({
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     : user.name ?? user.username;
   const title = `Achievements de @${user.username} sur Le Vestiaire`;
   const description = `Découvrez les achievements de ${displayName} sur Le Vestiaire.`;
-  const url = `https://levestiaire.app/u/${user.username}/achievements`;
+  const url = localizedUrl(locale, `/u/${user.username}/achievements`);
 
   return {
     title,
@@ -63,13 +64,13 @@ export default async function PublicAchievementsPage({ params }: PageProps) {
   if (!user) notFound();
 
   if (user.leaderboardAnonymous) {
-    redirect(`/${locale}/users/${user.id}/achievements`);
+    redirect(localizedPath(locale, `/users/${user.id}/achievements`));
   }
 
   return (
     <PublicAchievementsScreen
       userId={user.id}
-      basePath={`/${locale}/u/${username}`}
+      basePath={localizedPath(locale, `/u/${username}`)}
     />
   );
 }

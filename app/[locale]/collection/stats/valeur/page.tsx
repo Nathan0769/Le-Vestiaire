@@ -1,4 +1,5 @@
 import { getCurrentUser } from "@/lib/get-current-user";
+import { pageAlternates } from "@/lib/site-url";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -10,9 +11,17 @@ import { MarketValueDashboard } from "@/components/collection/stats/market-value
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations("MarketValue");
-  return { title: `${t("title")} | Le Vestiaire` };
+  return {
+    title: `${t("title")} | Le Vestiaire`,
+    alternates: pageAlternates(locale, "/collection/stats/valeur"),
+  };
 }
 
 export default async function CollectionValuePage() {

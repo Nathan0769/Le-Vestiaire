@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { languageAlternates, localizedUrl } from "@/lib/site-url";
 import Link from "next/link";
 import { BrandGuideComponent } from "@/components/authentification/brand-guide";
 import { ScanPlaceholder } from "@/components/authentification/scan-placeholder";
@@ -16,16 +17,6 @@ import {
 import { getTranslations, getLocale } from "next-intl/server";
 import type { Metadata } from "next";
 
-const SUPPORTED_LOCALES = ["fr", "en", "es", "de", "pt", "nl", "it"];
-
-function buildBrandLanguageAlternates(brand: string) {
-  const base = `https://le-vestiaire-foot.fr`;
-  const path = `/authentification/${brand}`;
-  return SUPPORTED_LOCALES.reduce<Record<string, string>>((acc, l) => {
-    acc[l] = l === "fr" ? `${base}${path}` : `${base}/${l}${path}`;
-    return acc;
-  }, {});
-}
 
 interface BrandPageProps {
   params: Promise<{
@@ -54,10 +45,7 @@ export async function generateMetadata({
     : t("titleTemplate", { brand: brandInfo.name });
 
   const canonicalPath = `/authentification/${brand}`;
-  const canonicalUrl =
-    locale === "fr"
-      ? `https://le-vestiaire-foot.fr${canonicalPath}`
-      : `https://le-vestiaire-foot.fr/${locale}${canonicalPath}`;
+  const canonicalUrl = localizedUrl(locale, canonicalPath);
 
   return {
     title,
@@ -87,7 +75,7 @@ export async function generateMetadata({
 
     alternates: {
       canonical: canonicalUrl,
-      languages: buildBrandLanguageAlternates(brand),
+      languages: languageAlternates(canonicalPath),
     },
   };
 }

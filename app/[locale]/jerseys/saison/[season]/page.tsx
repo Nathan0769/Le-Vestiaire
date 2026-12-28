@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { languageAlternates, localizedUrl } from "@/lib/site-url";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -11,18 +12,8 @@ import { SeasonHubView } from "@/components/jerseys/season/season-hub-view";
 // arrière du 2026-11-04, spec docs/specs/2026-10-27-cache-catalogue-neon.md).
 export const dynamic = "force-dynamic";
 
-const SUPPORTED_LOCALES = ["fr", "en", "es", "de", "pt", "nl", "it"];
-
 const SEASON_URL_PATTERN = /^\d{4}(-\d{4})?$/;
 
-function buildSeasonLanguageAlternates(season: string) {
-  const base = `https://le-vestiaire-foot.fr`;
-  const path = `/jerseys/saison/${season}`;
-  return SUPPORTED_LOCALES.reduce<Record<string, string>>((acc, l) => {
-    acc[l] = l === "fr" ? `${base}${path}` : `${base}/${l}${path}`;
-    return acc;
-  }, {});
-}
 
 type Props = {
   params: Promise<{
@@ -138,10 +129,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 
   const canonicalPath = `/jerseys/saison/${season}`;
-  const canonicalUrl =
-    locale === "fr"
-      ? `https://le-vestiaire-foot.fr${canonicalPath}`
-      : `https://le-vestiaire-foot.fr/${locale}${canonicalPath}`;
+  const canonicalUrl = localizedUrl(locale, canonicalPath);
 
   return {
     title,
@@ -160,7 +148,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     alternates: {
       canonical: canonicalUrl,
-      languages: buildSeasonLanguageAlternates(season),
+      languages: languageAlternates(canonicalPath),
     },
     robots: {
       index: true,

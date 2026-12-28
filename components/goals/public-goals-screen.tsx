@@ -16,7 +16,7 @@ import type { GoalCard as GoalCardData, GoalDetail } from "@/types/goals";
 
 interface Props {
   userId: string;
-  /** Avec la langue (`/fr/u/nathan`), comme les autres onglets du profil public. */
+  /** Avec la langue (`/en/u/nathan`, sans préfixe en français), comme les autres onglets du profil public. */
   basePath: string;
   goalId?: string;
 }

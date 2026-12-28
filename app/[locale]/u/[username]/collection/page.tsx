@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localizedPath, localizedUrl } from "@/lib/site-url";
 import { notFound, redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { PublicCollectionScreen } from "@/components/users/public-collection-screen";
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     : user.name ?? user.username;
   const title = `@${user.username} sur Le Vestiaire`;
   const description = `Découvrez la collection de maillots de ${displayName} sur Le Vestiaire.`;
-  const url = `https://le-vestiaire-foot.fr/${locale}/u/${user.username}/collection`;
+  const url = localizedUrl(locale, `/u/${user.username}/collection`);
 
   return {
     title,
@@ -63,13 +64,13 @@ export default async function PublicCollectionPage({ params }: PageProps) {
   if (!user) notFound();
 
   if (user.leaderboardAnonymous) {
-    redirect(`/${locale}/users/${user.id}/collection`);
+    redirect(localizedPath(locale, `/users/${user.id}/collection`));
   }
 
   return (
     <PublicCollectionScreen
       userId={user.id}
-      basePath={`/${locale}/u/${username}`}
+      basePath={localizedPath(locale, `/u/${username}`)}
     />
   );
 }

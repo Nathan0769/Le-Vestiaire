@@ -1,4 +1,5 @@
 import { Trophy } from "lucide-react";
+import { pageAlternates } from "@/lib/site-url";
 import { LeaderboardTabs } from "@/components/leaderboard/leaderboard-tabs";
 import { getTranslations } from "next-intl/server";
 
@@ -13,6 +14,7 @@ export async function generateMetadata({
   return {
     title: t("title"),
     description: t("description"),
+    alternates: pageAlternates(locale, "/leaderboard"),
   };
 }
 

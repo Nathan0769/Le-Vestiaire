@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { pageAlternates } from "@/lib/site-url";
 import { getCurrentUser } from "@/lib/get-current-user";
 import { ProposeJerseyForm } from "@/components/proposals/propose-jersey-form";
 import { Lightbulb } from "lucide-react";
@@ -17,6 +18,7 @@ export async function generateMetadata({
   return {
     title: t("proposeJerseyTitle"),
     description: t("proposeJerseyDescription"),
+    alternates: pageAlternates(locale, "/community/propose-jersey"),
   };
 }
 

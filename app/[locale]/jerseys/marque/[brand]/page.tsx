@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { languageAlternates, localizedUrl } from "@/lib/site-url";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -16,16 +17,6 @@ import {
 // arrière du 2026-11-04, spec docs/specs/2026-10-27-cache-catalogue-neon.md).
 export const dynamic = "force-dynamic";
 
-const SUPPORTED_LOCALES = ["fr", "en", "es", "de", "pt", "nl", "it"];
-
-function buildBrandLanguageAlternates(brandSlug: string) {
-  const base = `https://le-vestiaire-foot.fr`;
-  const path = `/jerseys/marque/${brandSlug}`;
-  return SUPPORTED_LOCALES.reduce<Record<string, string>>((acc, l) => {
-    acc[l] = l === "fr" ? `${base}${path}` : `${base}/${l}${path}`;
-    return acc;
-  }, {});
-}
 
 type Props = {
   params: Promise<{
@@ -115,10 +106,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 
   const canonicalPath = `/jerseys/marque/${brandSlug}`;
-  const canonicalUrl =
-    locale === "fr"
-      ? `https://le-vestiaire-foot.fr${canonicalPath}`
-      : `https://le-vestiaire-foot.fr/${locale}${canonicalPath}`;
+  const canonicalUrl = localizedUrl(locale, canonicalPath);
 
   return {
     title,
@@ -137,7 +125,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     alternates: {
       canonical: canonicalUrl,
-      languages: buildBrandLanguageAlternates(brandSlug),
+      languages: languageAlternates(canonicalPath),
     },
     robots: {
       index: true,

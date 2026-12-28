@@ -1,4 +1,5 @@
 import { getCurrentUser } from "@/lib/get-current-user";
+import { pageAlternates } from "@/lib/site-url";
 import prisma from "@/lib/prisma";
 import { Heart, PiggyBank, Shirt, Trophy } from "lucide-react";
 import { WishlistShareButton } from "@/components/wishlist/wishlist-share-button";
@@ -16,7 +17,7 @@ import type { Size } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title:
     "Ma Wishlist de Maillots de Foot | Le Vestiaire - Liste d'Envies à Partager",
   description:
@@ -40,6 +41,15 @@ export const metadata: Metadata = {
     type: "website",
   },
 };
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  return { ...baseMetadata, alternates: pageAlternates(locale, "/wishlist") };
+}
 
 export default async function WishlistPage() {
   const t = await getTranslations("Wishlist.page");

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localizedPath } from "@/lib/site-url";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { GOLD_BUTTON } from "@/components/recap/recap-style";
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ExpressRecapPage({ params, searchParams }: Props) {
   const { locale } = await params;
   const { ref } = await searchParams;
-  const recapPath = `/${locale}/bilan/${RECAP_YEAR}/moi`;
+  const recapPath = localizedPath(locale, `/bilan/${RECAP_YEAR}/moi`);
   if (await getCurrentUser()) redirect(recapPath);
 
   const t = await getTranslations("Recap.express");

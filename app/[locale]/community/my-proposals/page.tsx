@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { pageAlternates } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
 import Link from "next/link";
@@ -19,6 +20,7 @@ export async function generateMetadata({
   return {
     title: t("myProposalsTitle"),
     description: t("myProposalsDescription"),
+    alternates: pageAlternates(locale, "/community/my-proposals"),
   };
 }
 

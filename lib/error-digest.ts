@@ -40,7 +40,7 @@ export async function sendPaymentErrorAlert(fingerprint: string, now: Date = new
       html:
         `<p>Une erreur bloque le parcours d'achat. Un acheteur peut avoir payé sans être passé Supporter.</p>` +
         `<p style="font-family:monospace;font-size:12px">${escapeHtml(event.context)} : ${escapeHtml(event.message)}</p>` +
-        `<p><a href="${APP_URL}/fr/admin/errors">Voir toutes les erreurs</a></p>`,
+        `<p><a href="${APP_URL}/admin/errors">Voir toutes les erreurs</a></p>`,
     });
     if (error) throw new Error(`Resend : ${error.message}`);
     return true;
@@ -90,7 +90,7 @@ export async function runErrorDigest(now: Date = new Date()) {
     html:
       `<p>Erreurs nouvelles ou revenues depuis le dernier rapport :</p>` +
       `<table style="border-collapse:collapse;font-family:monospace;font-size:12px">${rows}</table>` +
-      `<p><a href="${APP_URL}/fr/admin/errors">Voir toutes les erreurs</a></p>`,
+      `<p><a href="${APP_URL}/admin/errors">Voir toutes les erreurs</a></p>`,
   });
 
   await prisma.errorEvent.updateMany({

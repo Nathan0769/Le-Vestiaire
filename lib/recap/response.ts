@@ -1,5 +1,5 @@
 import type { Locale } from "@/i18n/locales";
-import { SITE_URL } from "@/lib/site-entity";
+import { localizedUrl } from "@/lib/site-url";
 import type { RecapData, RecapResponse } from "@/types/recap";
 import { RECAP_CLOSES_AT, RECAP_OPENS_AT, RECAP_YEAR, recapPhase } from "./window";
 
@@ -11,7 +11,7 @@ export interface RecapShareRow {
 }
 
 export function recapShareUrl(id: string, locale: Locale): string {
-  return `${SITE_URL}/${locale}/bilan/${RECAP_YEAR}/${id}`;
+  return localizedUrl(locale, `/bilan/${RECAP_YEAR}/${id}`);
 }
 
 /** Réponse de `GET /api/recap/2026` (contrat iOS `recap`). Champs choisis un par un. */

@@ -1,4 +1,5 @@
 import { ClubDetailClient } from "@/components/jerseys/clubs/club-detail-client";
+import { languageAlternates, localizedPath, localizedUrl } from "@/lib/site-url";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
 import { ClubSchema } from "@/components/seo/club-schema";
 import {
@@ -16,16 +17,6 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { cache } from "react";
 import { computeClubStats } from "@/lib/club-stats";
 
-const SUPPORTED_LOCALES = ["fr", "en", "es", "de", "pt", "nl", "it"];
-
-function buildClubLanguageAlternates(leagueId: string, clubId: string) {
-  const base = `https://le-vestiaire-foot.fr`;
-  const path = `/jerseys/${leagueId}/clubs/${clubId}`;
-  return SUPPORTED_LOCALES.reduce<Record<string, string>>((acc, l) => {
-    acc[l] = l === "fr" ? `${base}${path}` : `${base}/${l}${path}`;
-    return acc;
-  }, {});
-}
 
 // Rendu à chaque visite : le cache ISR du catalogue coûtait plus en écritures
 // Vercel (1,23 M unités en 6 jours) qu'il ne faisait gagner sur Neon (retour
@@ -100,10 +91,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       });
 
   const canonicalPath = `/jerseys/${club.league.id}/clubs/${clubId}`;
-  const canonicalUrl =
-    locale === "fr"
-      ? `https://le-vestiaire-foot.fr${canonicalPath}`
-      : `https://le-vestiaire-foot.fr/${locale}${canonicalPath}`;
+  const canonicalUrl = localizedUrl(locale, canonicalPath);
 
   return {
     title,
@@ -131,7 +119,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     alternates: {
       canonical: canonicalUrl,
-      languages: buildClubLanguageAlternates(club.league.id, clubId),
+      languages: languageAlternates(canonicalPath),
     },
   };
 }
@@ -155,7 +143,7 @@ export default async function ClubDetailPage(props: Props) {
   // Un club qui change de division garde des URLs de son ancienne ligue indexées
   // (contenu dupliqué). On redirige en 301 vers la ligue réelle du club.
   if (club.league.id !== leagueId) {
-    permanentRedirect(`/jerseys/${club.league.id}/clubs/${clubId}`);
+    permanentRedirect(localizedPath(locale, `/jerseys/${club.league.id}/clubs/${clubId}`));
   }
 
   const [ratingAggregate, favoriteCount] = await Promise.all([

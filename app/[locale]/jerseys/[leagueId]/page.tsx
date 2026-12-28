@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { languageAlternates, localizedUrl } from "@/lib/site-url";
 import { ClubList } from "@/components/jerseys/clubs/clubs-list";
 import { ClubListByCountry } from "@/components/jerseys/clubs/clubs-list-by-country";
 import { notFound } from "next/navigation";
@@ -19,16 +20,6 @@ export function generateStaticParams() {
   return [];
 }
 
-const SUPPORTED_LOCALES = ["fr", "en", "es", "de", "pt", "nl", "it"];
-
-function buildLeagueLanguageAlternates(leagueId: string) {
-  const base = `https://le-vestiaire-foot.fr`;
-  const path = `/jerseys/${leagueId}`;
-  return SUPPORTED_LOCALES.reduce<Record<string, string>>((acc, l) => {
-    acc[l] = l === "fr" ? `${base}${path}` : `${base}/${l}${path}`;
-    return acc;
-  }, {});
-}
 
 type Props = {
   params: Promise<{
@@ -68,10 +59,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 
   const canonicalPath = `/jerseys/${leagueId}`;
-  const canonicalUrl =
-    locale === "fr"
-      ? `https://le-vestiaire-foot.fr${canonicalPath}`
-      : `https://le-vestiaire-foot.fr/${locale}${canonicalPath}`;
+  const canonicalUrl = localizedUrl(locale, canonicalPath);
 
   return {
     title,
@@ -98,7 +86,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     alternates: {
       canonical: canonicalUrl,
-      languages: buildLeagueLanguageAlternates(leagueId),
+      languages: languageAlternates(canonicalPath),
     },
   };
 }

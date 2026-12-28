@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+import { pageAlternates } from "@/lib/site-url";
 import prisma from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/get-current-user";
 import {
@@ -13,6 +15,15 @@ import { AchievementsPageClient } from "@/components/achievements/achievements-p
 import type { AchievementsResponse } from "@/hooks/useAchievements";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  return { alternates: pageAlternates(locale, "/achievements") };
+}
 
 export default async function AchievementsPage() {
   const user = await getCurrentUser();

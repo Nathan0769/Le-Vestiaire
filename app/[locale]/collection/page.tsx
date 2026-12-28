@@ -1,4 +1,5 @@
 import { getCurrentUser } from "@/lib/get-current-user";
+import { pageAlternates } from "@/lib/site-url";
 import prisma from "@/lib/prisma";
 import { CollectionStats } from "@/components/collection/collection-stats";
 import { CollectionGrid } from "@/components/collection/collection-grid";
@@ -19,7 +20,7 @@ import { Button } from "@/components/ui/button";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title:
     "Ma Collection de Maillots de Foot | Le Vestiaire - Gérez et Cataloguez vos Maillots",
   description:
@@ -43,6 +44,15 @@ export const metadata: Metadata = {
     type: "website",
   },
 };
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  return { ...baseMetadata, alternates: pageAlternates(locale, "/collection") };
+}
 
 export const revalidate = 3600;
 

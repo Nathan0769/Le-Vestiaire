@@ -1,13 +1,24 @@
 import Link from "next/link";
+import type { Metadata } from "next";
+import { pageAlternates } from "@/lib/site-url";
 import { getTranslations } from "next-intl/server";
 import { getLegalContent } from "@/lib/legal-content";
 import { MarkdownRenderer } from "@/components/legal/markdown-renderer";
 
-export const metadata = {
+const baseMetadata: Metadata = {
   title: "Politique de Confidentialité - Le Vestiaire",
   description: "Politique de protection des données personnelles",
   robots: "index, follow",
 };
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  return { ...baseMetadata, alternates: pageAlternates(locale, "/politique-confidentialite") };
+}
 
 interface PolitiqueConfidentialitePageProps {
   params: Promise<{

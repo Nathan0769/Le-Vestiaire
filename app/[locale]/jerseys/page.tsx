@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { languageAlternates, localizedUrl } from "@/lib/site-url";
 import { LeaguesPageClient } from "@/components/jerseys/leagues/leagues-page-client";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -8,8 +9,6 @@ import type { Metadata } from "next";
 // Vercel (1,23 M unités en 6 jours) qu'il ne faisait gagner sur Neon (retour
 // arrière du 2026-11-04, spec docs/specs/2026-10-27-cache-catalogue-neon.md).
 export const dynamic = "force-dynamic";
-
-const SUPPORTED_LOCALES = ["fr", "en", "es", "de", "pt", "nl", "it"];
 
 const OG_LOCALES: Record<string, string> = {
   fr: "fr_FR",
@@ -21,13 +20,6 @@ const OG_LOCALES: Record<string, string> = {
   it: "it_IT",
 };
 
-function buildCatalogueLanguageAlternates() {
-  const base = `https://le-vestiaire-foot.fr`;
-  return SUPPORTED_LOCALES.reduce<Record<string, string>>((acc, l) => {
-    acc[l] = l === "fr" ? `${base}/jerseys` : `${base}/${l}/jerseys`;
-    return acc;
-  }, {});
-}
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -40,10 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = tMeta("description");
   const ogTitle = tMeta("ogTitle");
 
-  const canonicalUrl =
-    locale === "fr"
-      ? "https://le-vestiaire-foot.fr/jerseys"
-      : `https://le-vestiaire-foot.fr/${locale}/jerseys`;
+  const canonicalUrl = localizedUrl(locale, "/jerseys");
 
   return {
     title,
@@ -72,7 +61,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     alternates: {
       canonical: canonicalUrl,
-      languages: buildCatalogueLanguageAlternates(),
+      languages: languageAlternates("/jerseys"),
     },
     robots: {
       index: true,

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localizedUrl } from "@/lib/site-url";
 import ClientWrapper from "@/components/home/client-wrapper";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
@@ -54,22 +55,10 @@ export async function generateMetadata({
     creator: "Le Vestiaire",
     publisher: "Le Vestiaire",
     metadataBase: new URL("https://le-vestiaire-foot.fr"),
-    alternates: {
-      canonical: `https://le-vestiaire-foot.fr/${locale}`,
-      languages: {
-        fr: "https://le-vestiaire-foot.fr/fr",
-        en: "https://le-vestiaire-foot.fr/en",
-        es: "https://le-vestiaire-foot.fr/es",
-        de: "https://le-vestiaire-foot.fr/de",
-        pt: "https://le-vestiaire-foot.fr/pt",
-        nl: "https://le-vestiaire-foot.fr/nl",
-        it: "https://le-vestiaire-foot.fr/it",
-      },
-    },
     openGraph: {
       title: titles[locale] || titles.fr,
       description: descriptions[locale] || descriptions.fr,
-      url: `https://le-vestiaire-foot.fr/${locale}`,
+      url: localizedUrl(locale, "/"),
       siteName: "Le Vestiaire",
       images: [
         {

@@ -1,4 +1,5 @@
 import { render } from "@react-email/components";
+import { localizedPath } from "@/lib/site-url";
 import { createTranslator } from "next-intl";
 import type { Locale } from "@/i18n/locales";
 import { APP_URL, buildUnsubscribeUrl } from "@/lib/email";
@@ -41,7 +42,7 @@ export async function buildReminderEmail(input: {
         unsubscribe: footer("unsubscribe"),
       },
       // L'ajout se fait depuis la fiche d'un maillot : le bouton ouvre le catalogue
-      ctaUrl: `${APP_URL}/${locale}/jerseys`,
+      ctaUrl: `${APP_URL}${localizedPath(locale, "/jerseys")}`,
       unsubscribeUrl: buildUnsubscribeUrl(userId),
     })
   );

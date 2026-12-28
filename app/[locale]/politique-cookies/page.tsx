@@ -1,15 +1,25 @@
 import { Metadata } from "next";
+import { pageAlternates } from "@/lib/site-url";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { getLegalContent } from "@/lib/legal-content";
 import { MarkdownRenderer } from "@/components/legal/markdown-renderer";
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: "Politique de Cookies - Le Vestiaire Foot",
   description:
     "Découvrez comment Le Vestiaire utilise les cookies pour améliorer votre expérience.",
   robots: "index, follow",
 };
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  return { ...baseMetadata, alternates: pageAlternates(locale, "/politique-cookies") };
+}
 
 interface PolitiqueCookiesPageProps {
   params: Promise<{

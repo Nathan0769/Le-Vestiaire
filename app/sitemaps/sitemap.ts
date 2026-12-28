@@ -1,5 +1,7 @@
 import { MetadataRoute } from "next";
 import prisma from "@/lib/prisma";
+import { locales } from "@/i18n/locales";
+import { localizedUrl } from "@/lib/site-url";
 import { SUPPORTED_BRAND_SLUGS } from "@/lib/brand-utils";
 import {
   JERSEYS_PER_SITEMAP,
@@ -7,8 +9,6 @@ import {
   parseJerseyChunk,
 } from "@/lib/sitemap-chunks";
 
-const BASE_URL = "https://le-vestiaire-foot.fr";
-const LOCALES = ["fr", "en", "es", "de", "pt", "nl", "it"] as const;
 const SEASON_URL_PATTERN = /^\d{4}(-\d{4})?$/;
 
 function staticLocalizedEntries(
@@ -18,8 +18,8 @@ function staticLocalizedEntries(
     priority: number;
   }
 ): MetadataRoute.Sitemap {
-  return LOCALES.map((locale) => ({
-    url: `${BASE_URL}/${locale}${path}`,
+  return locales.map((locale) => ({
+    url: localizedUrl(locale, path),
     lastModified: new Date(),
     changeFrequency: opts.changeFrequency,
     priority: opts.priority,
@@ -57,7 +57,7 @@ async function jerseyChunkEntries(chunk: number): Promise<MetadataRoute.Sitemap>
   });
 
   return jerseys.map((jersey) => ({
-    url: `${BASE_URL}/fr/jerseys/${jersey.club.league.id}/clubs/${jersey.club.id}/jerseys/${jersey.slug}`,
+    url: localizedUrl("fr", `/jerseys/${jersey.club.league.id}/clubs/${jersey.club.id}/jerseys/${jersey.slug}`),
     lastModified: jersey.updatedAt,
     changeFrequency: "monthly",
     priority: 0.6,
@@ -123,7 +123,7 @@ export default async function sitemap({
 
     leagues.forEach((league) => {
       leagueAndClubRoutes.push({
-        url: `${BASE_URL}/fr/jerseys/${league.id}`,
+        url: localizedUrl("fr", `/jerseys/${league.id}`),
         lastModified: new Date(),
         changeFrequency: "weekly",
         priority: 0.8,
@@ -131,7 +131,7 @@ export default async function sitemap({
 
       league.clubs.forEach((club) => {
         leagueAndClubRoutes.push({
-          url: `${BASE_URL}/fr/jerseys/${league.id}/clubs/${club.id}`,
+          url: localizedUrl("fr", `/jerseys/${league.id}/clubs/${club.id}`),
           lastModified: new Date(),
           changeFrequency: "monthly",
           priority: 0.7,
@@ -141,7 +141,7 @@ export default async function sitemap({
 
     const brandRoutes: MetadataRoute.Sitemap = SUPPORTED_BRAND_SLUGS.map(
       (brand) => ({
-        url: `${BASE_URL}/fr/jerseys/marque/${brand}`,
+        url: localizedUrl("fr", `/jerseys/marque/${brand}`),
         lastModified: new Date(),
         changeFrequency: "weekly",
         priority: 0.75,
@@ -156,7 +156,7 @@ export default async function sitemap({
     const seasonRoutes: MetadataRoute.Sitemap = distinctSeasons
       .filter((s) => SEASON_URL_PATTERN.test(s.season))
       .map((s) => ({
-        url: `${BASE_URL}/fr/jerseys/saison/${s.season}`,
+        url: localizedUrl("fr", `/jerseys/saison/${s.season}`),
         lastModified: new Date(),
         changeFrequency: "weekly",
         priority: 0.7,
@@ -178,7 +178,7 @@ export default async function sitemap({
     });
 
     const profileRoutes: MetadataRoute.Sitemap = publicProfiles.map((user) => ({
-      url: `${BASE_URL}/fr/u/${user.username}/collection`,
+      url: localizedUrl("fr", `/u/${user.username}/collection`),
       lastModified: user.updatedAt,
       changeFrequency: "weekly",
       priority: 0.5,

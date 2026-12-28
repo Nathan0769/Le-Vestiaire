@@ -1,4 +1,5 @@
 import { render } from "@react-email/components";
+import { localizedPath } from "@/lib/site-url";
 import { createTranslator } from "next-intl";
 import { RecapReminderEmail } from "@/emails/recap-reminder";
 import type { Locale } from "@/i18n/locales";
@@ -36,7 +37,7 @@ export async function buildRecapReminderEmail(input: {
         footerReason: t("footerReason"),
         unsubscribe: footer("unsubscribe"),
       },
-      ctaUrl: `${APP_URL}/${locale}/jerseys`,
+      ctaUrl: `${APP_URL}${localizedPath(locale, "/jerseys")}`,
       unsubscribeUrl,
     })
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { Card, CardContent } from "@/components/ui/card";
+import { localizedPath } from "@/lib/site-url";
 import { UserAvatar } from "@/components/profiles/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { SupporterBadge } from "@/components/supporter/supporter-badge";
@@ -110,12 +111,12 @@ export function LeaderboardCard({
   const xmas = sup && inChristmasSeason;
 
   const href = isCurrentUser
-    ? `/${locale}/collection`
+    ? localizedPath(locale, `/collection`)
     : entry.isAnonymous
-      ? `/${locale}/users/${entry.userId}/collection`
+      ? localizedPath(locale, `/users/${entry.userId}/collection`)
       : entry.username
-        ? `/${locale}/u/${entry.username}/collection`
-        : `/${locale}/users/${entry.userId}/collection`;
+        ? localizedPath(locale, `/u/${entry.username}/collection`)
+        : localizedPath(locale, `/users/${entry.userId}/collection`);
 
   // Compte privé : collection réservée aux abonnés, la carte ne mène nulle part.
   const isLocked = (entry.isPrivate ?? false) && !isCurrentUser;

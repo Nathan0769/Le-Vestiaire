@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localizedUrl } from "@/lib/site-url";
 
 export async function generateMetadata({
   params,
@@ -54,7 +55,7 @@ export async function generateMetadata({
     openGraph: {
       title: titles[locale] || titles.fr,
       description: descriptions[locale] || descriptions.fr,
-      url: `https://le-vestiaire-foot.fr/${locale}/jerseys`,
+      url: localizedUrl(locale, "/jerseys"),
       siteName: "Le Vestiaire Foot",
       images: [
         {
@@ -72,18 +73,6 @@ export async function generateMetadata({
       title: titles[locale] || titles.fr,
       description: descriptions[locale] || descriptions.fr,
       images: ["https://le-vestiaire-foot.fr/icon.png"],
-    },
-    alternates: {
-      canonical: `https://le-vestiaire-foot.fr/${locale}/jerseys`,
-      languages: {
-        fr: "https://le-vestiaire-foot.fr/fr/jerseys",
-        en: "https://le-vestiaire-foot.fr/en/jerseys",
-        es: "https://le-vestiaire-foot.fr/es/jerseys",
-        de: "https://le-vestiaire-foot.fr/de/jerseys",
-        pt: "https://le-vestiaire-foot.fr/pt/jerseys",
-        nl: "https://le-vestiaire-foot.fr/nl/jerseys",
-        it: "https://le-vestiaire-foot.fr/it/jerseys",
-      },
     },
     robots: {
       index: true,

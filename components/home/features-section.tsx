@@ -1,6 +1,7 @@
 "use client";
 
 import { Package, Heart, Shield, Users } from "lucide-react";
+import { localizedPath } from "@/lib/site-url";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -62,7 +63,7 @@ export function FeaturesSection() {
                         br: () => <br />,
                         link: (chunks) => (
                           <Link
-                            href={`/${locale}/authentification`}
+                            href={localizedPath(locale, `/authentification`)}
                             className="text-primary font-medium hover:opacity-80 transition-opacity"
                           >
                             {chunks}
