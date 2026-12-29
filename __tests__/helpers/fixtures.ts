@@ -1,5 +1,6 @@
 import { prismaTest } from './db'
 import type { User, League, Club, Jersey } from '@prisma/client'
+import { uniqueTestSuffix } from './unique-suffix'
 
 /**
  * Crée un utilisateur de test avec des données par défaut
@@ -7,12 +8,12 @@ import type { User, League, Club, Jersey } from '@prisma/client'
 export async function createTestUser(
   overrides?: Partial<User>
 ): Promise<User> {
-  const suffix = `${Date.now()}${Math.floor(Math.random() * 1000)}`
+  const suffix = uniqueTestSuffix()
   return prismaTest.user.create({
     data: {
       email: overrides?.email ?? `test-${suffix}@example.com`,
       name: overrides?.name ?? 'Test User',
-      username: overrides?.username ?? `test-${suffix}`.slice(0, 20),
+      username: overrides?.username ?? `test-${suffix}`,
       emailVerified: overrides?.emailVerified ?? true,
       image: overrides?.image ?? null,
       favoriteClubId: overrides?.favoriteClubId ?? null,
