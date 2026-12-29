@@ -1,6 +1,6 @@
+import { redirect } from "@/i18n/routing";
 import type { Metadata } from "next";
-import { localizedPath } from "@/lib/site-url";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { PublicGoalsScreen } from "@/components/goals/public-goals-screen";
 
@@ -21,6 +21,6 @@ export default async function PublicGoalsPage({ params }: PageProps) {
   const username = raw.toLowerCase();
   const user = await prisma.user.findUnique({ where: { username }, select: { id: true, leaderboardAnonymous: true } });
   if (!user) notFound();
-  if (user.leaderboardAnonymous) redirect(localizedPath(locale, `/users/${user.id}/goals${goalId ? `/${goalId}` : ""}`));
-  return <PublicGoalsScreen userId={user.id} basePath={localizedPath(locale, `/u/${username}`)} goalId={goalId} />;
+  if (user.leaderboardAnonymous) redirect({ locale, href: `/users/${user.id}/goals${goalId ? `/${goalId}` : ""}` });
+  return <PublicGoalsScreen userId={user.id} basePath={`/u/${username}`} goalId={goalId} />;
 }

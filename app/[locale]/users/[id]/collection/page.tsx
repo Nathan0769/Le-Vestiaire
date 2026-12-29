@@ -1,6 +1,6 @@
+import { permanentRedirect } from "@/i18n/routing";
 import type { Metadata } from "next";
-import { localizedPath } from "@/lib/site-url";
-import { permanentRedirect, notFound } from "next/navigation";
+import { notFound } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { PublicCollectionScreen } from "@/components/users/public-collection-screen";
 
@@ -23,13 +23,13 @@ export default async function LegacyCollectionPage({ params }: PageProps) {
   if (!user?.username) notFound();
 
   if (!user.leaderboardAnonymous) {
-    permanentRedirect(localizedPath(locale, `/u/${user.username}/collection`));
+    permanentRedirect({ locale, href: `/u/${user.username}/collection` });
   }
 
   return (
     <PublicCollectionScreen
       userId={id}
-      basePath={localizedPath(locale, `/users/${id}`)}
+      basePath={`/users/${id}`}
     />
   );
 }

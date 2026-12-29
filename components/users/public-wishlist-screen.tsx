@@ -1,4 +1,5 @@
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "@/i18n/routing";
+import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/get-current-user";
 import { UserWishlistStats } from "@/components/users/public-wishlist/user-wishlist-stats";
 import { UserWishlistGrid } from "@/components/users/public-wishlist/user-wishlist-grid";
@@ -17,7 +18,7 @@ import prisma from "@/lib/prisma";
 import { canViewPrivateContent, isBlocked } from "@/lib/follow";
 import { PrivateProfileScreen } from "@/components/users/private-profile-screen";
 import { getR2PresignedUrl, AVATARS_BUCKET } from "@/lib/r2-storage";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
 import type { FollowState } from "@/types/follow";
 
 interface PublicWishlistScreenProps {
@@ -56,7 +57,7 @@ export async function PublicWishlistScreen({
   if (!targetUser) notFound();
 
   if (currentUser && targetUser.id === currentUser.id) {
-    redirect("/wishlist");
+    redirect({ href: "/wishlist", locale: await getLocale() });
   }
 
   // Blocage dans un sens ou dans l'autre : même règle que les objectifs (les routes de l'app répondent 403 ACCESS_BLOCKED).
@@ -171,7 +172,6 @@ export async function PublicWishlistScreen({
     typeStats,
     priorityStats,
   };
-
 
   return (
     <div className="p-6 space-y-6 overflow-x-hidden">

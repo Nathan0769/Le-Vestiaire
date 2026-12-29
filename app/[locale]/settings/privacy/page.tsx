@@ -1,7 +1,8 @@
+import { redirect } from "@/i18n/routing";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
 import { getCurrentUser } from "@/lib/get-current-user";
-import { redirect } from "next/navigation";
+
 import prisma from "@/lib/prisma";
 import { PrivacySettings } from "@/components/settings/privacy-settings";
 
@@ -23,7 +24,7 @@ export async function generateMetadata({
 
 export default async function PrivacyPage() {
   const user = await getCurrentUser();
-  if (!user) redirect("/auth/login");
+  if (!user) redirect({ href: "/auth/login", locale: await getLocale() });
 
   const record = await prisma.user.findUnique({
     where: { id: user.id },

@@ -1,4 +1,5 @@
-import { redirect } from "next/navigation";
+import { redirect } from "@/i18n/routing";
+import { getLocale } from "next-intl/server";
 import { RecapRunPanel, type RecapTotals } from "@/components/admin/recap/recap-run-panel";
 import { getCurrentUser } from "@/lib/get-current-user";
 import { readCampaignStatus } from "@/lib/recap/messages-cron";
@@ -8,7 +9,7 @@ const iso = (date: Date | null | undefined) => date?.toISOString() ?? null;
 
 export default async function AdminRecapPage() {
   const user = await getCurrentUser();
-  if (user?.role !== "superadmin") redirect("/admin");
+  if (user?.role !== "superadmin") redirect({ href: "/admin", locale: await getLocale() });
 
   const [{ run, pricesAt, commit, saved }, messages] = await Promise.all([getYearRecapState(), readCampaignStatus()]);
   return (

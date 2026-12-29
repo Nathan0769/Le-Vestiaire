@@ -1,6 +1,7 @@
+import { redirect } from "@/i18n/routing";
 import type { Metadata } from "next";
-import { localizedPath, localizedUrl } from "@/lib/site-url";
-import { notFound, redirect } from "next/navigation";
+import { localizedUrl } from "@/lib/site-url";
+import { notFound } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { PublicCollectionScreen } from "@/components/users/public-collection-screen";
 
@@ -64,13 +65,13 @@ export default async function PublicCollectionPage({ params }: PageProps) {
   if (!user) notFound();
 
   if (user.leaderboardAnonymous) {
-    redirect(localizedPath(locale, `/users/${user.id}/collection`));
+    redirect({ locale, href: `/users/${user.id}/collection` });
   }
 
   return (
     <PublicCollectionScreen
       userId={user.id}
-      basePath={localizedPath(locale, `/u/${username}`)}
+      basePath={`/u/${username}`}
     />
   );
 }

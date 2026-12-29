@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "@/i18n/routing";
 import { Button } from "@/components/ui/button";
 import type { KpiPeriod, PlatformFilter } from "@/types/admin-kpi";
 
@@ -18,12 +18,13 @@ interface KpiFiltersProps {
 
 export function KpiFilters({ period, platform }: KpiFiltersProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const go = (next: Partial<KpiFiltersProps>) => {
     const params = new URLSearchParams({
       period: String(next.period ?? period),
       platform: next.platform ?? platform,
     });
-    router.replace(`?${params}`);
+    router.replace(`${pathname}?${params}`);
   };
 
   return (

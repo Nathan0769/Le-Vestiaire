@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
 import { AutocompleteSelect, type SelectOption } from "@/components/ui/comboBox";
 import { Button } from "@/components/ui/button";

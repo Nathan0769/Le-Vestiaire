@@ -2,13 +2,21 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/get-current-user";
 import { getStripe } from "@/lib/stripe";
 import prisma from "@/lib/prisma";
+import { localeFromBody } from "@/lib/request-locale";
+import { SITE_URL, localizedPath } from "@/lib/site-url";
 import {
   strictRateLimit,
   getRateLimitIdentifier,
   checkRateLimit,
 } from "@/lib/rate-limit";
 
-export async function POST() {
+// Site d'où part la requête (local, preview, prod) pour que Stripe y revienne ;
+// adresse de prod si la variable manque.
+function siteOrigin(): string {
+  return process.env.NEXT_PUBLIC_BASE_URL || SITE_URL;
+}
+
+export async function POST(request: Request) {
   try {
     const user = await getCurrentUser();
     if (!user) {
@@ -20,6 +28,9 @@ export async function POST() {
     if (!rateLimitResult.success) {
       return NextResponse.json({ error: "Trop de requêtes" }, { status: 429 });
     }
+
+    // Retour du portail dans la langue de la page ; corps absent = français.
+    const locale = localeFromBody(await request.json().catch(() => null));
 
     const dbUser = await prisma.user.findUnique({
       where: { id: user.id },
@@ -35,7 +46,7 @@ export async function POST() {
 
     const session = await getStripe().billingPortal.sessions.create({
       customer: dbUser.stripeCustomerId,
-      return_url: `${process.env.NEXT_PUBLIC_BASE_URL}/settings`,
+      return_url: `${siteOrigin()}${localizedPath(locale, "/settings")}`,
     });
 
     return NextResponse.json({ url: session.url });

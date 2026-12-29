@@ -34,3 +34,15 @@ export function parseAcceptLanguage(header: string | null | undefined): Locale {
 export function getRequestLocale(request: Request): Locale {
   return parseAcceptLanguage(request.headers.get("accept-language"));
 }
+
+/**
+ * Langue de la page affichée, envoyée par le client web dans le corps JSON
+ * (`{ locale }`) quand la réponse mène vers une adresse du site (retour
+ * Stripe). Validée contre la liste supportée, français sinon ; jamais
+ * Accept-Language, qui ne dit pas quelle page le visiteur regardait.
+ */
+export function localeFromBody(body: unknown): Locale {
+  if (typeof body !== "object" || body === null) return defaultLocale;
+  const value = (body as { locale?: unknown }).locale;
+  return typeof value === "string" && isLocale(value) ? value : defaultLocale;
+}

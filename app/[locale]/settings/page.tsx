@@ -1,6 +1,8 @@
+import { redirect } from "@/i18n/routing";
+import { getLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import { getCurrentUser } from "@/lib/get-current-user";
-import { redirect } from "next/navigation";
+
 import { SettingsClient } from "@/components/settings/settings-client";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +17,7 @@ export default async function SettingsPage() {
   const user = await getCurrentUser();
 
   if (!user) {
-    redirect("/auth/login");
+    redirect({ href: "/auth/login", locale: await getLocale() });
   }
 
   return <SettingsClient />;

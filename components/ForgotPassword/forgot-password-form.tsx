@@ -13,13 +13,15 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { localizedPath } from "@/lib/site-url";
 
 export function ForgotPasswordForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
   const t = useTranslations("ForgotPassword");
+  const locale = useLocale();
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [succeeded, setSucceeded] = useState(false);
@@ -35,7 +37,8 @@ export function ForgotPasswordForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email,
-          redirectTo: `${window.location.origin}/auth/reset-password`,
+          // Le lien de l'e-mail rouvre la page dans la langue affichée.
+          redirectTo: `${window.location.origin}${localizedPath(locale, "/auth/reset-password")}`,
         }),
       });
     } catch {

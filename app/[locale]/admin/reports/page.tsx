@@ -1,8 +1,8 @@
-import { redirect } from "next/navigation";
+import { redirect } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/get-current-user";
 import { ReportsList } from "@/components/admin/reports/reports-list";
 import { Flag } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
@@ -24,11 +24,11 @@ export default async function AdminReportsPage() {
   const t = await getTranslations("Reports.Admin");
 
   if (!user) {
-    redirect("/auth/login");
+    redirect({ href: "/auth/login", locale: await getLocale() });
   }
 
   if (!user.role || !["admin", "superadmin"].includes(user.role)) {
-    redirect("/?error=insufficient-permissions");
+    redirect({ href: "/?error=insufficient-permissions", locale: await getLocale() });
   }
 
   return (

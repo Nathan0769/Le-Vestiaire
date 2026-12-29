@@ -2,7 +2,7 @@
 
 import { useMemo, useSyncExternalStore } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 import { useLocale, useTranslations } from "next-intl";
 import { ExternalLink, Gift, Heart, Lock } from "lucide-react";
 import type { JerseyType, JerseyVersion } from "@prisma/client";

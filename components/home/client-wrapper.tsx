@@ -11,7 +11,7 @@ import { NotificationBell } from "@/components/notifications/notification-bell";
 import { EditProfile } from "@/components/profiles/editProfile";
 import { Button } from "@/components/ui/button";
 import { Settings } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 import { Toaster } from "sonner";
 import { CookieConsent } from "@/components/ui/cookie-consent";
 import { AnalyticsWrapper } from "@/components/analytics-wrapper";
@@ -19,6 +19,8 @@ import { FavoriteClubBanner } from "@/components/home/favorite-club-banner";
 import { WhatsNewDialog } from "@/components/announcements/whats-new-dialog";
 import { IosAppBanner } from "@/components/home/ios-app-banner";
 import { MotionConfig } from "motion/react";
+import { useLocale } from "next-intl";
+import { localizedPath } from "@/lib/site-url";
 
 export default function ClientWrapper({
   children,
@@ -26,6 +28,7 @@ export default function ClientWrapper({
   children: React.ReactNode;
 }) {
   const defaultOpen = true;
+  const locale = useLocale();
 
   return (
     <MotionConfig reducedMotion="user">
@@ -73,7 +76,8 @@ export default function ClientWrapper({
         </AuthProvider>
       </QueryProvider>
       <Toaster position="top-right" duration={1500} richColors />
-      <CookieConsent learnMoreHref="/politique-cookies" />
+      {/* Simple <a> dans le bandeau : la langue est mise ici. */}
+      <CookieConsent learnMoreHref={localizedPath(locale, "/politique-cookies")} />
     </ThemeProvider>
     </MotionConfig>
   );

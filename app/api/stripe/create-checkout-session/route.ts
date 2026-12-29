@@ -3,6 +3,8 @@ import { z } from "zod";
 import { getCurrentUser } from "@/lib/get-current-user";
 import { getStripe } from "@/lib/stripe";
 import prisma from "@/lib/prisma";
+import { localeFromBody } from "@/lib/request-locale";
+import { SITE_URL, localizedPath } from "@/lib/site-url";
 import {
   strictRateLimit,
   getRateLimitIdentifier,
@@ -17,6 +19,12 @@ function getPriceId(interval: "monthly" | "yearly"): string | undefined {
   return interval === "monthly"
     ? process.env.STRIPE_PRICE_SUPPORTER_MONTHLY
     : process.env.STRIPE_PRICE_SUPPORTER_YEARLY;
+}
+
+// Site d'où part la requête (local, preview, prod) pour que Stripe y revienne ;
+// adresse de prod si la variable manque.
+function siteOrigin(): string {
+  return process.env.NEXT_PUBLIC_BASE_URL || SITE_URL;
 }
 
 export async function POST(request: Request) {
@@ -34,10 +42,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Trop de requêtes" }, { status: 429 });
     }
 
-    const parsed = bodySchema.safeParse(await request.json());
+    const body: unknown = await request.json();
+    const parsed = bodySchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json({ error: "Requête invalide" }, { status: 400 });
     }
+
+    // Retour de Stripe dans la langue de la page d'où part le paiement.
+    const locale = localeFromBody(body);
 
     const priceId = getPriceId(parsed.data.interval);
     if (!priceId) {
@@ -72,8 +84,8 @@ export async function POST(request: Request) {
       payment_method_types: ["card"],
       line_items: [{ price: priceId, quantity: 1 }],
       allow_promotion_codes: true,
-      success_url: `${process.env.NEXT_PUBLIC_BASE_URL}/settings?success=true`,
-      cancel_url: `${process.env.NEXT_PUBLIC_BASE_URL}/soutien?canceled=true`,
+      success_url: `${siteOrigin()}${localizedPath(locale, "/settings")}?success=true`,
+      cancel_url: `${siteOrigin()}${localizedPath(locale, "/soutien")}?canceled=true`,
       metadata: { userId: user.id },
     });
 

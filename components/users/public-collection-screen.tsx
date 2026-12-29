@@ -1,4 +1,5 @@
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "@/i18n/routing";
+import { notFound } from "next/navigation";
 import Image from "next/image";
 import { getCurrentUser } from "@/lib/get-current-user";
 import { UserCollectionStats } from "@/components/users/public-collection/user-collection-stats";
@@ -22,7 +23,7 @@ import {
   AVATARS_BUCKET,
   USER_JERSEY_PHOTOS_BUCKET,
 } from "@/lib/r2-storage";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
 import { SupporterBadge } from "@/components/supporter/supporter-badge";
 import { isSupporter } from "@/lib/subscription";
 import { getBannerClass } from "@/lib/cosmetics";
@@ -67,7 +68,7 @@ export async function PublicCollectionScreen({
   if (!targetUser) notFound();
 
   if (currentUser && targetUser.id === currentUser.id) {
-    redirect("/collection");
+    redirect({ href: "/collection", locale: await getLocale() });
   }
 
   // Blocage dans un sens ou dans l'autre : même règle que les objectifs (les routes de l'app répondent 403 ACCESS_BLOCKED).
@@ -312,7 +313,6 @@ export async function PublicCollectionScreen({
       mysteryBox: mysteryBoxCount,
     },
   };
-
 
   return (
     <div className="p-6 space-y-6 overflow-x-hidden">

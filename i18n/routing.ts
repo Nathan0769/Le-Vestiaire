@@ -17,5 +17,13 @@ export const routing = defineRouting({
 
 export type { Locale } from "./locales";
 
-export const { Link, redirect, usePathname, useRouter, getPathname } =
-  createNavigation(routing);
+const navigation = createNavigation(routing);
+
+// Chemins toujours sans langue : ces helpers ajoutent le préfixe de la langue
+// affichée (aucun pour le français). Leur passer `localizedPath(...)` ou
+// `/${locale}/...` donnerait /en/en/...
+export const { Link, usePathname, useRouter, getPathname } = navigation;
+// Type explicite : sans lui, TypeScript ne voit pas que l'appel ne revient
+// jamais et ne rétrécit plus `if (!user) redirect(...)`.
+export const redirect: typeof navigation.redirect = navigation.redirect;
+export const permanentRedirect: typeof navigation.permanentRedirect = navigation.permanentRedirect;

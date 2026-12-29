@@ -1,5 +1,6 @@
+import { Link, permanentRedirect } from "@/i18n/routing";
 import { ClubDetailClient } from "@/components/jerseys/clubs/club-detail-client";
-import { languageAlternates, localizedPath, localizedUrl } from "@/lib/site-url";
+import { languageAlternates, localizedUrl } from "@/lib/site-url";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
 import { ClubSchema } from "@/components/seo/club-schema";
 import {
@@ -10,13 +11,10 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import prisma from "@/lib/prisma";
-import Link from "next/link";
-import { permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { cache } from "react";
 import { computeClubStats } from "@/lib/club-stats";
-
 
 // Rendu à chaque visite : le cache ISR du catalogue coûtait plus en écritures
 // Vercel (1,23 M unités en 6 jours) qu'il ne faisait gagner sur Neon (retour
@@ -143,7 +141,7 @@ export default async function ClubDetailPage(props: Props) {
   // Un club qui change de division garde des URLs de son ancienne ligue indexées
   // (contenu dupliqué). On redirige en 301 vers la ligue réelle du club.
   if (club.league.id !== leagueId) {
-    permanentRedirect(localizedPath(locale, `/jerseys/${club.league.id}/clubs/${clubId}`));
+    permanentRedirect({ locale, href: `/jerseys/${club.league.id}/clubs/${clubId}` });
   }
 
   const [ratingAggregate, favoriteCount] = await Promise.all([

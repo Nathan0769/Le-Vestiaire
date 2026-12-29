@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 import { ComparisonGuide } from "@/components/authentification/comparison-guide";
 import { getSupporterVsProGuide } from "@/lib/authentication-content";
 import { AdBanner } from "@/components/authentification/ad-banner";

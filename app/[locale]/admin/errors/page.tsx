@@ -1,4 +1,5 @@
-import { redirect } from "next/navigation";
+import { redirect } from "@/i18n/routing";
+import { getLocale } from "next-intl/server";
 import { Bug } from "lucide-react";
 import { getCurrentUser } from "@/lib/get-current-user";
 import { hasPermission } from "@/lib/check-permission";
@@ -13,9 +14,9 @@ const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeSt
 
 export default async function AdminErrorsPage() {
   const user = await getCurrentUser();
-  if (!user) redirect("/auth/login");
+  if (!user) redirect({ href: "/auth/login", locale: await getLocale() });
   if (!user.role || !hasPermission(user.role, { errorEvent: ["list"] })) {
-    redirect("/?error=insufficient-permissions");
+    redirect({ href: "/?error=insufficient-permissions", locale: await getLocale() });
   }
 
   const events = await prisma.errorEvent.findMany({

@@ -10,6 +10,18 @@ describe("buildSignupContext", () => {
     );
   });
 
+  // returnTo est sans langue depuis les liens next-intl : la langue de la page
+  // est remise, car signupLocale la lit dans entryPath (langue du compte).
+  it("returnTo sans langue reçoit celle de la page courante, sans double préfixe", () => {
+    const en = { ...base, pathname: "/en/auth/signUp" };
+    expect(buildSignupContext({ ...en, returnTo: "/jerseys/x?intent=add_wishlist" }).entryPath).toBe(
+      "/en/jerseys/x?intent=add_wishlist"
+    );
+    expect(buildSignupContext({ ...en, returnTo: "/en/jerseys/x" }).entryPath).toBe("/en/jerseys/x");
+    expect(buildSignupContext({ ...en, returnTo: "/" }).entryPath).toBe("/en");
+    expect(buildSignupContext({ ...base, pathname: "/auth/signUp", returnTo: "/jerseys/x" }).entryPath).toBe("/jerseys/x");
+  });
+
   it("sinon la page courante, et un returnTo externe est ignoré", () => {
     expect(buildSignupContext(base).entryPath).toBe("/fr/auth/signUp");
     expect(buildSignupContext({ ...base, returnTo: "https://evil.com" }).entryPath).toBe("/fr/auth/signUp");

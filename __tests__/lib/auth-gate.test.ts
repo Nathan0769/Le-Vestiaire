@@ -7,6 +7,7 @@ import {
   parsePendingIntent,
   withRef,
   buildSignupCardReturnTo,
+  internalReturnPath,
 } from "@/lib/auth-gate";
 
 describe("isValidReturnTo", () => {
@@ -33,6 +34,41 @@ describe("isValidReturnTo", () => {
 
   it("rejects relative paths without leading slash", () => {
     expect(isValidReturnTo("jerseys/123")).toBe(false);
+  });
+
+  // Les navigateurs lisent "/\\evil.com" comme "//evil.com" et suppriment
+  // tabulations et retours à la ligne : redirection ouverte sinon.
+  it("rejects backslash and control characters", () => {
+    expect(isValidReturnTo("/\\evil.com")).toBe(false);
+    expect(isValidReturnTo("/\t/evil.com")).toBe(false);
+    expect(isValidReturnTo("/\n/evil.com")).toBe(false);
+  });
+});
+
+describe("internalReturnPath", () => {
+  it("keeps a path without locale", () => {
+    expect(internalReturnPath("/jerseys/abc?intent=add_collection")).toBe(
+      "/jerseys/abc?intent=add_collection"
+    );
+  });
+
+  it("strips the locale of an old prefixed returnTo", () => {
+    expect(internalReturnPath("/en/jerseys/abc?intent=report")).toBe("/jerseys/abc?intent=report");
+    expect(internalReturnPath("/fr/collection")).toBe("/collection");
+    expect(internalReturnPath("/en")).toBe("/");
+    expect(internalReturnPath("/en?ref=recap")).toBe("/?ref=recap");
+  });
+
+  it("does not mistake a path starting like a locale for a prefix", () => {
+    expect(internalReturnPath("/entree")).toBe("/entree");
+  });
+
+  it("rejects external targets, before and after stripping the locale", () => {
+    expect(internalReturnPath("//evil.com")).toBeNull();
+    expect(internalReturnPath("https://evil.com")).toBeNull();
+    expect(internalReturnPath("/en//evil.com")).toBeNull();
+    expect(internalReturnPath("/en/\\evil.com")).toBeNull();
+    expect(internalReturnPath(undefined)).toBeNull();
   });
 });
 

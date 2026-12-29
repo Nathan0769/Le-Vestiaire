@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 import type { Metadata } from "next";
 import { pageAlternates } from "@/lib/site-url";
 import { getTranslations } from "next-intl/server";

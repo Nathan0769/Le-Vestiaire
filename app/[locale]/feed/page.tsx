@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/get-current-user";
-import { redirect } from "next/navigation";
+import { redirect } from "@/i18n/routing";
+import { buildAuthUrl } from "@/lib/auth-gate";
 import { getFeedForUser } from "@/lib/feed/get-feed";
 import { enrichPostsForFeed } from "@/lib/feed/enrich-posts";
 import { FeedTimeline } from "@/components/feed/feed-timeline";
@@ -23,10 +24,15 @@ export async function generateMetadata({
   };
 }
 
-export default async function FeedPage() {
+export default async function FeedPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
   const user = await getCurrentUser();
   if (!user) {
-    redirect("/auth/login?redirect=/feed");
+    redirect({ href: buildAuthUrl("login", "/feed"), locale });
   }
 
   const { items: posts, nextCursor } = await getFeedForUser(user.id, {

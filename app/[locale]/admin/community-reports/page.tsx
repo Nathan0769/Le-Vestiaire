@@ -1,6 +1,7 @@
+import { redirect } from "@/i18n/routing";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
-import { redirect } from "next/navigation";
+import { getTranslations, getLocale } from "next-intl/server";
+
 import { getCurrentUser } from "@/lib/get-current-user";
 import { hasPermission } from "@/lib/check-permission";
 import { Flag } from "lucide-react";
@@ -26,9 +27,9 @@ export async function generateMetadata({
 
 export default async function AdminCommunityReportsPage() {
   const user = await getCurrentUser();
-  if (!user) redirect("/auth/login");
+  if (!user) redirect({ href: "/auth/login", locale: await getLocale() });
   if (!hasPermission(user.role, { postReport: ["list"] })) {
-    redirect("/");
+    redirect({ href: "/", locale: await getLocale() });
   }
 
   const t = await getTranslations("Moderation.admin");

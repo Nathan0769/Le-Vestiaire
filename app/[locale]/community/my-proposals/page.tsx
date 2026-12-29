@@ -1,13 +1,12 @@
-import { redirect } from "next/navigation";
+import { Link, redirect } from "@/i18n/routing";
 import { pageAlternates } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
-import Link from "next/link";
 import { getCurrentUser } from "@/lib/get-current-user";
 import { MyProposalsList } from "@/components/proposals/my-proposals-list";
 import { Button } from "@/components/ui/button";
 import { Plus, Clock } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
 
 export async function generateMetadata({
   params,
@@ -29,7 +28,7 @@ export default async function MyProposalsPage() {
   const t = await getTranslations("Proposals.User");
 
   if (!user) {
-    redirect("/auth/login");
+    redirect({ href: "/auth/login", locale: await getLocale() });
   }
 
   const isContributor = user.role && ["contributor", "admin", "superadmin"].includes(user.role);

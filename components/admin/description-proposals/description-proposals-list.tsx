@@ -27,7 +27,7 @@ import { toast } from "sonner";
 import { Check, X, Clock, Loader2, FileText } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { JerseyType } from "@prisma/client";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 
 interface ProposalUser {
   id: string;

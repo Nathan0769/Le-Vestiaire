@@ -12,11 +12,12 @@ import {
 import { SupporterBadge } from "@/components/supporter/supporter-badge";
 import { ExternalLink, Heart, Loader2 } from "lucide-react";
 import { Link } from "@/i18n/routing";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 
 export function SubscriptionSettings() {
   const t = useTranslations("Settings.subscription");
+  const locale = useLocale();
   const user = useCurrentUser();
   const [loading, setLoading] = useState(false);
 
@@ -27,6 +28,8 @@ export function SubscriptionSettings() {
     try {
       const res = await fetch("/api/stripe/create-portal-session", {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ locale }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Erreur");

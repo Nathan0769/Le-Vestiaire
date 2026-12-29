@@ -14,7 +14,7 @@ import { maybeCheckAllAchievements } from "@/lib/achievements/check";
 import { RecapEntry } from "@/components/recap/recap-entry";
 import { pickTopAchievements } from "@/lib/achievements/top-achievements";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 

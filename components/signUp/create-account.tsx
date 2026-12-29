@@ -17,7 +17,7 @@ import { Label } from "@/components/ui/label";
 import { GoogleIcon } from "../icons/Google-icon";
 import { handleGoogleSignIn, handleSocialSignIn } from "@/lib/auth-client";
 import { AppleSignInButton } from "@/components/auth/apple-sign-in-button";
-import { isValidReturnTo } from "@/lib/auth-gate";
+import { internalReturnPath } from "@/lib/auth-gate";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { validatePasswordStrength } from "@/lib/password-validation";
@@ -83,7 +83,7 @@ export default function SignupPage({
   const [showConfirm, setShowConfirm] = useState(false);
 
   const safeReturnTo = useMemo(
-    () => (isValidReturnTo(returnTo) ? returnTo : undefined),
+    () => internalReturnPath(returnTo) ?? undefined,
     [returnTo]
   );
 

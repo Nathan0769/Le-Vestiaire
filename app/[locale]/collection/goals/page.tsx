@@ -1,6 +1,7 @@
+import { redirect } from "@/i18n/routing";
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+
+import { getTranslations, getLocale } from "next-intl/server";
 import { getCurrentUser } from "@/lib/get-current-user";
 import prisma from "@/lib/prisma";
 import { MyGoalsView } from "@/components/goals/my-goals-view";
@@ -14,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function MyGoalsPage() {
   const user = await getCurrentUser();
-  if (!user) redirect("/collection");
+  if (!user) redirect({ href: "/collection", locale: await getLocale() });
   const me = await prisma.user.findUnique({
     where: { id: user.id },
     select: { favoriteClub: { select: { id: true, name: true, logoUrl: true } } },

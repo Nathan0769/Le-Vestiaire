@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { useSearchParams, useRouter, usePathname } from "next/navigation";
-import { Link } from "@/i18n/routing";
+import { useSearchParams } from "next/navigation";
+import { Link, useRouter, usePathname } from "@/i18n/routing";
 import { UsersRound, Globe, ChevronUp, ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { PostCard } from "@/components/feed/post-card";

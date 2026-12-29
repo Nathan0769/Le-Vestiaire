@@ -1,15 +1,14 @@
 "use client";
 
 import { Card, CardContent } from "@/components/ui/card";
-import { localizedPath } from "@/lib/site-url";
 import { UserAvatar } from "@/components/profiles/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { SupporterBadge } from "@/components/supporter/supporter-badge";
 import { cn } from "@/lib/utils";
 import { Trophy, Medal, Heart } from "lucide-react";
 import type { LeaderboardEntry } from "@/types/leaderboard";
-import { useTranslations, useLocale } from "next-intl";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/routing";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useChristmasSeason } from "@/hooks/useChristmasSeason";
 import { SantaHat } from "@/components/seasonal/santa-hat";
@@ -26,7 +25,6 @@ export function LeaderboardCard({
   isCurrentUser = false,
 }: LeaderboardCardProps) {
   const t = useTranslations("Leaderboard.card");
-  const locale = useLocale();
   const getRankIcon = (rank: number) => {
     switch (rank) {
       case 1:
@@ -111,12 +109,12 @@ export function LeaderboardCard({
   const xmas = sup && inChristmasSeason;
 
   const href = isCurrentUser
-    ? localizedPath(locale, `/collection`)
+    ? `/collection`
     : entry.isAnonymous
-      ? localizedPath(locale, `/users/${entry.userId}/collection`)
+      ? `/users/${entry.userId}/collection`
       : entry.username
-        ? localizedPath(locale, `/u/${entry.username}/collection`)
-        : localizedPath(locale, `/users/${entry.userId}/collection`);
+        ? `/u/${entry.username}/collection`
+        : `/users/${entry.userId}/collection`;
 
   // Compte privé : collection réservée aux abonnés, la carte ne mène nulle part.
   const isLocked = (entry.isPrivate ?? false) && !isCurrentUser;

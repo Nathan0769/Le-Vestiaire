@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Heart, Loader2 } from "lucide-react";
 import { Link, useRouter } from "@/i18n/routing";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 type Interval = "monthly" | "yearly";
 
@@ -16,6 +16,7 @@ const PRICES: Record<Interval, string> = {
 
 export function SupporterPricing() {
   const t = useTranslations("Pricing");
+  const locale = useLocale();
   const router = useRouter();
   const [loading, setLoading] = useState<Interval | null>(null);
 
@@ -25,7 +26,7 @@ export function SupporterPricing() {
       const res = await fetch("/api/stripe/create-checkout-session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ interval }),
+        body: JSON.stringify({ interval, locale }),
       });
 
       if (res.status === 401) {

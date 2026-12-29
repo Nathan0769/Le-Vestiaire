@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 import { formatDistanceToNow } from "date-fns";
 import { fr, enUS, es, it, de, nl, pt } from "date-fns/locale";
 import { useLocale, useTranslations } from "next-intl";

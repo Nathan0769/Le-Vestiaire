@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
+import { localizedPath } from "@/lib/site-url";
 
-export async function GET(request: Request) {
-  const url = new URL(request.url);
-  const match = url.pathname.match(/\/w\/([^/]+)/);
-  const id = match?.[1];
-  return NextResponse.redirect(new URL(`/wishlist/share/${id}`, url.origin));
+type Params = { params: Promise<{ locale: string; id: string }> };
+
+// Garde la langue de l'adresse : /en/w/{id} mène à /en/wishlist/share/{id}.
+// Lue dans les params : le middleware réécrit /w/{id} en /fr/w/{id} en interne.
+export async function GET(request: Request, { params }: Params) {
+  const { locale, id } = await params;
+  const origin = new URL(request.url).origin;
+  return NextResponse.redirect(new URL(localizedPath(locale, `/wishlist/share/${encodeURIComponent(id)}`), origin));
 }

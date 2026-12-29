@@ -1,4 +1,6 @@
-import { redirect } from "next/navigation";
+import { redirect } from "@/i18n/routing";
+import { buildAuthUrl } from "@/lib/auth-gate";
+import { getLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import { pageAlternates } from "@/lib/site-url";
 import prisma from "@/lib/prisma";
@@ -27,7 +29,7 @@ export async function generateMetadata({
 
 export default async function AchievementsPage() {
   const user = await getCurrentUser();
-  if (!user) redirect("/auth/signin");
+  if (!user) redirect({ href: buildAuthUrl("login", "/achievements"), locale: await getLocale() });
 
   let newlyUnlocked: Array<{ key: string; category: string; tier: string | null }> = [];
   try {

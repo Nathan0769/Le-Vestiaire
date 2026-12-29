@@ -19,8 +19,10 @@ vi.mock("next/navigation", () => ({
   notFound: vi.fn(() => {
     throw new Error("NEXT_NOT_FOUND");
   }),
-  redirect: vi.fn((to: string) => {
-    throw new Error(`NEXT_REDIRECT ${to}`);
+}));
+vi.mock("@/i18n/routing", () => ({
+  redirect: vi.fn(({ href }: { href: string }) => {
+    throw new Error(`NEXT_REDIRECT ${href}`);
   }),
 }));
 vi.mock("@/lib/rate-limit", () => ({
@@ -54,7 +56,7 @@ async function blockedPair(reverse = false) {
   return { owner, viewer };
 }
 
-const screenProps = (userId: string) => ({ userId, basePath: "/fr/u/owner" });
+const screenProps = (userId: string) => ({ userId, basePath: "/u/owner" });
 const routeArgs = (username: string) =>
   [new Request("http://localhost"), { params: Promise.resolve({ username }) }] as const;
 

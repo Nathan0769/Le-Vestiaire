@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Image from "next/image";
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter, usePathname } from "@/i18n/routing";
 import { useMutation } from "@tanstack/react-query";
 import { Star, BadgeCheck, Pin, Heart } from "lucide-react";
 import {

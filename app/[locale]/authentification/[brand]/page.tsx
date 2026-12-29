@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { languageAlternates, localizedUrl } from "@/lib/site-url";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 import { BrandGuideComponent } from "@/components/authentification/brand-guide";
 import { ScanPlaceholder } from "@/components/authentification/scan-placeholder";
 import { SchemaMarkup } from "@/components/authentification/schema-markup";

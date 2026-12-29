@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
 import { UserAvatar } from "@/components/profiles/user-avatar";
 import { SupporterName } from "@/components/supporter/supporter-name";

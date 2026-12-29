@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Heart, Gift, Calendar, Shirt, ExternalLink } from "lucide-react";
 import Image from "next/image";
+import { Link } from "@/i18n/routing";
 import { useTranslations, useLocale } from "next-intl";
 import { translateJerseyName } from "@/lib/translate-jersey-name";
 import type { JerseyType } from "@/types/jersey";
@@ -177,7 +178,7 @@ export default function SharedWishlistClient({
               asChild
               className={`${config.button} text-white font-medium cursor-pointer`}
             >
-              <a
+              <Link
                 href="/"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -186,7 +187,7 @@ export default function SharedWishlistClient({
                 <Heart className="w-4 h-4" />
                 {t("brandName")}
                 <ExternalLink className="w-4 h-4" />
-              </a>
+              </Link>
             </Button>
           </div>
 

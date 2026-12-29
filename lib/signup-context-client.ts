@@ -1,4 +1,6 @@
+import { localeFromPath } from "@/lib/account-locale";
 import { isValidReturnTo } from "@/lib/auth-gate";
+import { localizedPath } from "@/lib/site-url";
 import { hasAnalyticsConsent } from "@/lib/cookie-consent";
 import type { SignupContext } from "@/lib/signup-attribution";
 
@@ -12,6 +14,16 @@ import type { SignupContext } from "@/lib/signup-attribution";
 
 const FIRST_PATH_KEY = "lv_first_path";
 
+/**
+ * `returnTo` est sans langue (liens de @/i18n/routing) : on lui remet celle de
+ * la page, que `signupLocale` lit dans `entryPath` pour la langue du compte.
+ */
+function withPageLocale(returnTo: string, pathname: string): string {
+  if (localeFromPath(returnTo)) return returnTo;
+  const locale = localeFromPath(pathname);
+  return locale ? localizedPath(locale, returnTo) : returnTo;
+}
+
 export function buildSignupContext(input: {
   pathname: string;
   search: string;
@@ -24,7 +36,9 @@ export function buildSignupContext(input: {
     new URLSearchParams(input.search).get("ref") ??
     (returnTo ? new URLSearchParams(returnTo.split("?")[1] ?? "").get("ref") : null);
 
-  const context: SignupContext = { entryPath: returnTo ?? input.pathname };
+  const context: SignupContext = {
+    entryPath: returnTo ? withPageLocale(returnTo, input.pathname) : input.pathname,
+  };
   if (input.referrer) context.referrer = input.referrer;
   if (ref) context.ref = ref;
   if (input.firstPath) context.firstPath = input.firstPath;

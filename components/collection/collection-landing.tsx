@@ -21,7 +21,7 @@ import {
 } from "../ui/accordion";
 import { Button } from "../ui/button";
 import { motion } from "motion/react";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 

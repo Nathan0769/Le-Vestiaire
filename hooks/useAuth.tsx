@@ -7,8 +7,10 @@ import {
   ReactNode,
   useRef,
 } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/routing";
 import { useQueryClient } from "@tanstack/react-query";
+import { useLocale } from "next-intl";
+import { localizedPath } from "@/lib/site-url";
 import { authClient, type SocialProvider } from "@/lib/auth-client";
 import { AuthUser, AuthContextValue } from "@/types/auth";
 import { useAnalyticsUser } from "@/hooks/useAnalyticsUser";
@@ -42,6 +44,7 @@ function resolveProvider(): "google" | "apple" | "email" {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const locale = useLocale();
   const queryClient = useQueryClient();
   const { data: session, isPending: sessionLoading } = authClient.useSession();
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -133,8 +136,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const { error, data } = await authClient.signIn.social({
         provider,
-        callbackURL: buildOnboardingUrl(returnTo),
-        errorCallbackURL: "/auth/login",
+        // Suivies par le navigateur, sans le router i18n : la langue affichée
+        // doit être dans l'adresse.
+        callbackURL: localizedPath(locale, buildOnboardingUrl(returnTo)),
+        errorCallbackURL: localizedPath(locale, "/auth/login"),
         // Relu au retour du fournisseur si le compte est créé (source d'inscription)
         additionalData: { signupContext: currentSignupContext(returnTo) },
       });

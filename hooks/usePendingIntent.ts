@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter, usePathname } from "@/i18n/routing";
 import { useAuth } from "@/hooks/useAuth";
 import { parsePendingIntent, type AuthGateIntent } from "@/lib/auth-gate";
 import { trackEvent } from "@/lib/analytics";

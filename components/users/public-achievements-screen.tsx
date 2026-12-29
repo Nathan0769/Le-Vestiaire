@@ -1,6 +1,7 @@
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "@/i18n/routing";
+import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/get-current-user";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
 import { Award } from "lucide-react";
 import prisma from "@/lib/prisma";
 import { canViewPrivateContent, isBlocked } from "@/lib/follow";
@@ -47,7 +48,7 @@ export async function PublicAchievementsScreen({
   if (!targetUser) notFound();
 
   if (currentUser && targetUser.id === currentUser.id) {
-    redirect("/achievements");
+    redirect({ href: "/achievements", locale: await getLocale() });
   }
 
   // Blocage dans un sens ou dans l'autre : même règle que les objectifs (les routes de l'app répondent 403 ACCESS_BLOCKED).

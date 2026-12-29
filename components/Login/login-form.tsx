@@ -4,7 +4,7 @@ import { FormEvent, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { authClient } from "@/lib/auth-client";
-import { isValidReturnTo } from "@/lib/auth-gate";
+import { internalReturnPath } from "@/lib/auth-gate";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/routing";
 import {
@@ -37,7 +37,7 @@ export function LoginForm({
   const [lastLoginMethod] = useState<string | null>(() => authClient.getLastUsedLoginMethod());
 
   const safeReturnTo = useMemo(
-    () => (isValidReturnTo(returnTo) ? returnTo : undefined),
+    () => internalReturnPath(returnTo) ?? undefined,
     [returnTo]
   );
 

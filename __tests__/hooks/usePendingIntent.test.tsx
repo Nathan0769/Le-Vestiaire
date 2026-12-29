@@ -2,9 +2,13 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook } from "@testing-library/react";
 
 const replace = vi.fn();
-vi.mock("next/navigation", () => ({
+// Chemin sans langue, comme le donne usePathname de @/i18n/routing : son router
+// remet celle de la page.
+vi.mock("@/i18n/routing", () => ({
   useRouter: () => ({ replace }),
-  usePathname: () => "/fr/jerseys/l1/clubs/c1/jerseys/j1",
+  usePathname: () => "/jerseys/l1/clubs/c1/jerseys/j1",
+}));
+vi.mock("next/navigation", () => ({
   // Sur une page mise en cache (rendu statique), Next interrompt le rendu des
   // qu'un composant lit useSearchParams hors Suspense : la fiche maillot passait en 500.
   useSearchParams: () => {
@@ -28,7 +32,7 @@ describe("usePendingIntent", () => {
     renderHook(() => usePendingIntent({ intent: "add_wishlist", jerseyId: "j1", onTrigger }));
 
     expect(onTrigger).toHaveBeenCalledTimes(1);
-    expect(replace).toHaveBeenCalledWith("/fr/jerseys/l1/clubs/c1/jerseys/j1?ref=x", { scroll: false });
+    expect(replace).toHaveBeenCalledWith("/jerseys/l1/clubs/c1/jerseys/j1?ref=x", { scroll: false });
   });
 
   it("ignore une intention destinee a un autre bouton", () => {

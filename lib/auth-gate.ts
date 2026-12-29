@@ -1,3 +1,4 @@
+import { locales } from "@/i18n/locales";
 import { normalizeRef } from "@/lib/signup-attribution";
 
 export const AUTH_GATE_INTENTS = ["add_collection", "add_wishlist", "report"] as const;
@@ -10,7 +11,25 @@ export function isValidReturnTo(value: string | null | undefined): value is stri
   if (!value.startsWith("/")) return false;
   if (value.startsWith("//")) return false;
   if (value.includes("://")) return false;
+  // Un navigateur lit "/\\evil.com" comme "//evil.com" et retire tabulations
+  // et retours à la ligne d'une URL : redirection ouverte sinon.
+  if (/[\\\u0000-\u001f\u007f]/.test(value)) return false;
   return true;
+}
+
+const LOCALE_PREFIX = new RegExp(`^/(${locales.join("|")})(?=/|\\?|$)`);
+
+/**
+ * `returnTo` sûr et sans langue, prêt pour `router.push` / `redirect` de
+ * `@/i18n/routing` (qui ajoutent la langue affichée), ou null. Les anciens
+ * liens portent encore `returnTo=/en/...` : la langue est retirée, sinon
+ * `/en/en/...`. Validé avant et après, car "/en//evil.com" devient "//evil.com".
+ */
+export function internalReturnPath(value: string | null | undefined): string | null {
+  if (!isValidReturnTo(value)) return null;
+  const stripped = value.replace(LOCALE_PREFIX, "");
+  const path = stripped === "" || stripped.startsWith("?") ? `/${stripped}` : stripped;
+  return isValidReturnTo(path) ? path : null;
 }
 
 export function buildReturnTo(currentPath: string, intent: AuthGateIntent): string {

@@ -1,8 +1,9 @@
+import { redirect } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/get-current-user";
 import { pageAlternates } from "@/lib/site-url";
-import { redirect } from "next/navigation";
+
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
 import { ChevronLeft } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import prisma from "@/lib/prisma";
@@ -28,7 +29,7 @@ export default async function CollectionValuePage() {
   const t = await getTranslations("MarketValue");
   const user = await getCurrentUser();
   if (!user) {
-    redirect("/auth/login");
+    redirect({ href: "/auth/login", locale: await getLocale() });
   }
 
   // Fonctionnalité réservée aux Supporters (plan PRO).
@@ -37,7 +38,7 @@ export default async function CollectionValuePage() {
     select: { plan: true },
   });
   if (!isSupporter(dbUser)) {
-    redirect("/soutien");
+    redirect({ href: "/soutien", locale: await getLocale() });
   }
 
   return (

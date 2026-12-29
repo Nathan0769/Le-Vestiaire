@@ -1,6 +1,6 @@
 import { getTranslations, getLocale } from "next-intl/server";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 import { Trophy, Shirt, Medal, Package } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { getGlobalStatsCached } from "@/lib/global-stats";

@@ -8,7 +8,7 @@ import WishlistLanding from "@/components/wishlist/wishlist-landing";
 import { Snowfall } from "@/components/seasonal/snowfall";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 import { getPartnerOffers } from "@/lib/partner-shops/offers";
 import { cfsOfferInput, wishlistOfferSummary } from "@/lib/wishlist-offers";
 import { WishlistGiftActions } from "@/components/wishlist/wishlist-gift-actions";

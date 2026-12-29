@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { localizedPath } from "@/lib/site-url";
-import { redirect } from "next/navigation";
+import { redirect } from "@/i18n/routing";
 import { getTranslations } from "next-intl/server";
 import { RecapView } from "@/components/recap/recap-view";
 import { buildAuthUrl } from "@/lib/auth-gate";
@@ -20,6 +19,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** Récap du membre connecté. Les données viennent de l'API, qui vérifie la session et la phase. */
 export default async function MyRecapPage({ params }: Props) {
   const { locale } = await params;
-  if (!(await getCurrentUser())) redirect(localizedPath(locale, buildAuthUrl("login", localizedPath(locale, `/bilan/${RECAP_YEAR}/moi`))));
+  if (!(await getCurrentUser())) redirect({ href: buildAuthUrl("login", `/bilan/${RECAP_YEAR}/moi`), locale });
   return <RecapView />;
 }

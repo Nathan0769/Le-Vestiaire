@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { goalsKeys } from "@/hooks/useGoals";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@/i18n/routing";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";

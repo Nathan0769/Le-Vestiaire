@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
+import { redirect } from "@/i18n/routing";
 
 export const dynamic = "force-dynamic";
 import { getCurrentUser } from "@/lib/get-current-user";
 import prisma from "@/lib/prisma";
 import { OnboardingFavoriteClub } from "@/components/auth/onboarding-favorite-club";
-import { isValidReturnTo } from "@/lib/auth-gate";
+import { internalReturnPath } from "@/lib/auth-gate";
 
 export const metadata: Metadata = {
   title: "Bienvenue - Le Vestiaire Foot",
@@ -13,17 +13,20 @@ export const metadata: Metadata = {
 };
 
 interface Props {
+  params: Promise<{ locale: string }>;
   searchParams: Promise<{ returnTo?: string }>;
 }
 
-export default async function OnboardingPage({ searchParams }: Props) {
+export default async function OnboardingPage({ params, searchParams }: Props) {
+  const { locale } = await params;
   const { returnTo } = await searchParams;
-  const safeReturnTo = isValidReturnTo(returnTo) ? returnTo : "/";
+  // Sans langue : redirect et router.push de @/i18n/routing ajoutent celle affichée.
+  const safeReturnTo = internalReturnPath(returnTo) ?? "/";
 
   const user = await getCurrentUser();
 
   if (!user) {
-    redirect("/auth/login");
+    redirect({ href: "/auth/login", locale });
   }
 
   const userProfile = await prisma.user.findUnique({
@@ -32,7 +35,7 @@ export default async function OnboardingPage({ searchParams }: Props) {
   });
 
   if (userProfile?.favoriteClubId) {
-    redirect(safeReturnTo);
+    redirect({ href: safeReturnTo, locale });
   }
 
   return (

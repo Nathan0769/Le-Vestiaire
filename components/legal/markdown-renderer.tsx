@@ -1,10 +1,21 @@
 import React from "react";
+import { useLocale } from "next-intl";
+import { localizedPath } from "@/lib/site-url";
+
+const MARKDOWN_LINK = /\[(.*?)\]\((.*?)\)/g;
+
+// HTML injecté hors React : un lien interne ("/cgv") reçoit ici la langue
+// affichée, que le Link de @/i18n/routing ajouterait ailleurs.
+function linkHref(locale: string, href: string): string {
+  return href.startsWith("/") && !href.startsWith("//") ? localizedPath(locale, href) : href;
+}
 
 interface MarkdownRendererProps {
   content: string;
 }
 
 export function MarkdownRenderer({ content }: MarkdownRendererProps) {
+  const locale = useLocale();
   const lines = content.split("\n");
   const elements: React.ReactNode[] = [];
   let currentList: string[] = [];
@@ -102,8 +113,9 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
         .substring(2)
         .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
         .replace(
-          /\[(.*?)\]\((.*?)\)/g,
-          '<a href="$2" class="text-primary hover:underline">$1</a>'
+          MARKDOWN_LINK,
+          (_, text: string, href: string) =>
+            `<a href="${linkHref(locale, href)}" class="text-primary hover:underline">${text}</a>`
         );
       currentList.push(content);
       continue;
@@ -114,8 +126,9 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
     const processedLine = line
       .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
       .replace(
-        /\[(.*?)\]\((.*?)\)/g,
-        '<a href="$2" class="text-primary hover:underline font-medium">$1</a>'
+        MARKDOWN_LINK,
+        (_, text: string, href: string) =>
+          `<a href="${linkHref(locale, href)}" class="text-primary hover:underline font-medium">${text}</a>`
       );
 
     elements.push(

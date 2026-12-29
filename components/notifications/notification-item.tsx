@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { UserAvatar } from "@/components/profiles/user-avatar";
 import { cn } from "@/lib/utils";

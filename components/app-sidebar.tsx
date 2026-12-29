@@ -39,7 +39,7 @@ import React from "react";
 import { useAchievementsUnreadCount } from "@/hooks/useAchievementsUnreadCount";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { isHotkeyPressed } from "react-hotkeys-hook";
-import { useRouter } from "@/i18n/routing";
+import { Link, useRouter } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
 import { LanguageSwitcher } from "@/components/ui/language-switcher";
 import { DEAL_LINKS } from "@/lib/deal-links";
@@ -173,34 +173,40 @@ export function AppSidebar() {
                           <SidebarMenuSub>
                             <SidebarMenuSubItem>
                               <SidebarMenuSubButton
-                                href="/feed"
+                                asChild
                                 isActive={false}
                                 className="hover:bg-primary/20"
                               >
-                                <span>{t("feed")}</span>
+                                <Link href="/feed">
+                                  <span>{t("feed")}</span>
+                                </Link>
                               </SidebarMenuSubButton>
                             </SidebarMenuSubItem>
                             <SidebarMenuSubItem>
                               <SidebarMenuSubButton
-                                href={
-                                  isContributor
-                                    ? "/community/propose-jersey"
-                                    : "/"
-                                }
+                                asChild
                                 isActive={false}
                                 className={
                                   isContributor
                                     ? "hover:bg-primary/20"
                                     : "text-gray-400 opacity-50"
                                 }
-                                onClick={
-                                  isContributor
-                                    ? undefined
-                                    : (e) => e.preventDefault()
-                                }
-                                tabIndex={isContributor ? 0 : -1}
                               >
-                                {t("jerseySuggestions")}
+                                <Link
+                                  href={
+                                    isContributor
+                                      ? "/community/propose-jersey"
+                                      : "/"
+                                  }
+                                  onClick={
+                                    isContributor
+                                      ? undefined
+                                      : (e) => e.preventDefault()
+                                  }
+                                  tabIndex={isContributor ? 0 : -1}
+                                >
+                                  {t("jerseySuggestions")}
+                                </Link>
                               </SidebarMenuSubButton>
                             </SidebarMenuSubItem>
                           </SidebarMenuSub>
@@ -226,7 +232,7 @@ export function AppSidebar() {
                           <span>{item.title}</span>
                         </div>
                       ) : (
-                        <a href={item.url} className="flex items-center w-full justify-between">
+                        <Link href={item.url} className="flex items-center w-full justify-between">
                           <span className="flex items-center gap-3">
                             <item.icon className="h-5 w-5" />
                             <span>{item.title}</span>
@@ -236,7 +242,7 @@ export function AppSidebar() {
                               {item.badgeCount}
                             </span>
                           )}
-                        </a>
+                        </Link>
                       )}
                     </SidebarMenuButton>
                   </SidebarMenuItem>

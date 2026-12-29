@@ -9,7 +9,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { ProposeDescriptionModal } from "./propose-description-modal";
 import { PlayersDisplay } from "./players-display";
 import { PalmaresDisplay } from "./palmares-display";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 
 interface JerseyTabsProps {

@@ -1,4 +1,5 @@
-import { redirect } from "next/navigation";
+import { redirect } from "@/i18n/routing";
+import { getLocale } from "next-intl/server";
 import { getCurrentUser } from "@/lib/get-current-user";
 
 export const dynamic = "force-dynamic";
@@ -16,12 +17,12 @@ export default async function AdminLayout({
 
   // Vérifier l'authentification
   if (!user) {
-    redirect("/auth/login");
+    redirect({ href: "/auth/login", locale: await getLocale() });
   }
 
   // Vérifier que l'utilisateur est admin ou superadmin
   if (user.role !== "admin" && user.role !== "superadmin") {
-    redirect("/");
+    redirect({ href: "/", locale: await getLocale() });
   }
 
   return (

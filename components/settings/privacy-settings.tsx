@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/profiles/user-avatar";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 import { Lock } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 import { useFollow } from "@/hooks/useFollow";

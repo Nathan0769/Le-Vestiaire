@@ -13,7 +13,7 @@ import {
   TrendingUp,
   type LucideIcon,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { ShareableCard } from "@/components/supporter/shareable-card";
 import { SupporterBadge } from "@/components/supporter/supporter-badge";
@@ -65,6 +65,7 @@ export function MemberArea({
   since,
 }: MemberAreaProps) {
   const t = useTranslations("Pricing");
+  const locale = useLocale();
   const { subscription, loading: subLoading } = useSubscription();
   const [portalLoading, setPortalLoading] = useState(false);
 
@@ -73,6 +74,8 @@ export function MemberArea({
     try {
       const res = await fetch("/api/stripe/create-portal-session", {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ locale }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Erreur");

@@ -1,4 +1,6 @@
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "@/i18n/routing";
+import { getLocale } from "next-intl/server";
+import { notFound } from "next/navigation";
 import prisma from "@/lib/prisma";
 
 interface Props {
@@ -12,5 +14,5 @@ export default async function LegacyFriendWishlistRedirect({ params }: Props) {
     select: { username: true },
   });
   if (!target) notFound();
-  redirect(`/u/${target.username}/wishlist`);
+  redirect({ href: `/u/${target.username}/wishlist`, locale: await getLocale() });
 }

@@ -8,7 +8,7 @@ import { SupporterName } from "@/components/supporter/supporter-name";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search, UserPlus, Clock, UserCheck } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 
 export function SearchUsers() {
   const t = useTranslations("Follow");

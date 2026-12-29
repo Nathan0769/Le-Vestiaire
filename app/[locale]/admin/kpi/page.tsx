@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 import { ArrowLeft } from "lucide-react";
 import { getAdminKpis } from "@/lib/admin/kpi";
 import { parsePeriod, parsePlatform } from "@/lib/admin/kpi-math";

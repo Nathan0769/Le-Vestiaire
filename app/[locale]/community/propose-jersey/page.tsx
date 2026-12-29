@@ -1,9 +1,9 @@
-import { redirect } from "next/navigation";
+import { redirect } from "@/i18n/routing";
 import { pageAlternates } from "@/lib/site-url";
 import { getCurrentUser } from "@/lib/get-current-user";
 import { ProposeJerseyForm } from "@/components/proposals/propose-jersey-form";
 import { Lightbulb } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
@@ -27,11 +27,11 @@ export default async function ProposeJerseyPage() {
   const t = await getTranslations("Proposals.User");
 
   if (!user) {
-    redirect("/auth/login");
+    redirect({ href: "/auth/login", locale: await getLocale() });
   }
 
   if (!user.role || !["contributor", "admin", "superadmin"].includes(user.role)) {
-    redirect("/?error=insufficient-permissions");
+    redirect({ href: "/?error=insufficient-permissions", locale: await getLocale() });
   }
 
   return (

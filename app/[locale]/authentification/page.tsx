@@ -1,6 +1,6 @@
 import { Shield } from "lucide-react";
 import { languageAlternates, localizedUrl } from "@/lib/site-url";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 import { BrandGrid } from "@/components/authentification/brand-grid";
 import { AdBanner } from "@/components/authentification/ad-banner";
 import { getBrands, getSupporterVsProGuide } from "@/lib/authentication-content";

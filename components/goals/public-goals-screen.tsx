@@ -1,4 +1,5 @@
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "@/i18n/routing";
+import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Target } from "lucide-react";
 import prisma from "@/lib/prisma";
@@ -16,7 +17,7 @@ import type { GoalCard as GoalCardData, GoalDetail } from "@/types/goals";
 
 interface Props {
   userId: string;
-  /** Avec la langue (`/en/u/nathan`, sans préfixe en français), comme les autres onglets du profil public. */
+  /** Sans langue (`/u/nathan`) : Link, BackButton et redirect de @/i18n/routing ajoutent celle affichée. */
   basePath: string;
   goalId?: string;
 }
@@ -39,7 +40,7 @@ export async function PublicGoalsScreen({ userId, basePath, goalId }: Props) {
   if (!target) notFound();
 
   const access = await goalAccess(currentUser?.id ?? null, target);
-  if (access === "owner") redirect(goalId ? `/collection/goals/${goalId}` : "/collection/goals");
+  if (access === "owner") redirect({ href: goalId ? `/collection/goals/${goalId}` : "/collection/goals", locale });
   if (access === "blocked") notFound();
   const displayName = target.leaderboardAnonymous ? tPublic("anonymous") : target.username ?? target.name;
   if (access === "private") {
@@ -54,8 +55,6 @@ export async function PublicGoalsScreen({ userId, basePath, goalId }: Props) {
   }
 
   const today = new Date();
-  // Liens internes sans la langue : le Link localisé l'ajoute.
-  const relBase = basePath.replace(/^\/[a-z]{2}(?=\/)/, "");
   let cards: GoalCardData[] | null = null;
   let detail: GoalDetail | null = null;
   if (goalId) {
@@ -84,7 +83,7 @@ export async function PublicGoalsScreen({ userId, basePath, goalId }: Props) {
       ) : cards && cards.length > 0 ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {cards.map((g) => (
-            <GoalCard key={g.id} goal={g} href={`${relBase}/goals/${g.id}`} />
+            <GoalCard key={g.id} goal={g} href={`${basePath}/goals/${g.id}`} />
           ))}
         </div>
       ) : (

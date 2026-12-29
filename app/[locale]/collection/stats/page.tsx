@@ -1,8 +1,9 @@
+import { redirect } from "@/i18n/routing";
 import { getCurrentUser } from "@/lib/get-current-user";
 import { pageAlternates } from "@/lib/site-url";
-import { redirect } from "next/navigation";
+
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
 import { CollectionStatsView } from "@/components/collection/stats/collection-stats-view";
 import { BarChart3 } from "lucide-react";
 
@@ -38,7 +39,7 @@ export default async function CollectionStatsPage() {
   const user = await getCurrentUser();
 
   if (!user) {
-    redirect("/auth/login");
+    redirect({ href: "/auth/login", locale: await getLocale() });
   }
 
   return (

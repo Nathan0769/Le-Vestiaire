@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import { pageAlternates } from "@/lib/site-url";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 import { getTranslations } from "next-intl/server";
 import { getLegalContent } from "@/lib/legal-content";
 import { MarkdownRenderer } from "@/components/legal/markdown-renderer";
