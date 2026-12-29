@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { cookieLocalePath, localeCookieToSet, unprefixedDefaultLocalePath } from "@/lib/default-locale-redirect";
+import { unprefixedDefaultLocalePath } from "@/lib/default-locale-redirect";
 
 describe("unprefixedDefaultLocalePath", () => {
   it("retire le préfixe /fr et garde la query string", () => {
@@ -20,44 +20,5 @@ describe("unprefixedDefaultLocalePath", () => {
       unprefixedDefaultLocalePath("/france", ""),
       unprefixedDefaultLocalePath("/fransk/fr", ""),
     ]).toEqual([null, null, null, null, null]);
-  });
-});
-
-describe("cookieLocalePath", () => {
-  it("renvoie vers la langue du cookie une adresse sans préfixe, query gardée", () => {
-    expect([
-      cookieLocalePath("/jerseys", "?page=2", "en"),
-      cookieLocalePath("/", "", "de"),
-      cookieLocalePath("/", "?utm=x", "it"),
-    ]).toEqual(["/en/jerseys?page=2", "/de", "/it?utm=x"]);
-  });
-
-  it("affiche le français sans cookie, avec fr ou une valeur inconnue", () => {
-    expect([
-      cookieLocalePath("/jerseys", "", undefined),
-      cookieLocalePath("/jerseys", "", "fr"),
-      cookieLocalePath("/jerseys", "", "xx"),
-    ]).toEqual([null, null, null]);
-  });
-
-  it("ne touche pas une adresse déjà préfixée", () => {
-    expect([
-      cookieLocalePath("/en/jerseys", "", "de"),
-      cookieLocalePath("/de", "", "en"),
-    ]).toEqual([null, null]);
-  });
-});
-
-describe("localeCookieToSet", () => {
-  it("donne la langue d'une page préfixée quand le cookie est absent ou différent", () => {
-    expect([
-      localeCookieToSet("/en/jerseys", undefined),
-      localeCookieToSet("/de", "en"),
-      localeCookieToSet("/en/jerseys", "en"),
-    ]).toEqual(["en", "de", null]);
-  });
-
-  it("ne pose rien sur une page française sans préfixe", () => {
-    expect([localeCookieToSet("/jerseys", undefined), localeCookieToSet("/", "fr")]).toEqual([null, null]);
   });
 });

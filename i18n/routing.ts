@@ -7,10 +7,14 @@ export const routing = defineRouting({
   defaultLocale,
   // Une seule adresse par page française : /jerseys, jamais /fr/jerseys.
   localePrefix: "as-needed",
-  // Accept-Language n'est jamais lu : Googlebot (souvent en en-US) doit
-  // recevoir la page FR, pas une redirection vers /en. Seul le cookie
-  // NEXT_LOCALE renvoie, provisoirement, vers une autre langue (middleware.ts).
+  // La langue vient seulement de l'adresse. Ni Accept-Language (Googlebot,
+  // souvent en en-US, doit recevoir la page FR en 200) ni cookie : les liens
+  // internes passent par Link / redirect / useRouter ci-dessous, qui gardent
+  // la langue affichée.
   localeDetection: false,
+  // Aucun cookie NEXT_LOCALE écrit (middleware ni sélecteur de langue) :
+  // personne ne le lit plus depuis le retrait de la redirection par cookie.
+  localeCookie: false,
   // Les hreflang viennent du HTML seulement (lib/site-url.ts).
   alternateLinks: false,
 });
