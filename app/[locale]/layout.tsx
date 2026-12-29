@@ -130,16 +130,6 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale} suppressHydrationWarning>
-      <head>
-        {/* impact.com exige `value` : l'API metadata ne génère que `content`,
-            et le spread contourne le type de <meta>, qui ignore `value`. */}
-        <meta
-          {...{
-            name: "impact-site-verification",
-            value: "057ac337-e84f-4ef3-88ef-db1f8d49a5dc",
-          }}
-        />
-      </head>
       <body>
         <script
           type="application/ld+json"
