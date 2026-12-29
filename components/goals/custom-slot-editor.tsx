@@ -5,60 +5,52 @@ import Image from "next/image";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { ChevronLeft, Search } from "lucide-react";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useDebounce } from "@/hooks/useDebounce";
-import { GoalApiError, useDeleteSlot, useSaveSlot } from "@/hooks/useGoals";
-import { cn } from "@/lib/utils";
+import { JerseyPicker, useJerseyTitle, type PickedJersey, type PickerCollectionRow } from "@/components/goals/jersey-picker";
+import { GoalApiError, useDeleteSlot, useSaveSlot, type SlotInput } from "@/hooks/useGoals";
+import { slotDuplicateOf } from "@/lib/goals/slot-duplicate";
 import type { GoalSlot } from "@/types/goals";
 
-interface PickedJersey {
-  id: string;
-  name: string;
-  imageUrl: string | null;
+function initialJersey(slot: GoalSlot | null): PickedJersey | null {
+  // Maillot visé, sinon (anciennes cases) l'exemplaire lié.
+  const ref = slot?.suggestedJersey ?? slot?.jersey ?? null;
+  if (!ref) return null;
+  return { id: ref.jerseyId, name: ref.name, imageUrl: ref.imageUrl, season: ref.season, type: ref.type, clubName: slot?.club?.name ?? null };
 }
 
-interface CollectionRow {
-  id: string;
-  jerseyId: string;
-  jersey: { name: string; imageUrl: string | null };
-}
-
-/** Case d'un objectif libre : nom, maillot visé (catalogue) et/ou maillot de ma collection. */
+/**
+ * Case d'un objectif libre : un nom et, au choix, un maillot. Un maillot de la
+ * collection remplit la case (le serveur place l'exemplaire le plus récent) ;
+ * un maillot du catalogue pas encore possédé la laisse à trouver.
+ */
 export function CustomSlotEditor({
   goalId,
   slot,
+  slots,
   open,
   onClose,
 }: {
   goalId: string;
   slot: GoalSlot | null;
+  /** Cases déjà chargées dans la page : doublon signalé sans appel au serveur. */
+  slots: GoalSlot[];
   open: boolean;
   onClose: () => void;
 }) {
   const t = useTranslations("Goals.slotEditor");
   const tErr = useTranslations("Goals.errors");
+  const title = useJerseyTitle();
   const save = useSaveSlot(goalId);
   const remove = useDeleteSlot(goalId);
   const [label, setLabel] = useState(slot?.label ?? "");
-  const [target, setTarget] = useState<PickedJersey | null>(
-    slot?.suggestedJersey ? { id: slot.suggestedJersey.jerseyId, name: slot.suggestedJersey.name, imageUrl: slot.suggestedJersey.imageUrl } : null
-  );
-  const [placedId, setPlacedId] = useState<string | null>(slot?.jersey?.userJerseyId ?? null);
-  const [search, setSearch] = useState("");
-  const debounced = useDebounce(search, 300);
+  const [initial] = useState(() => initialJersey(slot));
+  const [picked, setPicked] = useState<PickedJersey | null>(initial);
+  const [view, setView] = useState<"form" | "picker">("form");
 
-  const catalogue = useQuery({
-    queryKey: ["goals", "jersey-search", debounced],
-    enabled: open && debounced.trim().length >= 2,
-    queryFn: async () => {
-      const res = await fetch(`/api/jerseys?search=${encodeURIComponent(debounced.trim())}&limit=8`);
-      if (!res.ok) return [];
-      return ((await res.json()).jerseys ?? []) as PickedJersey[];
-    },
-  });
   const collection = useQuery({
     queryKey: ["goals", "my-collection"],
     enabled: open,
@@ -66,9 +58,11 @@ export function CustomSlotEditor({
     queryFn: async () => {
       const res = await fetch("/api/collection");
       if (!res.ok) return [];
-      return (await res.json()) as CollectionRow[];
+      return (await res.json()) as PickerCollectionRow[];
     },
   });
+  const owned = collection.data ? collection.data.some((r) => r.jerseyId === picked?.id) : null;
+  const duplicate = slotDuplicateOf(picked?.id ?? null, slots, slot?.slotId ?? null);
 
   const fail = (e: unknown) => {
     const code = e instanceof GoalApiError ? e.code : null;
@@ -77,113 +71,131 @@ export function CustomSlotEditor({
   };
 
   const submit = () => {
-    save.mutate(
-      { slotId: slot?.slotId ?? undefined, label: label.trim(), jerseyId: target?.id ?? null, userJerseyId: placedId },
-      { onSuccess: onClose, onError: fail }
-    );
+    const changed = (picked?.id ?? null) !== (initial?.id ?? null);
+    // Maillot inchangé : seul le nom part, l'exemplaire lié d'une ancienne case reste.
+    // Maillot changé : plus d'exemplaire précis, le serveur place le plus récent.
+    const body: SlotInput = !slot?.slotId
+      ? { label: label.trim(), jerseyId: picked?.id ?? null }
+      : changed
+        ? { label: label.trim(), jerseyId: picked?.id ?? null, userJerseyId: null }
+        : { label: label.trim() };
+    save.mutate({ slotId: slot?.slotId ?? undefined, ...body }, { onSuccess: onClose, onError: fail });
   };
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{slot ? t("editTitle") : t("newTitle")}</DialogTitle>
-        </DialogHeader>
-        {/* min-w-0 : enfant de la grille de DialogContent ; sans lui, la rangée de vignettes élargit toute la fenêtre. */}
-        <div className="min-w-0 space-y-5">
-          <div className="space-y-2">
-            <Label htmlFor="slot-label">{t("label")}</Label>
-            <Input id="slot-label" value={label} maxLength={40} placeholder={t("labelPlaceholder")} onChange={(e) => setLabel(e.target.value)} />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="slot-target">{t("target")}</Label>
-            {target ? (
-              <div className="flex items-center gap-3 rounded-md border border-border p-2">
-                <div className="relative h-12 w-10 shrink-0 overflow-hidden rounded bg-muted">
-                  {target.imageUrl && <Image src={target.imageUrl} alt="" fill unoptimized className="object-contain" />}
-                </div>
-                <p className="min-w-0 flex-1 truncate text-sm">{target.name}</p>
-                <Button type="button" variant="ghost" size="sm" className="cursor-pointer" onClick={() => setTarget(null)}>
-                  {t("none")}
-                </Button>
-              </div>
-            ) : (
-              <>
-                <Input id="slot-target" value={search} placeholder={t("targetPlaceholder")} onChange={(e) => setSearch(e.target.value)} />
-                {(catalogue.data ?? []).length > 0 && (
-                  <ul className="max-h-48 overflow-y-auto rounded-md border border-border">
-                    {catalogue.data!.map((j) => (
-                      <li key={j.id}>
-                        <button
-                          type="button"
-                          className="flex w-full cursor-pointer items-center gap-3 px-2 py-1.5 text-left text-sm hover:bg-accent"
-                          onClick={() => {
-                            setTarget(j);
-                            setSearch("");
-                          }}
-                        >
-                          <span className="relative h-10 w-8 shrink-0 overflow-hidden rounded bg-muted">
-                            {j.imageUrl && <Image src={j.imageUrl} alt="" fill unoptimized className="object-contain" />}
-                          </span>
-                          <span className="truncate">{j.name}</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <Label>{t("placed")}</Label>
-            <div className="flex max-h-40 gap-2 overflow-x-auto pb-1">
+        {view === "picker" ? (
+          <>
+            <DialogHeader className="flex-row items-center gap-1 space-y-0 text-left">
               <button
                 type="button"
-                onClick={() => setPlacedId(null)}
-                className={cn(
-                  "flex h-16 w-14 shrink-0 cursor-pointer items-center justify-center rounded-md border text-xs",
-                  placedId === null ? "border-primary text-primary" : "border-border text-muted-foreground"
-                )}
+                aria-label={t("back")}
+                onClick={() => setView("form")}
+                className="-ml-2 flex size-8 cursor-pointer items-center justify-center rounded-md hover:bg-accent"
               >
-                {t("none")}
+                <ChevronLeft className="size-5" aria-hidden />
               </button>
-              {(collection.data ?? []).map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  title={item.jersey.name}
-                  onClick={() => setPlacedId(item.id)}
-                  className={cn(
-                    "relative h-16 w-14 shrink-0 cursor-pointer overflow-hidden rounded-md border bg-muted",
-                    placedId === item.id ? "border-primary ring-2 ring-primary" : "border-border"
-                  )}
-                >
-                  {item.jersey.imageUrl && <Image src={item.jersey.imageUrl} alt={item.jersey.name} fill unoptimized className="object-contain p-1" />}
-                </button>
-              ))}
+              <DialogTitle>{t("pickerTitle")}</DialogTitle>
+            </DialogHeader>
+            <JerseyPicker
+              collection={collection.data ?? []}
+              slots={slots}
+              currentSlotId={slot?.slotId ?? null}
+              onPick={(j) => {
+                setPicked(j);
+                setView("form");
+              }}
+            />
+          </>
+        ) : (
+          <>
+            <DialogHeader>
+              <DialogTitle>{slot ? t("editTitle") : t("newTitle")}</DialogTitle>
+            </DialogHeader>
+            {/* min-w-0 : enfant de la grille de DialogContent, garde les champs à la largeur de la fenêtre. */}
+            <div className="min-w-0 space-y-5">
+              <div className="space-y-2">
+                <Label htmlFor="slot-label">{t("label")}</Label>
+                <Input id="slot-label" value={label} maxLength={40} placeholder={t("labelPlaceholder")} onChange={(e) => setLabel(e.target.value)} />
+              </div>
+
+              <div className="space-y-2">
+                <span className="text-sm leading-none font-medium">{t("jersey")}</span>
+                {picked ? (
+                  <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border p-2.5">
+                    <div className="relative h-[60px] w-[52px] shrink-0 overflow-hidden rounded-md bg-muted">
+                      {picked.imageUrl && <Image src={picked.imageUrl} alt="" fill unoptimized className="object-contain p-0.5" />}
+                    </div>
+                    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <span className="text-[15px] font-semibold">{title(picked.type, picked.season)}</span>
+                      <span className="truncate text-[13px] text-muted-foreground">{picked.clubName ?? picked.name}</span>
+                      {owned !== null && (
+                        <span
+                          className={
+                            owned
+                              ? "mt-1 self-start rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary"
+                              : "mt-1 self-start rounded-full border border-border px-2.5 py-0.5 text-xs font-medium text-muted-foreground"
+                          }
+                        >
+                          {owned ? t("inCollection") : t("toFind")}
+                        </span>
+                      )}
+                    </div>
+                    {/* En 375 px les boutons passent sous le maillot, pour garder le titre sur une ligne. */}
+                    <div className="flex w-full justify-end gap-2 sm:w-auto sm:shrink-0 sm:flex-col sm:items-end sm:gap-1">
+                      <Button type="button" variant="outline" size="sm" className="cursor-pointer" onClick={() => setView("picker")}>
+                        {t("change")}
+                      </Button>
+                      <Button type="button" variant="ghost" size="sm" className="cursor-pointer text-muted-foreground" onClick={() => setPicked(null)}>
+                        {t("noJersey")}
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setView("picker")}
+                    className="flex h-12 w-full cursor-pointer items-center gap-2.5 rounded-lg border border-dashed border-border px-3.5 text-[15px] text-primary hover:bg-accent"
+                  >
+                    <Search className="size-4" aria-hidden />
+                    {t("choose")}
+                  </button>
+                )}
+                {duplicate ? (
+                  <p className="text-[13px] text-destructive" role="alert">
+                    {t("duplicate", { label: duplicate.label })}
+                  </p>
+                ) : (
+                  <p className="text-[13px] leading-snug text-muted-foreground">{t("fillHint")}</p>
+                )}
+              </div>
             </div>
-          </div>
-        </div>
-        <DialogFooter className="gap-2 sm:justify-between">
-          {slot?.slotId ? (
-            <Button
-              type="button"
-              variant="ghost"
-              className="cursor-pointer text-destructive"
-              disabled={remove.isPending}
-              onClick={() => remove.mutate(slot.slotId!, { onSuccess: onClose, onError: fail })}
-            >
-              {t("delete")}
-            </Button>
-          ) : (
-            <span />
-          )}
-          <Button type="button" className="cursor-pointer" disabled={label.trim().length === 0 || save.isPending} onClick={submit}>
-            {t("save")}
-          </Button>
-        </DialogFooter>
+            <DialogFooter className="gap-2 sm:justify-between">
+              {slot?.slotId ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="cursor-pointer text-destructive"
+                  disabled={remove.isPending}
+                  onClick={() => remove.mutate(slot.slotId!, { onSuccess: onClose, onError: fail })}
+                >
+                  {t("delete")}
+                </Button>
+              ) : (
+                <span />
+              )}
+              <Button
+                type="button"
+                className="cursor-pointer"
+                disabled={label.trim().length === 0 || save.isPending || duplicate !== null}
+                onClick={submit}
+              >
+                {t("save")}
+              </Button>
+            </DialogFooter>
+          </>
+        )}
       </DialogContent>
     </Dialog>
   );

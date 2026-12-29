@@ -1,0 +1,291 @@
+{
+  "description": "Cas de la recherche de maillots (lib/jersey-search.ts), relus par le web et par LeVestiaireTests (iOS). Un cas = une recherche, un maillot, et s'il doit être trouvé.",
+  "cases": [
+    {
+      "query": "lyon 2008",
+      "item": {
+        "name": "Maillot Domicile Olympique Lyonnais 2008-09",
+        "season": "2008-09",
+        "type": "HOME",
+        "clubName": "Olympique Lyonnais",
+        "clubShortName": "OL"
+      },
+      "match": true
+    },
+    {
+      "query": "lyon domicile",
+      "item": {
+        "name": "Maillot Domicile Olympique Lyonnais 2008-09",
+        "season": "2008-09",
+        "type": "HOME",
+        "clubName": "Olympique Lyonnais",
+        "clubShortName": "OL"
+      },
+      "match": true
+    },
+    {
+      "query": "domicile lyon",
+      "item": {
+        "name": "Maillot Domicile Olympique Lyonnais 2008-09",
+        "season": "2008-09",
+        "type": "HOME",
+        "clubName": "Olympique Lyonnais",
+        "clubShortName": "OL"
+      },
+      "match": true
+    },
+    {
+      "query": "maillot lyon",
+      "item": {
+        "name": "Maillot Domicile Olympique Lyonnais 2008-09",
+        "season": "2008-09",
+        "type": "HOME",
+        "clubName": "Olympique Lyonnais",
+        "clubShortName": "OL"
+      },
+      "match": true
+    },
+    {
+      "query": "lyon exterieur",
+      "item": {
+        "name": "Maillot Extérieur Olympique Lyonnais 2008-09",
+        "season": "2008-09",
+        "type": "AWAY",
+        "clubName": "Olympique Lyonnais",
+        "clubShortName": "OL"
+      },
+      "match": true
+    },
+    {
+      "query": "lyon exterieur",
+      "item": {
+        "name": "Maillot Domicile Olympique Lyonnais 2008-09",
+        "season": "2008-09",
+        "type": "HOME",
+        "clubName": "Olympique Lyonnais",
+        "clubShortName": "OL"
+      },
+      "match": false
+    },
+    {
+      "query": "Exterieur",
+      "item": {
+        "name": "Maillot Extérieur Olympique Lyonnais 2008-09",
+        "season": "2008-09",
+        "type": "AWAY",
+        "clubName": "Olympique Lyonnais",
+        "clubShortName": "OL"
+      },
+      "match": true
+    },
+    {
+      "query": "lyon exteri",
+      "item": {
+        "name": "Maillot Extérieur Olympique Lyonnais 2008-09",
+        "season": "2008-09",
+        "type": "AWAY",
+        "clubName": "Olympique Lyonnais",
+        "clubShortName": "OL"
+      },
+      "match": true
+    },
+    {
+      "query": "lyon away",
+      "item": {
+        "name": "Maillot Extérieur Olympique Lyonnais 2008-09",
+        "season": "2008-09",
+        "type": "AWAY",
+        "clubName": "Olympique Lyonnais",
+        "clubShortName": "OL"
+      },
+      "match": true
+    },
+    {
+      "query": "lyon away",
+      "item": {
+        "name": "Maillot Domicile Olympique Lyonnais 2008-09",
+        "season": "2008-09",
+        "type": "HOME",
+        "clubName": "Olympique Lyonnais",
+        "clubShortName": "OL"
+      },
+      "match": false
+    },
+    {
+      "query": "lyon 2009",
+      "item": {
+        "name": "Maillot Domicile Olympique Lyonnais 2008-09",
+        "season": "2008-09",
+        "type": "HOME",
+        "clubName": "Olympique Lyonnais",
+        "clubShortName": "OL"
+      },
+      "match": false
+    },
+    {
+      "query": "lyon 2008/09",
+      "item": {
+        "name": "Maillot Domicile Olympique Lyonnais 2008-09",
+        "season": "2008-09",
+        "type": "HOME",
+        "clubName": "Olympique Lyonnais",
+        "clubShortName": "OL"
+      },
+      "match": true
+    },
+    {
+      "query": "real 2017",
+      "item": {
+        "name": "Maillot Domicile Real Madrid 2017-18",
+        "season": "2017-18",
+        "type": "HOME",
+        "clubName": "Real Madrid",
+        "clubShortName": "RMA"
+      },
+      "match": true
+    },
+    {
+      "query": "real madrid 2017",
+      "item": {
+        "name": "Maillot Domicile Real Madrid 2017-18",
+        "season": "2017-18",
+        "type": "HOME",
+        "clubName": "Real Madrid",
+        "clubShortName": "RMA"
+      },
+      "match": true
+    },
+    {
+      "query": "juve 2019",
+      "item": {
+        "name": "Maillot Domicile Juventus 2019-20",
+        "season": "2019-20",
+        "type": "HOME",
+        "clubName": "Juventus",
+        "clubShortName": "JUV"
+      },
+      "match": true
+    },
+    {
+      "query": "arsenal third",
+      "item": {
+        "name": "Maillot Third Arsenal 2021-22",
+        "season": "2021-22",
+        "type": "THIRD",
+        "clubName": "Arsenal",
+        "clubShortName": "ARS"
+      },
+      "match": true
+    },
+    {
+      "query": "arsenal third",
+      "item": {
+        "name": "Maillot Domicile Olympique Lyonnais 2008-09",
+        "season": "2008-09",
+        "type": "HOME",
+        "clubName": "Olympique Lyonnais",
+        "clubShortName": "OL"
+      },
+      "match": false
+    },
+    {
+      "query": "olympique lyonnais",
+      "item": {
+        "name": "Maillot Domicile Olympique Lyonnais 2008-09",
+        "season": "2008-09",
+        "type": "HOME",
+        "clubName": "Olympique Lyonnais",
+        "clubShortName": "OL"
+      },
+      "match": true
+    },
+    {
+      "query": "OL",
+      "item": {
+        "name": "Maillot Domicile Olympique Lyonnais 2008-09",
+        "season": "2008-09",
+        "type": "HOME",
+        "clubName": "Olympique Lyonnais",
+        "clubShortName": "OL"
+      },
+      "match": true
+    },
+    {
+      "query": "france 2026",
+      "item": {
+        "name": "Maillot Domicile France 2026",
+        "season": "2026",
+        "type": "HOME",
+        "clubName": "France",
+        "clubShortName": "FRA"
+      },
+      "match": true
+    },
+    {
+      "query": "nimes",
+      "item": {
+        "name": "Maillot Domicile Nîmes Olympique 2010-11",
+        "season": "2010-11",
+        "type": "HOME",
+        "clubName": "Nîmes Olympique",
+        "clubShortName": "NIM"
+      },
+      "match": true
+    },
+    {
+      "query": "Nîmes domicile 2010",
+      "item": {
+        "name": "Maillot Domicile Nîmes Olympique 2010-11",
+        "season": "2010-11",
+        "type": "HOME",
+        "clubName": "Nîmes Olympique",
+        "clubShortName": "NIM"
+      },
+      "match": true
+    },
+    {
+      "query": "lyon",
+      "item": {
+        "name": "Maillot Domicile Real Madrid 2017-18",
+        "season": "2017-18",
+        "type": "HOME",
+        "clubName": "Real Madrid",
+        "clubShortName": "RMA"
+      },
+      "match": false
+    },
+    {
+      "query": "1",
+      "item": {
+        "name": "Maillot Domicile Paris FC 2001-02",
+        "season": "2001-02",
+        "type": "HOME",
+        "clubName": "Paris FC",
+        "clubShortName": "PFC"
+      },
+      "match": true
+    },
+    {
+      "query": "le",
+      "item": {
+        "name": "Maillot Third Arsenal 2021-22",
+        "season": "2021-22",
+        "type": "THIRD",
+        "clubName": "Arsenal",
+        "clubShortName": "ARS"
+      },
+      "match": false
+    },
+    {
+      "query": "",
+      "item": {
+        "name": "Maillot Domicile Olympique Lyonnais 2008-09",
+        "season": "2008-09",
+        "type": "HOME",
+        "clubName": "Olympique Lyonnais",
+        "clubShortName": "OL"
+      },
+      "match": true
+    }
+  ]
+}

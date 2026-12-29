@@ -36,3 +36,32 @@ export async function findClubIdsBySearch(
   `;
   return rows.map((r) => r.id);
 }
+
+/**
+ * Clubs de chaque mot d'une recherche, en une seule requête quel que soit le
+ * nombre de mots (pool de connexions : jamais une requête par mot).
+ * `result[i]` = ids des clubs dont le nom ou le nom court contient `terms[i]`,
+ * accents et ponctuation ignorés.
+ */
+export async function findClubIdsByTokens(terms: string[]): Promise<string[][]> {
+  const patterns = terms.map((t) => normalizeSearchText(t));
+  const result: string[][] = terms.map(() => []);
+  const asked = patterns.map((p, i) => ({ p, i })).filter(({ p }) => p.length > 0);
+  if (asked.length === 0) return result;
+
+  // Noms normalisés une seule fois par club (MATERIALIZED), puis comparés à chaque mot :
+  // sans cela Postgres refait translate/regexp pour chaque couple club × mot.
+  const rows = await prisma.$queryRaw<{ id: string; idx: number }[]>`
+    WITH c AS MATERIALIZED (
+      SELECT id, name, ${normalized(Prisma.sql`name`)} AS n, ${normalized(Prisma.sql`"shortName"`)} AS s
+      FROM clubs
+    )
+    SELECT c.id, (t.idx - 1)::int AS idx
+    FROM c
+    CROSS JOIN unnest(${asked.map(({ p }) => `%${p}%`)}::text[]) WITH ORDINALITY AS t(pattern, idx)
+    WHERE c.n LIKE t.pattern OR c.s LIKE t.pattern
+    ORDER BY c.name ASC
+  `;
+  for (const r of rows) result[asked[r.idx].i].push(r.id);
+  return result;
+}

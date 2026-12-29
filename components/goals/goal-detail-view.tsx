@@ -127,7 +127,7 @@ export function GoalDetailView({ goal, owner }: { goal: GoalDetail; owner: boole
 
       <EmptySlotDialog slot={picked} onClose={() => setPicked(null)} />
       {editing !== null && (
-        <CustomSlotEditor goalId={goal.id} slot={editing === "new" ? null : editing} open onClose={() => setEditing(null)} />
+        <CustomSlotEditor goalId={goal.id} slot={editing === "new" ? null : editing} slots={goal.slots} open onClose={() => setEditing(null)} />
       )}
 
       <AlertDialog open={confirm} onOpenChange={setConfirm}>
