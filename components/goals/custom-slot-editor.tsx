@@ -89,7 +89,8 @@ export function CustomSlotEditor({
         <DialogHeader>
           <DialogTitle>{slot ? t("editTitle") : t("newTitle")}</DialogTitle>
         </DialogHeader>
-        <div className="space-y-5">
+        {/* min-w-0 : enfant de la grille de DialogContent ; sans lui, la rangée de vignettes élargit toute la fenêtre. */}
+        <div className="min-w-0 space-y-5">
           <div className="space-y-2">
             <Label htmlFor="slot-label">{t("label")}</Label>
             <Input id="slot-label" value={label} maxLength={40} placeholder={t("labelPlaceholder")} onChange={(e) => setLabel(e.target.value)} />
